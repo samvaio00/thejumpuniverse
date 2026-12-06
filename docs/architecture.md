@@ -210,3 +210,48 @@ If the restore or checks fail, leave production disabled and escalate with
 the recorded deployment IDs and the failed checks. Preview deployments
 cannot be used as Pages rollback targets.
 [Cloudflare Pages rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/)
+
+### Production initiating identity verification
+
+Read-only checks confirmed that the current project CLI and GitHub connector
+both identify the user as `samvaio00` (GitHub user ID `254996525`).
+The connector lists one accessible installation, owned by that same user.
+Independent preview run `47602101770` records `samvaio00` as both actor and
+triggering actor. The production environment names that account as its required
+reviewer, prevents self-review, and has administrator bypass disabled.
+
+A distinct repository-scoped initiating identity has not been demonstrated.
+Reading repository Actions permissions through the current integration returns
+HTTP 403. Accessible installation metadata does not establish an available
+installation-token dispatch identity. Current authorization proves dispatch as
+the owner and leaves production reviewer eligibility unresolved.
+
+A future separately authorized no-op verification should:
+
+1. Lock a reviewed full commit SHA on protected main and use that SHA for every
+   checkout and downstream dispatch. Reject a mismatch and accept no arbitrary
+   target workflow, repository, environment, or branch.
+2. Use an equivalent isolated test environment restricted to main, with Warner
+   as required reviewer, self-review prevented, and bypass disabled. Give the
+   test no Cloudflare access, credentials, or publishing commands.
+3. Try the repository runner's short-lived built-in GitHub token with only the
+   Actions write permission required to dispatch a fixed downstream no-op
+   workflow. This is a candidate requiring verification. Its GitHub actor and
+   ability to let Warner approve have not been established.
+4. Record the actual downstream `actor`, `triggering_actor`, source SHA, and
+   environment review history. Confirm Warner can approve that run through the
+   normal gate, then record the approving identity and terminal success.
+5. Stop if dispatch is denied or the actor prevents Warner from approving.
+   Report the missing repository-scoped initiating authorization. Keep the
+   production gate intact while a separate authorization decision is made.
+
+This is a verification plan. The test environment and workflows have not been
+created or dispatched. The production build still requires an explicitly
+approved inventory of public pages and assets. The private bundle is excluded
+from production by the existing hard-disabled release job.
+
+The exact current Pages production deployment ID is still unverified. Before
+activation, record that full ID from the existing Pages project and verify it
+is a successful, retained production deployment eligible for rollback.
+The historical GitHub deployment records and review Worker version IDs are
+insufficient to identify that Pages rollback target.
