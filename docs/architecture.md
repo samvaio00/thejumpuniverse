@@ -52,3 +52,18 @@ An upload containing only the new page is incomplete.
    last known good Worker version for rollback, and smoke-test results.
 
 Review work leaves production routes and DNS alone.
+
+## First article
+
+The ten-scene gravity article lives at `/articles/gravity/`. It uses the same
+local gravity in both views of every scene. The usual view retains its Earth
+setup. The adjusted view changes one named input to recover the Earth result
+that the scene measures.
+
+The model registry in `src/gravity/scenes.ts` provides trajectories, durations,
+measurements and assumptions. `src/gravity/illustrate.ts` draws model results
+over original editorial backgrounds. Separate illustration motion is described
+in the notes where it is used to reveal equilibrium or threshold outcomes.
+The article pauses offscreen animation, supports reduced motion, and shows
+the measurement and setup in text. The review build retains `/lab/gravity/`
+and links both routes from the root index.

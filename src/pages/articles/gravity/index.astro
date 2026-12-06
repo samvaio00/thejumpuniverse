@@ -1,0 +1,70 @@
+---
+import GravityArticle from '../../../gravity/GravityArticle';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Change gravity and see how ten familiar routines change, from a basketball shot to the kitchen tap." />
+  <title>The day gravity changed · The Jump Universe</title>
+</head>
+<body>
+  <main>
+    <header><a href="/">The Jump Universe</a><span>Gravity</span></header>
+    <div class="masthead">
+      <h1>The day<br />gravity changed.</h1>
+      <p>Start with the way you’d do it on Earth. Then try an adjustment. One slider changes gravity across all ten scenes.</p>
+    </div>
+    <GravityArticle client:load />
+    <details class="premise"><summary>What changes in this experiment?</summary><p>Downward gravitational acceleration changes suddenly in a neighborhood. The Earth baseline is 9.81 m/s². The same local value applies to both views. The usual action keeps its Earth setup. The adjustment changes one explicitly named input to try to recover the familiar outcome. Air, objects, and other laws stay as specified in each model.</p></details>
+  </main>
+</body>
+</html>
+<style is:global>
+:root{color:#122c35;background:#f5f1e6;font:1rem/1.5 system-ui,sans-serif;--ink:#122c35;--line:#a2ada5;--paper:#f5f1e6;--accent:#9c3929}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1120px;padding:0 clamp(14px,4vw,46px) 56px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;font-weight:650}
+a{color:#853521}
+header a{font-weight:800;color:inherit;text-decoration:none}
+.masthead{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:end;padding:clamp(18px,6vw,62px) 0 18px}
+h1{font-size:clamp(3rem,8.5vw,6.2rem);letter-spacing:-.075em;line-height:.88;margin:0;font-weight:850}
+.masthead p{max-width:33ch;font-size:clamp(1rem,2vw,1.25rem);margin:0;text-wrap:pretty}
+.premise{padding-bottom:12px}
+.master{position:sticky;top:0;z-index:3;background:#18353f;color:#fff8e9;display:grid;grid-template-columns:1fr auto;gap:16px;padding:10px clamp(10px,2vw,22px);align-items:center}
+.spread,.master-actions{display:flex;justify-content:space-between;gap:8px}
+.master label,.master output{font-weight:750}
+output,.result strong{font-variant-numeric:tabular-nums}
+.scale-labels{font-size:.75rem}
+.master input{width:100%;min-height:44px;margin:0;accent-color:#ffd384;cursor:pointer}
+.master button{min-height:44px;padding:6px 10px;background:transparent;border:1px solid #9ab8b8;color:inherit;font:650 .82rem system-ui;cursor:pointer}
+.master button:hover{background:#30505a}
+:focus-visible{outline:3px solid #e28d3e;outline-offset:3px}
+.scene-nav{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:14px}
+.scene-nav a{display:flex;align-items:center;min-height:44px;color:var(--ink);font-size:.84rem}
+.scene-nav a:hover{background:#e6e6d7}
+.scene-directory{margin-top:4px}
+.story-scene{padding:clamp(16px,4vw,33px) 0;border-top:1px solid var(--line);scroll-margin-top:160px}
+.scene-heading{display:flex;align-items:start;gap:11px;margin-bottom:12px}
+.chapter-mark{color:var(--accent);font-size:.86rem;font-weight:750;padding-top:6px}
+h2{margin:0;font-size:clamp(1.55rem,4.6vw,3.25rem);letter-spacing:-.05em;line-height:1.03;text-wrap:balance}
+.scene-heading p{margin:6px 0 0;max-width:56ch;text-wrap:pretty}
+.paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(6px,1.6vw,16px)}
+figure{margin:0;display:grid;grid-template-rows:subgrid;grid-row:span 3}
+figcaption{padding:5px 0 8px}
+h3{margin:0;font-size:clamp(.97rem,2vw,1.22rem)}
+figcaption p{margin:0;font-size:clamp(.76rem,1.7vw,.92rem)}
+.stage{background-color:#648989;background-position:center;background-size:cover}
+canvas{display:block;width:100%;height:auto}
+.result{border-bottom:1px solid var(--line);display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;padding:7px 0}
+.result strong{font-size:clamp(1.12rem,3.6vw,2rem);letter-spacing:-.035em}
+.result span,.scene-foot{font-size:clamp(.72rem,1.9vw,.85rem)}
+.scene-foot{display:flex;justify-content:space-between;gap:8px;padding-top:8px}
+details{max-width:66ch}
+details p{margin:0 0 10px}
+summary{cursor:pointer;display:list-item;min-height:44px;padding:10px 0;font-weight:650}
+@media(max-width:650px){.masthead,.master{grid-template-columns:1fr}.masthead{gap:10px}.master{gap:6px}.master-actions button{flex:1}}
+</style>
