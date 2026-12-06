@@ -1,0 +1,7 @@
+{
+  "name": "jump-production-staging",
+  "subdomain": {
+    "enabled": false,
+    "previews_enabled": false
+  }
+}

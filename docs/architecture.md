@@ -383,24 +383,29 @@ dedicated production Worker route needs explicit approval for the migration
 and its per-Worker deployment authorization. Neither prerequisite is resolved
 by the existing private review credential.
 
-### Fresh in-project approval rehearsal
+### Withdrawn relay rehearsal
 
-The project initiated relay run `47698954938`, which created credential-free
-gate run `47698971800` for exact SHA
-`08ab36aae872043db7eeefe376902b832c7b93f1`. GitHub records
-`github-actions[bot]` as actor, with `production-identity-test`
-(environment ID `29777903511`) awaiting review. An explicit approval request
-was presented to the owner in this project conversation. Approval delivery is
-pending. The test has no artifact upload or publishing step.
+The owner withdrew the temporary Dot relay request for no-op
+`47698971800`. The project cancelled that run and GitHub reports
+`completed / cancelled`. No review was submitted. Do not ask the owner to
+respond to that withdrawn request or use another task or browser relay for
+release approval.
 
-A temporary Dot relay is an interim delivery option. It must verify the actual
-owner's specific typed or native approval response in this task, then recheck
-the waiting run, exact SHA, target test environment, and GitHub reviewer
-identity before submitting the review using its authorized session. It must
-record GitHub's approval history and final test result. Agent messages, this
-document, and a request to set up the test do not authorize the review.
-This option remains dependent on the relay's session and is not a durable
-repository-scoped approval bridge.
+Public release approval must originate here for the exact reviewed SHA,
+artifact digest, destination, and run. A project-authorized user integration
+must deliver that actual user decision to GitHub. Autonomous Actions jobs
+must not hold reviewer authority.
+
+The installed `chatgpt-codex-connector` metadata omits Deployments permission.
+The review API denied this integration with HTTP 403 and requires
+`deployments=write`. ChatGPT's plugin permission setting already allows
+actions, so changing its ask/allow setting does not provide the missing
+GitHub capability. The one-time approval prerequisite is supported
+Deployments write in a user-authorized GitHub integration limited to this
+repository and acting for the required reviewer. The connector provider
+must support that permission before the owner can grant it. There is no
+project tool here that can alter the provider's GitHub App permission
+manifest. A fresh exact no-op test is required after that setup.
 
 ### Closed production staging target
 
@@ -430,3 +435,23 @@ creation, token setup, or Cloudflare rehearsal has occurred here. Keep the
 existing Pages production and its rollback deployment during this test.
 A later public Worker cutover requires a separate explicit destination and
 domain-cutover decision. Creating staging does not authorize that cutover.
+
+
+### Private-from-creation Worker bootstrap
+
+Cloudflare's official **Create Worker** beta API accepts subdomain settings
+in the creation request. The installed Cloudflare SDK also exposes those
+fields. The request in `config/production-staging-bootstrap.json` sets both
+`subdomain.enabled` and `subdomain.previews_enabled` to false while creating
+only `jump-production-staging`. It uploads no source or static content.
+[Cloudflare Create Worker API](https://developers.cloudflare.com/api/resources/workers/subresources/beta/subresources/workers/methods/create/)
+
+A one-time authorized Cloudflare administrator can submit that request to
+`POST /accounts/{account_id}/workers/workers`, then verify the returned
+subdomain flags, absence of routes and custom domains, and lack of
+deployment before granting automation Editor scoped to the new Worker.
+Keep the tested Wrangler configuration's public ingress disabled for the
+later isolated upload/rollback rehearsal. This project has no authorized
+API creation credential or functioning dashboard connection, so the create
+request has not been sent. The dashboard's Hello World Deploy path is
+unsuitable for this bootstrap because it exposes workers.dev at creation.
