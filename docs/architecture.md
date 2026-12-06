@@ -168,7 +168,8 @@ so Warner can review it.
    directory. Build the output from an explicit list of public pages and
    assets. Verify the file inventory and link dependencies. Exclude private
    review pages and their assets unless specifically approved for publication.
-   The current `npm run build` emits the private review bundle.
+   The `npm run build` command emits the private review bundle.
+   The separate `npm run build:public` candidate must be approved for publication.
 2. Recheck the protected `main` branch and the `cloudflare-production`
    environment rules before an authorized operator other than Warner
    dispatches the reviewed SHA.
@@ -246,9 +247,9 @@ A future separately authorized no-op verification should:
    production gate intact while a separate authorization decision is made.
 
 This is a verification plan. The test environment and workflows have not been
-created or dispatched. The production build still requires an explicitly
-approved inventory of public pages and assets. The private bundle is excluded
-from production by the existing hard-disabled release job.
+created or dispatched. The public candidate now has its own build and inventory checks. Publication
+requires approval of its exact SHA and artifact digest. The production upload
+step remains hard-disabled.
 
 The exact current Pages production deployment ID is still unverified. Before
 activation, record that full ID from the existing Pages project and verify it
@@ -261,15 +262,9 @@ insufficient to identify that Pages rollback target.
 The repository contains the fixed no-op relay and gate workflows. They validate
 the exact main SHA, require an existing equivalent test gate, record the real
 dispatch identity, and require a recorded approval by Warner. Syntax and
-trigger checks passed. Execution is blocked by setup of the isolated
-`production-identity-test` environment. Creating that environment through
-the current integration returned HTTP 403, Resource not accessible by
-integration. A repository administrator must configure it with only main,
-required reviewer `samvaio00`, prevent self-review enabled, and administrator
-bypass disabled. It needs no variables or secrets. After that setup, dispatch
-`production-identity-relay.yml` for the full reviewed main SHA. If the runner
-token cannot read the environment or dispatch, retain that error and resolve
-the specific authorization before continuing.
+trigger checks passed. The owner configured the isolated
+`production-identity-test` environment and the test completed successfully
+as recorded below.
 
 The latest historical GitHub production deployment record `5908857463`
 points to Pages deployment `f92352c3-efc0-4fb8-849a-e598ce332c45`.
@@ -280,3 +275,58 @@ both public hostnames exactly (SHA-256
 This identifies a retained rollback candidate. Confirm its current production
 and rollback eligibility in the Pages dashboard before enabling publication.
 The public build and production authorization requirements still apply.
+
+### Proven initiating identity and public candidate
+
+[No-op run 47687881798](https://github.com/samvaio00/thejumpuniverse/actions/runs/47687881798)
+passed both jobs for SHA `fa88b824c411c48d3475a2f32212fa8de51402f2`.
+GitHub recorded `github-actions[bot]` as initiator and `samvaio00` as the
+approving reviewer. This proves the project can initiate an exact-revision
+approval that Warner can complete with self-review prevention in place.
+
+Every main push and pull request now runs **Project checks**, with read-only
+repository permission. It tests and builds both the private review bundle and
+the isolated public candidate. Routine development and authorized private
+reviews follow the existing project workflow.
+
+Build the public candidate with `npm run build:public`. The dedicated
+`src/public-site/pages` entry points include only the homepage, gravity article,
+and error page. The shared pages render public navigation and canonical URLs
+only for this build. The lab and its compiled renderer are excluded.
+`python3 scripts/check-public-bundle.py` validates the route and asset inventory
+and prints a digest covering every file's name and bytes. Keep that digest
+with the source SHA in the owner’s release review. No candidate content is
+published by preparing this build.
+
+The prepared **Initiate reviewed public release validation** relay accepts the
+reviewed SHA and artifact digest. Its repository-runner token forwards only to
+the fixed production validation workflow. Validation rebuilds that SHA,
+checks the digest, and records the file inventory before the future production
+environment gate. The publishing job remains hard-disabled until the scoped
+deployment route is resolved. Once activated through a reviewed workflow
+change, use the single `cloudflare-production` owner gate after validation.
+Rebuild and match the same digest in the publishing job before injecting the
+deployment identity. Record the previous Pages deployment before upload,
+then run the public post-release checks. These steps run within the one
+approved release without further routine approvals.
+
+Pre-release checks include the tests, public inventory/digest, responsive
+browser controls, the current public baseline, and the retained Pages rollback
+candidate. Post-release checks use
+`python3 scripts/check-public-bundle.py --base https://thejumpuniverse.com`
+and again with `https://thejumpuniverse.pages.dev` to compare the approved
+candidate's exact bytes and confirm the lab route is excluded. If either
+fails, restore the recorded successful production deployment once, verify
+both public baselines, and stop the release on a failed restore.
+
+The remaining setup prerequisite is a deployment authorization route limited
+to the public target. Official Pages CI documentation specifies account-level
+Pages Edit. That scope has not been authorized. The current review Worker token
+does not provide Pages deployment access. A separately approved migration to
+a dedicated public Worker would allow per-Worker Editor access, but requires
+an explicit domain-cutover decision. Until a suitable route is approved and
+verified, the current Pages project, production branch/mode, and rollback
+eligibility must be rechecked read-only in Cloudflare. The Cloud browser
+connection failed during this session, so the retained Pages ID above remains
+a verified matching-content rollback candidate, with dashboard eligibility
+still open.

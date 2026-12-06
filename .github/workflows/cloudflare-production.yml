@@ -8,6 +8,11 @@ on:
         required: true
         type: string
 
+      public_artifact_sha256:
+        description: SHA-256 from the public bundle manifest for the reviewed SHA
+        required: true
+        type: string
+
 permissions:
   contents: read
 
@@ -38,7 +43,18 @@ jobs:
           node-version-file: .nvmrc
       - run: npm ci
       - run: npm test
+      - run: npm run build:public
+      - run: python3 scripts/check-public-bundle.py | tee "$RUNNER_TEMP/public-manifest.txt"
       - run: python3 scripts/check-production.py
+      - name: Match the reviewed public artifact
+        env:
+          EXPECTED_DIGEST: ${{ inputs.public_artifact_sha256 }}
+        run: |
+          [[ "$EXPECTED_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          actual=$(head -1 "$RUNNER_TEMP/public-manifest.txt" | cut -d' ' -f4)
+          [[ "$actual" == "$EXPECTED_DIGEST" ]]
+      - name: Record public candidate digest
+        run: cat "$RUNNER_TEMP/public-manifest.txt" >> "$GITHUB_STEP_SUMMARY"
       - name: Record validation
         run: |
           printf 'Validated source: %s\nProduction target: Cloudflare Pages project thejumpuniverse\nPublication: disabled pending an approved public build and deployment authorization\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
@@ -61,5 +77,5 @@ jobs:
             echo "::error::Production publishing is disabled."
             exit 1
           fi
-          echo "::error::There is no approved public build or configured Pages deploy step."
+          echo "::error::The scoped production deployment route has not been configured."
           exit 1

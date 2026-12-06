@@ -1,4 +1,5 @@
 ---
+const { publicRelease = false } = Astro.props;
 import Masthead from '../components/Masthead.astro';
 import { scenes, earthGravity } from '../gravity/scenes';
 const coffee = scenes.find(scene => scene.id === 'coffee')!;
@@ -14,9 +15,10 @@ const settings = [earthGravity, earthGravity / 2].map(gravity => {
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="robots" content="noindex"/><meta name="description" content="Turn down gravity in Jo’s kitchen, then try the same experiment on a basketball court, a bike and a playground swing."/>
+{!publicRelease && <meta name="robots" content="noindex"/>}
+{publicRelease && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}<meta name="description" content="Turn down gravity in Jo’s kitchen, then try the same experiment on a basketball court, a bike and a playground swing."/>
 <title>The Jump Universe · The day gravity changed</title>
-</head><body><div class="page"><Masthead/>
+</head><body><div class="page"><Masthead publicRelease={publicRelease}/>
 <main>
 <section class="lead" aria-labelledby="headline">
 <div class="lead-copy"><p class="kicker">The gravity experiment</p>
@@ -45,7 +47,7 @@ const settings = [earthGravity, earthGravity / 2].map(gravity => {
 </fieldset></section>
 <section class="further" aria-labelledby="further"><h2 id="further">Elsewhere in the neighborhood</h2>
 <div class="stories">
-<a href="/lab/gravity/"><img src="/gravity/shot.webp" alt="" width="480" height="300"/><div><small>Basketball court</small><h3>Sam takes the usual shot</h3><p>The hoop hasn’t moved. Can Sam still hit it?</p></div></a>
+<a href={publicRelease ? "/articles/gravity/#shot" : "/lab/gravity/"}><img src="/gravity/shot.webp" alt="" width="480" height="300"/><div><small>Basketball court</small><h3>Sam takes the usual shot</h3><p>The hoop hasn’t moved. Can Sam still hit it?</p></div></a>
 <a href="/articles/gravity/#swing"><img src="/gravity/swing.webp" alt="" width="480" height="300"/><div><small>Playground</small><h3>A swing takes its time</h3><p>Help Maya find her old rhythm.</p></div></a>
 </div></section></main></div></body></html>
 <style is:global>

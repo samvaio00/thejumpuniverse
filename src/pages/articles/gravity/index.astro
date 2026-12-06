@@ -1,4 +1,5 @@
 ---
+const { publicRelease = false } = Astro.props;
 import Masthead from "../../../components/Masthead.astro";
 import GravityArticle from '../../../gravity/GravityArticle';
 ---
@@ -7,13 +8,14 @@ import GravityArticle from '../../../gravity/GravityArticle';
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
+  {!publicRelease && <meta name="robots" content="noindex" />}
+  {publicRelease && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
   <meta name="description" content="Change gravity and see how ten familiar routines change, from a basketball shot to the kitchen tap." />
   <title>The day gravity changed · The Jump Universe</title>
 </head>
 <body>
   <main>
-    <Masthead/>
+    <Masthead publicRelease={publicRelease}/>
     <div class="masthead">
       <h1>The day<br /><em>gravity changed.</em></h1>
       <p>Sam takes a shot. Jo pours the coffee. Both could use a little practice on a morning like this. Move the slider to change gravity for the whole neighborhood.</p>
