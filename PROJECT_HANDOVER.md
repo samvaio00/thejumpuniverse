@@ -10,6 +10,7 @@ Build and own thejumpuniverse.com as an interactive scientific satire website. S
 - Each scene must visibly respond to slider changes, not just update a caption. Use real dynamic animation, not static illustrations or pre-rendered videos as substitutes. Seamless loops where appropriate; pause offscreen and honor reduced motion.
 - Use little text, expressive original illustrations, graphics, walkthroughs, concise witty captions and useful quantitative readouts. No autoplay audio.
 - Humor arises from consequences of science: ordinary people, familiar objects, inconveniences, sports, jobs, transport, household tasks. Fictional products, ads, news headlines and regulations are optional satire devices. Recurring characters and coherent visual style are encouraged.
+- Include human experiences among the ten demonstrations in each article. Show people doing familiar things and make the changed outcome visible in their action or experience. The setting and art direction can vary by article.
 - Keep references and assumptions accessible through progressive disclosure without disrupting the experience.
 
 ## Science and editorial process
