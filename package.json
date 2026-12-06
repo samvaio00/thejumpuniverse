@@ -2,7 +2,9 @@
   "name": "the-jump-universe",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.22.3" },
+  "engines": {
+    "node": "24.22.3"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -18,6 +20,7 @@
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
   }
 }

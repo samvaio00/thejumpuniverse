@@ -67,3 +67,42 @@ in the notes where it is used to reveal equilibrium or threshold outcomes.
 The article pauses offscreen animation, supports reduced motion, and shows
 the measurement and setup in text. The review build retains `/lab/gravity/`
 and links both routes from the root index.
+
+### Release through GitHub Actions
+
+In GitHub, configure the `cloudflare-review` environment to accept deployments
+only from `main`. Protect `main` with a branch protection rule or ruleset
+that limits changes to trusted maintainers. Review the release diff and confirm
+in Cloudflare that Access still covers all traffic for the owner, Version URLs
+are disabled, and Domains & Routes lists only the stable workers.dev address.
+
+Set these values through the GitHub environment settings:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| Environment variable | `CLOUDFLARE_ACCOUNT_ID` | Account containing the review Worker |
+| Environment secret | `CLOUDFLARE_API_TOKEN` | API token with Editor scoped only to the existing `jump-gravity-review` Worker |
+
+Keep the token scoped to this Worker. Cloudflare documents the per-Worker
+Editor role as sufficient for Wrangler deployment to an existing Worker.
+[Cloudflare Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/#wrangler)
+
+Run **Release private Cloudflare review** from **Actions** on protected
+`main`. The first job tests the source and validates the static build.
+The release job checks out the same commit and rebuilds on its runner.
+GitHub supplies the token only to the Wrangler step. The job summary records
+the source commit and the previous and new Worker versions. Use the previously
+verified version as the rollback target.
+
+After the workflow passes, sign in to the permanent review address in a
+fresh Safari tab on iPhone. Open the index, every retained preview, and the
+new article. Verify the Gravity Lab and article controls, including slider,
+reset, and pause. The automated signed-out checks verify the Access redirect.
+The Safari check verifies that an authorized reviewer can load and use the
+deployed content.
+
+If the signed-out or authorized checks fail after deployment, use the review
+Worker’s **Deployments** screen to roll back to the last known good version.
+Repeat the Access and Safari checks and record the restored version with the
+release. Check the active version in Cloudflare if the workflow stopped before
+it could record the new one.
