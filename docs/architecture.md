@@ -106,3 +106,74 @@ Worker’s **Deployments** screen to roll back to the last known good version.
 Repeat the Access and Safari checks and record the restored version with the
 release. Check the active version in Cloudflare if the workflow stopped before
 it could record the new one.
+
+## Public production releases
+
+The production target is the existing Cloudflare Pages project
+`thejumpuniverse`, which serves `thejumpuniverse.com` and
+`thejumpuniverse.pages.dev`. The private review Worker is a separate service.
+Both public hosts currently serve the Sky Events homepage. The retired
+GitHub workflow uploaded to Pages with branch `main`, and historical GitHub
+deployment records identify `main` as production. The current Pages
+production branch and project mode still require read-only verification in
+the Pages dashboard. Check **Settings** and **Deployments** for the production
+branch, Git integration or Direct Upload mode, and current deployment ID.
+If settings cannot be verified, leave publishing disabled.
+
+**Validate Cloudflare Pages production release** runs manually from `main`
+and requires the full reviewed commit SHA to match the dispatch SHA. It runs
+project tests and read-only public checks. The deployment job is hard-disabled
+and has no upload command. Leave `PRODUCTION_RELEASE_ENABLED` unset in the
+`cloudflare-production` GitHub environment.
+
+### Activation requirements
+
+1. Approve a public release and give it a separate build command and output
+   directory. Build the output from an explicit list of public pages and
+   assets. Verify the file inventory and link dependencies. Exclude private
+   review pages and their assets unless specifically approved for publication.
+   The current `npm run build` emits the private review bundle.
+2. Configure the GitHub environment `cloudflare-production` for deployments
+   only from `main`. Protect `main` and confirm Warner controls the GitHub
+   account `samvaio00` before assigning it as the required reviewer. The
+   repository owner login is `samvaio00`. Enable **Prevent self-review** and
+   disallow administrator bypass where GitHub supports it. Use an authorized
+   operator other than the reviewer to dispatch the reviewed SHA.
+   [GitHub deployment protection rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+3. Record the verified Pages production branch and mode, both public domains,
+   and the current successful production deployment ID. Confirm that the
+   deployment is still available for rollback. In a reviewed workflow change,
+   target only Pages project `thejumpuniverse` and explicitly pass the verified
+   production branch to Wrangler with `--branch`. Rebuild the approved public
+   output from the reviewed SHA in the deployment job and provide any
+   authorized token only to the publishing step. Enable
+   `PRODUCTION_RELEASE_ENABLED=true` only in the protected environment after
+   completing these checks. Keep publication manually dispatched.
+4. Cloudflare documents **Account / Cloudflare Pages / Edit** for Direct Upload
+   CI. This is account-level access. Production automation is blocked under
+   the current authorization. The private preview credential is scoped to a
+   different Worker. A future, separately approved cutover could move public
+   hosting to a dedicated production Worker and grant its pipeline Editor
+   access scoped to that existing Worker. Custom-domain cutover and rollback
+   would be separate work with explicit approval.
+   [Cloudflare Pages Direct Upload CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
+   · [Cloudflare per-Worker roles](https://developers.cloudflare.com/workers/authorization/workers/)
+
+### Public smoke checks and rollback
+
+Run `python3 scripts/check-production.py` before a release to verify both public
+hosts against the current baseline. The current site serves its homepage as a
+fallback at private preview paths. The smoke check verifies those responses
+contain only the homepage. For an approved new release, use
+`--expected-title` with its approved title and add checks for its approved
+public routes and assets. Verify the Pages deployment is marked Production
+before checking both hostnames.
+
+If deployment fails or public checks fail after cutover, stop further releases.
+If the new deployment is active, use **Deployments** in Pages to roll back
+once to the recorded previous successful production deployment. Verify the
+active deployment ID and rerun the public baseline checks on both hosts.
+If the restore or checks fail, leave production disabled and escalate with
+the recorded deployment IDs and the failed checks. Preview deployments
+cannot be used as Pages rollback targets.
+[Cloudflare Pages rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/)
