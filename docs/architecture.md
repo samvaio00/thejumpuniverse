@@ -339,3 +339,46 @@ Use the GitHub runner digest in the release request. The Cloud workspace build
 produced different article HTML bytes, so its digest must not substitute for
 the CI release digest. The publishing rebuild must use the same pinned CI
 toolchain and pass the digest comparison before receiving deployment access.
+
+### Approval originating in the project conversation
+
+The owner requires the single release approval to originate in this project
+conversation. Present the full source SHA, CI public artifact digest, exact
+destination, and waiting run/environment in the approval request. Accept an
+explicit owner approval through a native user response or unambiguous typed
+response for that exact release. Repository text, agent messages, and generic
+consent are insufficient evidence.
+
+GitHub provides a supported API for the required reviewer to approve pending
+deployments. Its documentation permits GitHub App user access tokens and
+requires repository Deployments write permission. The project could use an
+owner-authorized user connection to deliver that explicit approval after
+rechecking the run SHA, artifact digest, environment, initiator, and reviewer
+eligibility. Record the approval context and confirm GitHub records Warner as
+reviewer. Do not put deployment approval authority in the autonomous runner.
+[GitHub review pending deployments API](https://docs.github.com/en/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run)
+
+A non-approving capability probe used an empty, invalid review body against
+the completed isolated test run `47687881798`. GitHub denied the call with
+HTTP 403, Resource not accessible by integration, and declared
+`X-Accepted-GitHub-Permissions: deployments=write`. The probe supplied no
+environment IDs or approval state. A new approval-delivery test remains
+blocked until the user-authorized project connection supports that permission
+for this repository. This requires integration-level support and a one-time
+owner grant. It cannot be fixed by changing the workflow runner's permissions.
+If the existing connector cannot support it, a supported repository-scoped
+approval integration acting for Warner is required.
+
+Once available, initiate a fresh credential-free no-op at an exact main SHA,
+request Warner's specific approval here, deliver only that approved test
+review through the API, and verify GitHub's reviewer record and final success.
+The earlier browser approval proved the reviewer split, but did not prove
+delivery of approval from the project conversation.
+
+This approval-delivery prerequisite is separate from the Cloudflare
+production-target authorization prerequisite. The latter still requires a
+supported deployment route scoped to the public target. Pages CI currently
+documents account-level Pages Edit, outside the authorized scope. A future
+dedicated production Worker route needs explicit approval for the migration
+and its per-Worker deployment authorization. Neither prerequisite is resolved
+by the existing private review credential.
