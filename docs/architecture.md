@@ -80,10 +80,14 @@ at the permanent review address.
 
 The `cloudflare-review` environment is restricted to the `main` branch.
 Its deployment credential is scoped to Editor on the review Worker only.
-Future approved reviews use this manual workflow. The project integration
-reached GitHub's Actions write endpoint and received a validation error
-for a deliberately omitted ref. A successful dispatch by this integration
-will be verified on the next approved review.
+Future approved reviews use this manual workflow. This Codex Cloud project
+dispatched [run 47602101770](https://github.com/samvaio00/thejumpuniverse/actions/runs/47602101770)
+through its GitHub integration with ref `main`. GitHub recorded actor
+`samvaio00` and commit `fde83870a6de4d6ae3ffd6d5bae79158868b4512`.
+Preflight, deployment, and signed-out page and asset checks passed.
+The resulting Worker version is `6d9345db-d00e-40bc-90b3-49a5e3fcbf0f`.
+The preceding verified version `4c52dc58-71e4-4927-900d-a2ba58de75df`
+is the rollback baseline for this run.
 
 ### Release through GitHub Actions
 
