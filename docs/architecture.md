@@ -1,2 +1,2 @@
-# Proposed architecture
-Static-first TypeScript website with reusable article schema, shared slider state, pure scientific model functions and scenario-specific animation renderers. Evaluate Astro with interactive islands and SVG/Canvas before implementation. Use automated model tests and browser tests. Cloudflare hosting integration must be verified before deployment. No framework dependencies installed until build phase.
+# Architecture
+See PROJECT_HANDOVER.md for authoritative architecture and operational requirements. Proposed static-first TypeScript/Astro, React islands, SVG/Canvas, pure scientific models, shared slider state, Vitest and Playwright. Validate cloud tooling and Cloudflare integration before implementation. No local dependencies.
