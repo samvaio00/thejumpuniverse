@@ -1,0 +1,28 @@
+.animation-viewer {position:relative;min-width:0}
+.animation-dialog:not([open]) {display:block;position:static;width:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;overflow:visible}
+.animation-dialog::backdrop {background:#142b26e8}
+.animation-dialog[open] {position:fixed;inset:0;box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#faf7ef;color:#202d29;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.viewer-heading,.viewer-reading,.viewer-actions {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewer-heading h2 {font:400 clamp(1.1rem,3vw,1.8rem)/1.1 Georgia,serif;margin:0}
+.animation-dialog button {min-height:44px;background:#244c40;color:#fff9e9;border:1px solid #244c40;border-radius:3px;padding:6px 14px;font:650 .9rem system-ui;cursor:pointer}
+.viewer-picture {min-width:0}
+.animation-dialog[open] .viewer-picture {flex:1;min-height:0;display:grid;place-items:center}
+.animation-dialog[open] .stage {width:min(100%,calc((100dvh - 250px)*1.6))}
+.animation-dialog[open] .viewer-picture > canvas {width:min(100%,calc((100dvh - 250px)*1.27));height:auto}
+.viewer-controls {width:min(100%,720px);margin:auto;flex-shrink:0}
+.viewer-reading {flex-wrap:wrap;font-size:.9rem;font-weight:650}
+.viewer-controls input {width:100%;min-height:44px;accent-color:#994025;margin:0}
+.viewer-actions {justify-content:center}
+.expand-animation {position:absolute;inset:0;width:100%;border:0;background:transparent;color:transparent;cursor:zoom-in;padding:0}
+.expand-animation::after {content:'View full screen';position:absolute;bottom:8px;right:8px;background:#faf7eff2;color:#244c40;border:1px solid #244c4055;padding:4px 8px;border-radius:3px;font:650 .75rem system-ui;opacity:0}
+.animation-viewer:hover .expand-animation::after,.expand-animation:focus-visible::after {opacity:1}
+.expand-animation:focus-visible {outline:3px solid #a74422;outline-offset:3px}
+@media (hover:none) {.expand-animation::after{opacity:1}}
+@media (max-height:500px) {
+  .animation-dialog[open] {display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1fr)}
+  .viewer-heading{grid-column:1/-1}
+  .animation-dialog[open] .viewer-picture{grid-column:1}
+  .animation-dialog[open] .stage{width:min(100%,calc((100dvh - 90px)*1.6))}
+  .animation-dialog[open] .viewer-picture > canvas{width:min(100%,calc((100dvh - 90px)*1.27))}
+  .viewer-controls{grid-column:2;grid-row:2}
+}

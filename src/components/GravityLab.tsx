@@ -1,3 +1,4 @@
+import AnimationViewer from './AnimationViewer';
 import { useEffect, useRef, useState } from 'react';
 import { court, earthGravity, gravityBounds, shot } from '../science/basketball';
 import { paintCourt } from './court';
@@ -99,12 +100,16 @@ export default function GravityLab() {
         <div className="comparison">
           <figure>
             <figcaption><h2>Usual shot</h2><p>Sam keeps the same release speed.</p></figcaption>
+            <AnimationViewer title="Basketball comparison" gravity={gravity} onGravity={setGravity} playing={!paused} onPlaying={() => setPaused(value => !value)}>
             <canvas ref={usualCanvas} width="560" height="440" role="img" aria-label={`Usual shot at the hoop plane. ${measurement(usual.rimOffset)}.`} />
+            </AnimationViewer>
             <div className="readout"><strong>{measurement(usual.rimOffset)}</strong><span>{usual.speed.toFixed(2)} m/s release · 1.00× Earth</span></div>
           </figure>
           <figure>
             <figcaption><h2>Adapted shot</h2><p>Sam adjusts release speed to aim for the rim.</p></figcaption>
+            <AnimationViewer title="Basketball comparison" gravity={gravity} onGravity={setGravity} playing={!paused} onPlaying={() => setPaused(value => !value)}>
             <canvas ref={adaptedCanvas} width="560" height="440" role="img" aria-label={`Adapted shot at the hoop plane. ${measurement(adapted.rimOffset)}.`} />
+            </AnimationViewer>
             <div className="readout"><strong>{measurement(adapted.rimOffset)}</strong><span>{adapted.speed.toFixed(2)} m/s release · {(adapted.speed / usual.speed).toFixed(2)}× Earth</span></div>
           </figure>
         </div>

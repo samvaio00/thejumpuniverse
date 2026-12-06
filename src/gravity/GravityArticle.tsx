@@ -1,3 +1,4 @@
+import AnimationViewer from '../components/AnimationViewer';
 import { shotPreparation, shotReaction } from './basketballAnimation';
 import { memo, useEffect, useRef, useState } from 'react';
 import { illustrate } from './illustrate';
@@ -14,8 +15,9 @@ function format(value: number, unit: string) {
 }
 
 const SceneComparison = memo(function SceneComparison(
-  { scene, index, gravity, playing, revision }: {
+  { scene, index, gravity, playing, revision, onGravity, onPlaying }: {
     scene: GravityScene; index: number; gravity: number; playing: boolean; revision: number;
+    onGravity: (value: number) => void; onPlaying: () => void;
   },
 ) {
   const section = useRef<HTMLElement>(null);
@@ -98,12 +100,14 @@ const SceneComparison = memo(function SceneComparison(
         {options.map(({ title, copy, trial, ref }) => (
           <figure key={title}>
             <figcaption><h3>{title}</h3><p>{copy}</p></figcaption>
+            <AnimationViewer title={`${scene.title} · ${title}`} gravity={gravity} onGravity={onGravity} playing={playing} onPlaying={onPlaying}>
             <div className={`stage stage-${scene.id}`} style={{
               backgroundImage: `linear-gradient(#20383225, #20383232), url(/gravity/${scene.id}.webp)`,
             }}>
               <canvas ref={ref} width={960} height={600} role="img"
                 aria-label={`${title}. ${scene.metric}: ${format(trial.measure, scene.unit)}.`} />
             </div>
+            </AnimationViewer>
             <div className="result">
               <div className="result-value">
                 <strong>{format(trial.measure, scene.unit)}</strong>
@@ -164,7 +168,7 @@ export default function GravityArticle() {
         </nav>
       </details>
       {scenes.map((scene, index) =>
-        <SceneComparison key={scene.id} scene={scene} index={index} gravity={gravity} playing={playing} revision={revision} />,
+        <SceneComparison key={scene.id} scene={scene} index={index} gravity={gravity} playing={playing} revision={revision} onGravity={setGravity} onPlaying={() => setPlaying(value => !value)} />,
       )}
     </>
   );
