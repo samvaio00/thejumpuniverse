@@ -37,6 +37,9 @@ h1{font-size:clamp(3rem,8.5vw,6.2rem);letter-spacing:-.075em;line-height:.88;mar
 .master{position:sticky;top:0;z-index:3;background:#18353f;color:#fff8e9;display:grid;grid-template-columns:1fr auto;gap:16px;padding:10px clamp(10px,2vw,22px);align-items:center}
 .spread,.master-actions{display:flex;justify-content:space-between;gap:8px}
 .master label,.master output{font-weight:750}
+.master output{text-align:right}
+.earth-multiple{white-space:nowrap;font-weight:650}
+.master .earth-multiple{color:#ffda9b}
 output,.result strong{font-variant-numeric:tabular-nums}
 .scale-labels{font-size:.75rem}
 .master input{width:100%;min-height:44px;margin:0;accent-color:#ffd384;cursor:pointer}
@@ -59,12 +62,25 @@ h3{margin:0;font-size:clamp(.97rem,2vw,1.22rem)}
 figcaption p{margin:0;font-size:clamp(.76rem,1.7vw,.92rem)}
 .stage{background-color:#648989;background-position:center;background-size:cover}
 canvas{display:block;width:100%;height:auto}
-.result{border-bottom:1px solid var(--line);display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;padding:7px 0}
+.result{border-bottom:1px solid var(--line);display:grid;align-content:start;gap:2px;padding:7px 0}
+.result-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.result .earth-multiple{color:#853521}
 .result strong{font-size:clamp(1.12rem,3.6vw,2rem);letter-spacing:-.035em}
 .result span,.scene-foot{font-size:clamp(.72rem,1.9vw,.85rem)}
 .scene-foot{display:flex;justify-content:space-between;gap:8px;padding-top:8px}
 details{max-width:66ch}
 details p{margin:0 0 10px}
 summary{cursor:pointer;display:list-item;min-height:44px;padding:10px 0;font-weight:650}
-@media(max-width:650px){.masthead,.master{grid-template-columns:1fr}.masthead{gap:10px}.master{gap:6px}.master-actions button{flex:1}}
+@media(max-width:650px){
+  .masthead,.master{grid-template-columns:minmax(0,1fr)}
+  .masthead{gap:10px}
+  h1{font-size:clamp(2.4rem,11vw,4rem)}
+  .master{gap:6px;padding-top:max(8px,env(safe-area-inset-top))}
+  .master label,.master output{font-size:.88rem}
+  .master-actions button{flex:1;padding-inline:4px}
+  .paired{gap:0 8px}
+  .result-value{display:grid;gap:0}
+  .result span,.scene-foot{font-size:.8rem}
+  .story-scene{scroll-margin-top:180px}
+}
 </style>

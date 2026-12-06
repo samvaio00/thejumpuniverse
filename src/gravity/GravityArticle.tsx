@@ -24,6 +24,7 @@ const SceneComparison = memo(function SceneComparison(
   const usual = scene.trial(gravity, false);
   const adapted = scene.trial(gravity, true);
   const earth = scene.trial(earthGravity, false);
+  const hasEarthMultiple = Math.abs(earth.measure) >= 0.005;
   const speed = timeScale[scene.id] ?? 1;
 
   useEffect(() => {
@@ -100,7 +101,13 @@ const SceneComparison = memo(function SceneComparison(
               <canvas ref={ref} width={480} height={300} role="img"
                 aria-label={`${title}. ${scene.metric}: ${format(trial.measure, scene.unit)}.`} />
             </div>
-            <div className="result"><strong>{format(trial.measure, scene.unit)}</strong><span>{scene.metric}<br />{trial.setup}</span></div>
+            <div className="result">
+              <div className="result-value">
+                <strong>{format(trial.measure, scene.unit)}</strong>
+                {hasEarthMultiple && <span className="earth-multiple">{(trial.measure / earth.measure).toFixed(2)}× Earth</span>}
+              </div>
+              <span>{scene.metric}<br />{trial.setup}</span>
+            </div>
           </figure>
         ))}
       </div>
@@ -135,9 +142,9 @@ export default function GravityArticle() {
     <>
       <section className="master" aria-label="Shared gravity controls">
         <div className="master-range">
-          <div className="spread"><label htmlFor="article-gravity">Local gravity</label><output htmlFor="article-gravity">{gravity.toFixed(2)} m/s²</output></div>
+          <div className="spread"><label htmlFor="article-gravity">Local gravity</label><output htmlFor="article-gravity">{gravity.toFixed(2)} m/s² <span className="earth-multiple">· {(gravity / earthGravity).toFixed(2)}× Earth</span></output></div>
           <input id="article-gravity" type="range" min={gravityBounds.min} max={gravityBounds.max} step=".01" value={gravity}
-            aria-valuetext={`${gravity.toFixed(2)} meters per second squared`}
+            aria-valuetext={`${gravity.toFixed(2)} meters per second squared, ${(gravity / earthGravity).toFixed(2)} times Earth gravity`}
             onChange={event => setGravity(event.currentTarget.valueAsNumber)} />
           <div className="spread scale-labels"><span>4.90</span><span>Earth 9.81</span><span>14.71 m/s²</span></div>
         </div>

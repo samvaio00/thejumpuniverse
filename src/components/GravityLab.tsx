@@ -81,11 +81,11 @@ export default function GravityLab() {
         <div className="range">
           <div className="range-label">
             <label htmlFor="gravity">Local gravity</label>
-            <output htmlFor="gravity">{gravity.toFixed(2)} m/s²</output>
+            <output htmlFor="gravity">{gravity.toFixed(2)} m/s² <span className="earth-multiple">· {(gravity / earthGravity).toFixed(2)}× Earth</span></output>
           </div>
           <input id="gravity" type="range" min={gravityBounds.min} max={gravityBounds.max} step=".01"
             value={gravity} onChange={event => setGravity(event.currentTarget.valueAsNumber)}
-            aria-valuetext={`${gravity.toFixed(2)} meters per second squared`} />
+            aria-valuetext={`${gravity.toFixed(2)} meters per second squared, ${(gravity / earthGravity).toFixed(2)} times Earth gravity`} />
           <div className="range-label ticks"><span>4.90</span><span>Earth 9.81</span><span>14.71 m/s²</span></div>
         </div>
         <div className="actions">
@@ -100,12 +100,12 @@ export default function GravityLab() {
           <figure>
             <figcaption><h2>Usual shot</h2><p>Sam keeps the same release speed.</p></figcaption>
             <canvas ref={usualCanvas} width="560" height="440" role="img" aria-label={`Usual shot at the hoop plane. ${measurement(usual.rimOffset)}.`} />
-            <div className="readout"><strong>{measurement(usual.rimOffset)}</strong><span>{usual.speed.toFixed(2)} m/s release</span></div>
+            <div className="readout"><strong>{measurement(usual.rimOffset)}</strong><span>{usual.speed.toFixed(2)} m/s release · 1.00× Earth</span></div>
           </figure>
           <figure>
             <figcaption><h2>Adapted shot</h2><p>Sam adjusts release speed to aim for the rim.</p></figcaption>
             <canvas ref={adaptedCanvas} width="560" height="440" role="img" aria-label={`Adapted shot at the hoop plane. ${measurement(adapted.rimOffset)}.`} />
-            <div className="readout"><strong>{measurement(adapted.rimOffset)}</strong><span>{adapted.speed.toFixed(2)} m/s release</span></div>
+            <div className="readout"><strong>{measurement(adapted.rimOffset)}</strong><span>{adapted.speed.toFixed(2)} m/s release · {(adapted.speed / usual.speed).toFixed(2)}× Earth</span></div>
           </figure>
         </div>
       </section>

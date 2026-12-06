@@ -31,6 +31,8 @@ import GravityLab from '../../../components/GravityLab';
   .controls { display: grid; grid-template-columns: 1fr auto; gap: 16px; border-block: 1px solid var(--rule); padding: 9px 0; align-items: center; background: #f5f8f4; position: sticky; top: 0; z-index: 1; }
   .range-label, .actions, .legend { display: flex; gap: 10px; align-items: center; }
   .range-label { justify-content: space-between; font-weight: 750; }
+  .range-label output { text-align: right; }
+  .earth-multiple { white-space: nowrap; color: var(--rust); }
   .ticks { font-size: .74rem; font-weight: 500; }
   output, .readout { font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; margin: 0; min-height: 44px; accent-color: var(--rust); cursor: pointer; }
@@ -53,5 +55,5 @@ import GravityLab from '../../../components/GravityLab';
   details { max-width: 64ch; margin-top: 12px; }
   summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 700; }
   a { color: #8f3726; }
-  @media (max-width: 590px) { .controls { grid-template-columns: 1fr; gap: 6px; } .actions button { flex: 1; } }
+  @media (max-width: 590px) { .controls { grid-template-columns: 1fr; gap: 6px; } .actions button { flex: 1; padding-inline: 4px; } .range-label:not(.ticks) { font-size: .88rem; } }
 </style>
