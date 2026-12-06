@@ -20,6 +20,12 @@ Define the changed parameter, baseline, units, bounds, what stays fixed, whether
 Candidate topics (not approved launch order): local gravity, friction coefficient, speed of sound, water surface tension, air viscosity, thermal conductivity, elasticity, air density, visual persistence, water freezing point. Gravity example: basketball, coffee pouring, bathroom scale, braking, and six further distinct everyday scenarios to be researched. At fixed launch velocity jump height and flight time scale inversely with gravity; fixed-height free-fall time scales as inverse square root; an Earth-calibrated force scale changes its indicated mass but actual mass does not; ideal friction-limited braking distance scales inversely at fixed speed and friction coefficient. These are illustrative models, not a completed article. Example jokes: stop signs become advance notices; basketball has a ceiling problem. Friction example: office chairs, walking, braking, handwriting. No final title, palette or character design has been approved.
 
 ## Design
+
+The owner has selected ChatGPT Sites as the design lead. Follow its current
+implementation on main, introduced in f11070f, when extending the site.
+Use the shared Masthead and the illustrated neighborhood story as the visual
+baseline. Later owner-approved Sites updates supersede earlier visual proposals.
+
 Read docs/design/SKILL.md, the owner-selected design guide imported from Google Drive. Apply its anti-slop, editorial hierarchy, typography, modern browser, accessibility and end-to-end critique standards. Its read-only restriction governs the critique workflow, not separately authorized implementation. Conduct critique separately and then implement approved improvements. Avoid generic gradients, glass cards, gratuitous neon, template hero layouts, buzzwords and aimless grids. Establish a bespoke illustrated editorial identity, clear first-five-second experience, mobile-first controls, strong contrast, keyboard support, accessible slider labels and reduced-motion alternatives. Explore visual directions before coding; do not treat earlier schematic prototypes as final design. ChatGPT Sites may help with visual exploration/UI refinement if accessible, but is optional; the cloud agent owns implementation and scientific behavior. Do not require Sites export or integration.
 
 ## Architecture and operations
