@@ -456,3 +456,11 @@ environment. The Automation Vault service lookup returned HTTP 429, so no
 approved broker was verified. GitHub listed no dedicated staging environment,
 and signed-out staging still returned HTTP 404. No token or Worker version was
 created in the follow-up.
+
+The dedicated GitHub environment `cloudflare-staging` now exists. Its only
+deployment policy is the branch `main`, with zero tag policies. The
+`CLOUDFLARE_ACCOUNT_ID` variable is configured and the environment has no
+secrets. Native Chrome reached GitHub's logged-out 404 for environment
+settings, so the secret form could not be opened there. The credential
+entry requires an owner handoff under the computer-use policy. No token was
+issued and the staging rehearsal workflow has not been added.
