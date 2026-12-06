@@ -1,4 +1,5 @@
-import { court, earthGravity } from '../science/basketball';
+import { paintBasketball } from './basketballAnimation';
+import { earthGravity } from '../science/basketball';
 import type { GravityScene, Trial } from './scenes';
 
 const ink = '#183342';
@@ -82,21 +83,7 @@ export function illustrate(c: CanvasRenderingContext2D, scene: GravityScene, tri
   const end = trial.sample(trial.duration);
   switch (scene.id) {
     case 'shot': {
-      const map = (x: number, y: number): Pair => [90 + x * 51, 268 - y * 51];
-      const [hx, hy] = map(court.rimDistance, court.rimHeight);
-      b.line([[341, 268], [341, hy - 35], [310, hy - 35]], ink, 7);
-      b.box(308, hy - 45, 6, 46, cream);
-      for (const edge of [-14, -6, 6, 14]) b.line([[hx + edge, hy], [hx + edge / 2, hy + 17]], cream, 2);
-      b.line([[hx - 16, hy], [hx + 16, hy]], coral, 4);
-      arc(b, earth, map, true);
-      arc(b, trial, map, false);
-      timeMarks(b, trial, map);
-      const reach = 1 - Math.min(1, Math.max(0, seconds - .13) * 2.4);
-      person(b, 65, 267, reach * .2, coral, [25, -37 - reach * 60]);
-      const [x, y] = map(p.x, p.y);
-      b.disk(x, y, 7, '#e37741');
-      b.line([[x - 6, y], [x + 6, y]], ink, 1);
-      b.line([[x, y - 6], [x - 2, y], [x, y + 6]], ink, 1);
+      paintBasketball(c, trial, seconds);
       break;
     }
     case 'coffee': {

@@ -1,3 +1,4 @@
+import { shotPreparation, shotReaction } from './basketballAnimation';
 import { memo, useEffect, useRef, useState } from 'react';
 import { illustrate } from './illustrate';
 import { earthGravity, gravityBounds, scenes, type GravityScene } from './scenes';
@@ -32,9 +33,11 @@ const SceneComparison = memo(function SceneComparison(
     const right = adaptedCanvas.current?.getContext('2d');
     const element = section.current;
     if (!left || !right || !element) return;
+    left.setTransform(2, 0, 0, 2, 0, 0);
+    right.setTransform(2, 0, 0, 2, 0, 0);
     const trials = [scene.trial(gravity, false), scene.trial(gravity, true)] as const;
     const duration = Math.max(trials[0].duration, trials[1].duration);
-    const cycle = Math.max(1.5, duration / speed + .8);
+    const cycle = scene.id === 'shot' ? shotPreparation + duration + shotReaction : Math.max(1.5, duration / speed + .8);
     const state = clock.current;
     if (state.gravity !== gravity || state.revision !== revision) {
       Object.assign(state, { gravity, revision, time: 0 });
@@ -98,7 +101,7 @@ const SceneComparison = memo(function SceneComparison(
             <div className={`stage stage-${scene.id}`} style={{
               backgroundImage: `linear-gradient(#20383225, #20383232), url(/gravity/${scene.id}.webp)`,
             }}>
-              <canvas ref={ref} width={480} height={300} role="img"
+              <canvas ref={ref} width={960} height={600} role="img"
                 aria-label={`${title}. ${scene.metric}: ${format(trial.measure, scene.unit)}.`} />
             </div>
             <div className="result">
@@ -118,7 +121,7 @@ const SceneComparison = memo(function SceneComparison(
       <details>
         <summary>Model and assumptions</summary>
         <p>{scene.science}</p>
-        {scene.id === 'shot' && <p>The dashed path is the Earth reference. The dots mark equal intervals of flight time.</p>}
+        {scene.id === 'shot' && <p>Sam prepares the shot before the ball leaves the hands. The ball then follows the calculated trajectory until it reaches the hoop plane. Sam’s movements and reaction are illustrative.</p>}
         {scene.id === 'jump' && <p>Dots mark equal intervals of flight time.</p>}
         <p><a href={scene.source}>Source · OpenStax University Physics</a></p>
       </details>
