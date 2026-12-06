@@ -89,6 +89,15 @@ The resulting Worker version is `6d9345db-d00e-40bc-90b3-49a5e3fcbf0f`.
 The preceding verified version `4c52dc58-71e4-4927-900d-a2ba58de75df`
 is the rollback baseline for this run.
 
+### Earth multiples and phone layout
+
+[Run 47602708121](https://github.com/samvaio00/thejumpuniverse/actions/runs/47602708121)
+deployed `f20ddc4495251edfa883364ecf1b4790f75e84ed` as Worker version
+`b0eaa6a6-a1c4-45da-b4ee-4ec05067a708`. Preflight and signed-out route and asset checks passed.
+The previous Worker version `6d9345db-d00e-40bc-90b3-49a5e3fcbf0f`
+is the rollback baseline. Local Chromium checks covered both review pages
+at 320, 390, 430, and 1024 px, including touch reset and live Earth multiples.
+
 ### Release through GitHub Actions
 
 In GitHub, configure the `cloudflare-review` environment to accept deployments
