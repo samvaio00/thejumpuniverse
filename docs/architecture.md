@@ -68,6 +68,23 @@ The article pauses offscreen animation, supports reduced motion, and shows
 the measurement and setup in text. The review build retains `/lab/gravity/`
 and links both routes from the root index.
 
+### First GitHub Actions review release
+
+[Run 47601445078](https://github.com/samvaio00/thejumpuniverse/actions/runs/47601445078)
+passed preflight, deployment, and signed-out checks. It released commit
+`221c2e34b5d0df950bbb4516ac35ac7f838b745c` as Worker version
+`4c52dc58-71e4-4927-900d-a2ba58de75df`. The previous verified rollback
+baseline is `8817afa6`. The authenticated deployment handoff verified the
+index, Gravity Lab, the ten-scene article, and the article's gravity control
+at the permanent review address.
+
+The `cloudflare-review` environment is restricted to the `main` branch.
+Its deployment credential is scoped to Editor on the review Worker only.
+Future approved reviews use this manual workflow. The project integration
+reached GitHub's Actions write endpoint and received a validation error
+for a deliberately omitted ref. A successful dispatch by this integration
+will be verified on the next approved review.
+
 ### Release through GitHub Actions
 
 In GitHub, configure the `cloudflare-review` environment to accept deployments
@@ -126,6 +143,12 @@ project tests and read-only public checks. The deployment job is hard-disabled
 and has no upload command. Leave `PRODUCTION_RELEASE_ENABLED` unset in the
 `cloudflare-production` GitHub environment.
 
+The `cloudflare-production` environment is configured for the `main` branch
+only, with Warner (`samvaio00`) as required reviewer, self-review prevented,
+and administrator bypass disabled. It has no release variables or credentials.
+A separate authorized identity must dispatch any later production release
+so Warner can review it.
+
 ### Activation requirements
 
 1. Approve a public release and give it a separate build command and output
@@ -133,12 +156,9 @@ and has no upload command. Leave `PRODUCTION_RELEASE_ENABLED` unset in the
    assets. Verify the file inventory and link dependencies. Exclude private
    review pages and their assets unless specifically approved for publication.
    The current `npm run build` emits the private review bundle.
-2. Configure the GitHub environment `cloudflare-production` for deployments
-   only from `main`. Protect `main` and confirm Warner controls the GitHub
-   account `samvaio00` before assigning it as the required reviewer. The
-   repository owner login is `samvaio00`. Enable **Prevent self-review** and
-   disallow administrator bypass where GitHub supports it. Use an authorized
-   operator other than the reviewer to dispatch the reviewed SHA.
+2. Recheck the protected `main` branch and the `cloudflare-production`
+   environment rules before an authorized operator other than Warner
+   dispatches the reviewed SHA.
    [GitHub deployment protection rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 3. Record the verified Pages production branch and mode, both public domains,
    and the current successful production deployment ID. Confirm that the
