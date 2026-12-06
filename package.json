@@ -1,0 +1,23 @@
+{
+  "name": "the-jump-universe",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.22.3" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.9",
+    "astro": "7.4.14",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

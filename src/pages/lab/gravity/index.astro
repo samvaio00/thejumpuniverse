@@ -1,0 +1,57 @@
+---
+import GravityLab from '../../../components/GravityLab';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>The usual shot · The Jump Universe</title>
+  </head>
+  <body>
+    <main>
+      <header><a href="/">The Jump Universe</a><span>Gravity prototype</span></header>
+      <h1>What happens to your usual shot?</h1>
+      <p class="intro">Sam knows this shot by heart. Change gravity to see what happens to the throw, then watch Sam adjust.</p>
+      <GravityLab client:load />
+    </main>
+  </body>
+</html>
+<style is:global>
+  :root { color: #102e2e; background: #f5f8f4; font: 1rem/1.5 system-ui, sans-serif; --rule: #93aaa0; --rust: #a23d25; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1120px; margin: auto; padding: 0 clamp(14px, 4vw, 40px) 42px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  header a { color: inherit; font-weight: 800; text-decoration: none; }
+  header span { font-size: .8rem; }
+  h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -.06em; line-height: 1; margin: 22px 0 8px; text-wrap: balance; }
+  .intro { max-width: 57ch; margin: 0 0 18px; text-wrap: pretty; }
+  .controls { display: grid; grid-template-columns: 1fr auto; gap: 16px; border-block: 1px solid var(--rule); padding: 9px 0; align-items: center; background: #f5f8f4; position: sticky; top: 0; z-index: 1; }
+  .range-label, .actions, .legend { display: flex; gap: 10px; align-items: center; }
+  .range-label { justify-content: space-between; font-weight: 750; }
+  .ticks { font-size: .74rem; font-weight: 500; }
+  output, .readout { font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; margin: 0; min-height: 44px; accent-color: var(--rust); cursor: pointer; }
+  button { background: transparent; color: inherit; border: 1px solid currentColor; padding: 4px 10px; min-height: 44px; font: 650 .82rem system-ui; cursor: pointer; }
+  button:hover { background: #e3ede6; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
+  .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); }
+  .legend { margin: 12px 0 6px; font-size: .8rem; flex-wrap: wrap; }
+  .legend span::before { content: ''; display: inline-block; vertical-align: middle; width: 19px; border-top: 2px solid var(--rust); margin-right: 7px; }
+  .legend span + span::before { border-top: 2px dashed #3a666b; }
+  figure { margin: 0; display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; }
+  figcaption { padding: 6px 0; }
+  h2 { margin: 0; font-size: clamp(1.04rem, 3vw, 1.45rem); letter-spacing: -.025em; }
+  figcaption p { margin: 0; font-size: .83rem; text-wrap: pretty; }
+  canvas { display: block; width: 100%; height: auto; background: #e1eeea; }
+  .readout { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .readout strong, .readout span { display: block; }
+  .readout span { font-size: .8rem; }
+  details { max-width: 64ch; margin-top: 12px; }
+  summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 700; }
+  a { color: #8f3726; }
+  @media (max-width: 590px) { .controls { grid-template-columns: 1fr; gap: 6px; } .actions button { flex: 1; } }
+</style>

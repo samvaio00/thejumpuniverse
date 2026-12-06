@@ -1,3 +1,9 @@
 # The Jump Universe
 Interactive scientific satire: one altered law, ten animated everyday scenarios, one shared slider.
 Start with [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md) and [design guide](docs/design/SKILL.md). Cloud-only development; no production deployment yet.
+
+## Cloud development
+
+Use the Node version in `.nvmrc`. Run `npm ci`, `npm test`, and `npm run build`.
+Run `npm run dev -- --host 0.0.0.0` to work on the Cloud preview.
+The first playable comparison is at `/lab/gravity/`. It is a one-scene prototype.
