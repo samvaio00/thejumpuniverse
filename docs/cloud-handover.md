@@ -14,6 +14,8 @@ The Node pin is 24.22.3 (Krypton LTS), verified with npm 11.19.1. In Cloud scrat
 
 ## Creative directions
 
+These sketches explore how the gravity article could look. Future articles can choose their own settings, characters, and illustration styles around the ten everyday demonstrations that best show each change.
+
 ### Apartment Field Guide (recommended)
 
 Warm paper `#F6F0E3`, ink `#202823`, and brick red `#9E332A`. Pair Instrument Serif headlines with Atkinson Hyperlegible Next for labels and IBM Plex Mono for measurements. Follow a recurring cast through a day in an apartment building and its neighborhood. Use cutaway rooms, cropped street scenes, and a single animated example beside the master slider in the first viewport. A narrow sticky control shows the current value and reset. Hairline rules keep the scenes in an editorial sequence.
@@ -22,7 +24,11 @@ Warm paper `#F6F0E3`, ink `#202823`, and brick red `#9E332A`. Pair Instrument Se
 
 Warm white `#F7F5EC`, navy `#172937`, and signal yellow `#FFD451`. Pair Barlow Condensed headlines with Source Sans 3 and IBM Plex Mono. Treat each article as an illustrated public notice. Use side-on street vignettes, engineering arrows where they clarify the motion, and concise warnings written by a fictional city office. Keep official-looking annotations sparse so the characters and consequences carry the humor.
 
-Both directions use original illustrations with moving parts designed for the physics model. Reduced-motion views use static states and trajectory or distance markers that respond to the slider. Expandable notes hold assumptions, derivations, and references. Visual critique begins once a preview exists.
+### Sunday Science Comics
+
+Use a bright newspaper strip with expressive characters and quick visual punchlines. Move the slider to change the action inside a panel and see the consequence play out.
+
+All three directions use original illustrations with moving parts designed for the physics model. Reduced-motion views use static states and trajectory or distance markers that respond to the slider. Expandable notes hold assumptions, derivations, and references. Visual critique begins once a preview exists.
 
 ## Launch candidates
 

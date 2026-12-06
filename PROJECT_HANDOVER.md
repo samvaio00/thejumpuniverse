@@ -6,6 +6,7 @@ Build and own thejumpuniverse.com as an interactive scientific satire website. S
 ## Non-negotiable article contract
 - Exactly one modified law, value or property per article, exactly ten distinct animated everyday-life scenarios, one shared master slider controlling all ten simultaneously.
 - Show normal real-world baseline, units, meaningful slider range and current value; provide reset to normal. Prefer a sticky control accessible while scrolling, without obscuring content.
+- Choose all ten scenarios for the specific change. Start with familiar real-life actions or objects, then select examples where the altered parameter produces a distinct, scientifically grounded effect the reader can see in motion. Settings, characters, scene categories and illustration styles can vary by article.
 - Each scene must visibly respond to slider changes, not just update a caption. Use real dynamic animation, not static illustrations or pre-rendered videos as substitutes. Seamless loops where appropriate; pause offscreen and honor reduced motion.
 - Use little text, expressive original illustrations, graphics, walkthroughs, concise witty captions and useful quantitative readouts. No autoplay audio.
 - Humor arises from consequences of science: ordinary people, familiar objects, inconveniences, sports, jobs, transport, household tasks. Fictional products, ads, news headlines and regulations are optional satire devices. Recurring characters and coherent visual style are encouraged.
