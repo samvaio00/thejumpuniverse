@@ -414,44 +414,36 @@ connected Git repository and that its current production deployment is
 `f92352c3-efc0-4fb8-849a-e598ce332c45`, serving both public hostnames.
 The Git connection form was cancelled before saving.
 
-The proposed isolated target is `jump-production-staging`.
-`wrangler.production-staging.jsonc` passed a Wrangler dry run against the
-public-only build, with workers.dev disabled, preview URLs disabled, and
-no routes. It has no attached domain. This validates the static-asset
-configuration, not an existing Cloudflare deployment.
-
-The one-time Cloudflare setup is to create that separate Worker through an
-authorized administrator session, verify all public ingress is disabled
-before uploading content, and grant its deployment automation Editor access
-scoped only to that existing Worker. Store any credential through the
-approved secure environment mechanism. Per-Worker Editor cannot create the
-Worker, so administrator creation precedes the scoped grant. Rehearse a
-deployment and version rollback with those endpoints still disabled. If
-owner review over HTTP is needed later, configure and verify owner-only
-Access before enabling the staging workers.dev host.
-
-The Cloud browser failed to connect in this project session, so no target
-creation, token setup, or Cloudflare rehearsal has occurred here. Keep the
-existing Pages production and its rollback deployment during this test.
-A later public Worker cutover requires a separate explicit destination and
-domain-cutover decision. Creating staging does not authorize that cutover.
-
-
-### Private-from-creation Worker bootstrap
-
-Cloudflare's official **Create Worker** beta API accepts subdomain settings
-in the creation request. The installed Cloudflare SDK also exposes those
-fields. The request in `config/production-staging-bootstrap.json` sets both
-`subdomain.enabled` and `subdomain.previews_enabled` to false while creating
-only `jump-production-staging`. It uploads no source or static content.
+The isolated Worker `jump-production-staging` was created as an empty Worker
+in the one-time Mac Studio setup on December 6, 2026. The official Create Worker
+API accepted `config/production-staging-bootstrap.json` with both
+`subdomain.enabled` and `subdomain.previews_enabled` set to false in the initial
+request. The Worker ID is `b616b1fee67c43d8b9fae4eba4915012`.
 [Cloudflare Create Worker API](https://developers.cloudflare.com/api/resources/workers/subresources/beta/subresources/workers/methods/create/)
 
-A one-time authorized Cloudflare administrator can submit that request to
-`POST /accounts/{account_id}/workers/workers`, then verify the returned
-subdomain flags, absence of routes and custom domains, and lack of
-deployment before granting automation Editor scoped to the new Worker.
-Keep the tested Wrangler configuration's public ingress disabled for the
-later isolated upload/rollback rehearsal. This project has no authorized
-API creation credential or functioning dashboard connection, so the create
-request has not been sent. The dashboard's Hello World Deploy path is
-unsuitable for this bootstrap because it exposes workers.dev at creation.
+Independent API reads confirmed both URL flags off, an empty deployment list,
+zero matching custom domains and zero matching routes in the
+`thejumpuniverse.com` zone. A signed-out request to the staging workers.dev URL
+returned HTTP 404. A read-only Pages API check confirmed the live
+`thejumpuniverse` project's production branch is `main`, it has no connected
+Git source, and its canonical deployment is
+`f92352c3-efc0-4fb8-849a-e598ce332c45`.
+
+The existing Wrangler OAuth session received HTTP 403 (Cloudflare code 9109)
+from account token management. An authorized Cloudflare administrator must
+grant an account-owned token with Editor scoped to the one existing
+`jump-production-staging` Worker. Keep its credential in the dedicated
+protected test setup. The earlier `wrangler.production-staging.jsonc` dry run
+verified the closed routing configuration. The upload and rollback rehearsal
+still requires scoped authorization. Keep both service URL flags off and
+leave routes and custom domains empty throughout the rehearsal.
+[Cloudflare scoped API token setup](https://developers.cloudflare.com/changelog/post/2026-09-15-granular-worker-permissions/#create-a-scoped-api-token)
+
+GitHub API reads reconfirmed that `cloudflare-production` and
+`production-identity-test` each have `main` as their sole branch policy,
+`samvaio00` as their sole reviewer, self-review prevention, and admin bypass
+disabled. Neither environment had secrets or variables. No new approval
+test was initiated. The remaining approval prerequisite is a host-managed
+connection in the originating Cloud project that can enforce a native
+manual tool confirmation. Verify this with a harmless tool there before
+authorizing a repo-scoped reviewer integration.
