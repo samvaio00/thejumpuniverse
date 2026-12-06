@@ -1,4 +1,5 @@
 ---
+import Masthead from "../../../components/Masthead.astro";
 import GravityArticle from '../../../gravity/GravityArticle';
 ---
 <!doctype html>
@@ -12,13 +13,13 @@ import GravityArticle from '../../../gravity/GravityArticle';
 </head>
 <body>
   <main>
-    <header><a href="/">The Jump Universe</a><span>Gravity</span></header>
+    <Masthead/>
     <div class="masthead">
-      <h1>The day<br />gravity changed.</h1>
-      <p>Start with the way you’d do it on Earth. Then try an adjustment. One slider changes gravity across all ten scenes.</p>
+      <h1>The day<br /><em>gravity changed.</em></h1>
+      <p>Sam takes a shot. Jo pours the coffee. Both could use a little practice on a morning like this. Move the slider to change gravity for the whole neighborhood.</p>
     </div>
     <GravityArticle client:load />
-    <details class="premise"><summary>What changes in this experiment?</summary><p>Downward gravitational acceleration changes suddenly in a neighborhood. The Earth baseline is 9.81 m/s². The same local value applies to both views. The usual action keeps its Earth setup. The adjustment changes one explicitly named input to try to recover the familiar outcome. Air, objects, and other laws stay as specified in each model.</p></details>
+    <details class="premise"><summary>What stays the same when gravity changes?</summary><p>Downward gravitational acceleration changes suddenly in a neighborhood. The Earth baseline is 9.81 m/s². The same local value applies to both views. The usual action keeps its Earth setup. The adjustment changes one explicitly named input to try to recover the familiar outcome. Air, objects, and other laws stay as specified in each model.</p></details>
   </main>
 </body>
 </html>
@@ -27,9 +28,9 @@ import GravityArticle from '../../../gravity/GravityArticle';
 *{box-sizing:border-box}
 body{margin:0}
 main{max-width:1120px;padding:0 clamp(14px,4vw,46px) 56px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;font-weight:650}
+
 a{color:#853521}
-header a{font-weight:800;color:inherit;text-decoration:none}
+
 .masthead{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:end;padding:clamp(18px,6vw,62px) 0 18px}
 h1{font-size:clamp(3rem,8.5vw,6.2rem);letter-spacing:-.075em;line-height:.88;margin:0;font-weight:850}
 .masthead p{max-width:33ch;font-size:clamp(1rem,2vw,1.25rem);margin:0;text-wrap:pretty}
@@ -83,4 +84,14 @@ summary{cursor:pointer;display:list-item;min-height:44px;padding:10px 0;font-wei
   .result span,.scene-foot{font-size:.8rem}
   .story-scene{scroll-margin-top:180px}
 }
+
+  :root { background:#faf7ef; color:#202d29; --ink:#202d29; --line:#a2a699; --paper:#faf7ef; --accent:#923e25; }
+  h1 { font-family:Georgia,serif; font-weight:400; letter-spacing:-.065em; line-height:.97; }
+  h1 em {color:#994025}
+  .scene-heading h2 {font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
+  .master {background:#244c40;border-radius:4px}
+  .master button,.actions button {border-radius:3px;font-size:.9rem}
+  .stage {overflow:hidden;border-radius:4px}
+  .controls {background:#faf7ef}
+  .next {padding:1.2rem 0;border-top:1px solid var(--rule)}
 </style>

@@ -1,4 +1,5 @@
 ---
+import Masthead from "../../../components/Masthead.astro";
 import GravityLab from '../../../components/GravityLab';
 ---
 <!doctype html>
@@ -11,10 +12,11 @@ import GravityLab from '../../../components/GravityLab';
   </head>
   <body>
     <main>
-      <header><a href="/">The Jump Universe</a><span>Gravity prototype</span></header>
-      <h1>What happens to your usual shot?</h1>
-      <p class="intro">Sam knows this shot by heart. Change gravity to see what happens to the throw, then watch Sam adjust.</p>
+      <Masthead/>
+      <h1>Same shot. <em>Different gravity.</em></h1>
+      <p class="intro">Sam lines up four metres from the hoop. Change gravity, then compare the familiar throw with one that gets the ball back to the rim.</p>
       <GravityLab client:load />
+      <p class="next"><a href="/articles/gravity/">Try the other nine scenes</a></p>
     </main>
   </body>
 </html>
@@ -23,9 +25,9 @@ import GravityLab from '../../../components/GravityLab';
   * { box-sizing: border-box; }
   body { margin: 0; }
   main { max-width: 1120px; margin: auto; padding: 0 clamp(14px, 4vw, 40px) 42px; }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
-  header a { color: inherit; font-weight: 800; text-decoration: none; }
-  header span { font-size: .8rem; }
+
+
+
   h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -.06em; line-height: 1; margin: 22px 0 8px; text-wrap: balance; }
   .intro { max-width: 57ch; margin: 0 0 18px; text-wrap: pretty; }
   .controls { display: grid; grid-template-columns: 1fr auto; gap: 16px; border-block: 1px solid var(--rule); padding: 9px 0; align-items: center; background: #f5f8f4; position: sticky; top: 0; z-index: 1; }
@@ -56,4 +58,14 @@ import GravityLab from '../../../components/GravityLab';
   summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 700; }
   a { color: #8f3726; }
   @media (max-width: 590px) { .controls { grid-template-columns: 1fr; gap: 6px; } .actions button { flex: 1; padding-inline: 4px; } .range-label:not(.ticks) { font-size: .88rem; } }
+
+  :root { background:#faf7ef; color:#202d29; --ink:#202d29; --line:#a2a699; --paper:#faf7ef; --accent:#923e25; }
+  h1 { font-family:Georgia,serif; font-weight:400; letter-spacing:-.065em; line-height:.97; }
+  h1 em {color:#994025}
+  .scene-heading h2 {font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
+  .master {background:#244c40;border-radius:4px}
+  .master button,.actions button {border-radius:3px;font-size:.9rem}
+  .stage {overflow:hidden;border-radius:4px}
+  .controls {background:#faf7ef}
+  .next {padding:1.2rem 0;border-top:1px solid var(--rule)}
 </style>

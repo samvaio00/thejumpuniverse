@@ -10,3 +10,6 @@ The first playable comparison is at `/lab/gravity/`. It is a one-scene prototype
 
 For the permanent owner review address and deployment checks, see
 [Private review](docs/architecture.md#private-review).
+
+The review homepage opens with Jo’s two-setting coffee experiment, calculated
+from the article’s coffee model. The story and shot lab share the site navigation.
