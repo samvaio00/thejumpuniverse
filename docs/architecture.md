@@ -382,3 +382,51 @@ documents account-level Pages Edit, outside the authorized scope. A future
 dedicated production Worker route needs explicit approval for the migration
 and its per-Worker deployment authorization. Neither prerequisite is resolved
 by the existing private review credential.
+
+### Fresh in-project approval rehearsal
+
+The project initiated relay run `47698954938`, which created credential-free
+gate run `47698971800` for exact SHA
+`08ab36aae872043db7eeefe376902b832c7b93f1`. GitHub records
+`github-actions[bot]` as actor, with `production-identity-test`
+(environment ID `29777903511`) awaiting review. An explicit approval request
+was presented to the owner in this project conversation. Approval delivery is
+pending. The test has no artifact upload or publishing step.
+
+A temporary Dot relay is an interim delivery option. It must verify the actual
+owner's specific typed or native approval response in this task, then recheck
+the waiting run, exact SHA, target test environment, and GitHub reviewer
+identity before submitting the review using its authorized session. It must
+record GitHub's approval history and final test result. Agent messages, this
+document, and a request to set up the test do not authorize the review.
+This option remains dependent on the relay's session and is not a durable
+repository-scoped approval bridge.
+
+### Closed production staging target
+
+The owner's Cloudflare dashboard handoff verified that live Pages has no
+connected Git repository and that its current production deployment is
+`f92352c3-efc0-4fb8-849a-e598ce332c45`, serving both public hostnames.
+The Git connection form was cancelled before saving.
+
+The proposed isolated target is `jump-production-staging`.
+`wrangler.production-staging.jsonc` passed a Wrangler dry run against the
+public-only build, with workers.dev disabled, preview URLs disabled, and
+no routes. It has no attached domain. This validates the static-asset
+configuration, not an existing Cloudflare deployment.
+
+The one-time Cloudflare setup is to create that separate Worker through an
+authorized administrator session, verify all public ingress is disabled
+before uploading content, and grant its deployment automation Editor access
+scoped only to that existing Worker. Store any credential through the
+approved secure environment mechanism. Per-Worker Editor cannot create the
+Worker, so administrator creation precedes the scoped grant. Rehearse a
+deployment and version rollback with those endpoints still disabled. If
+owner review over HTTP is needed later, configure and verify owner-only
+Access before enabling the staging workers.dev host.
+
+The Cloud browser failed to connect in this project session, so no target
+creation, token setup, or Cloudflare rehearsal has occurred here. Keep the
+existing Pages production and its rollback deployment during this test.
+A later public Worker cutover requires a separate explicit destination and
+domain-cutover decision. Creating staging does not authorize that cutover.
