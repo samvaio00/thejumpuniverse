@@ -330,3 +330,12 @@ eligibility must be rechecked read-only in Cloudflare. The Cloud browser
 connection failed during this session, so the retained Pages ID above remains
 a verified matching-content rollback candidate, with dashboard eligibility
 still open.
+
+[Project checks run 47691283701](https://github.com/samvaio00/thejumpuniverse/actions/runs/47691283701)
+passed for source `6f18bf5bc3aaacad7e46aec187d55c3838a02071`. Two clean
+GitHub runner builds produced the same public digest,
+`44bf7dd5b219ae8bbda148ffcd6329c7fbbcb72b1f711e40d1083aba88c6443e`.
+Use the GitHub runner digest in the release request. The Cloud workspace build
+produced different article HTML bytes, so its digest must not substitute for
+the CI release digest. The publishing rebuild must use the same pinned CI
+toolchain and pass the digest comparison before receiving deployment access.
