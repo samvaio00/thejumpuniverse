@@ -38,7 +38,7 @@ All three directions use original illustrations with moving parts designed for t
 | Speed of sound in air | In a bounded experiment, vary sound propagation speed around the baseline of approximately 343 m/s in dry air at 20°C. | Use visible wavefronts and arrival markers for door knocks, echoes, and street sounds. Delay alone is hard to read across small distances. Any Doppler or resonance scene needs an explicit model and assumptions about the source. |
 | Surface tension of water | Change surface tension around the baseline of approximately 72.8 mN/m for pure water at 20°C. | Droplets, floating objects, and capillary rise offer strong close-ups. Contact angle and wetting assumptions need validation before approving ten distinct scenes. |
 
-The gravity slate is a feasibility sketch. Each scene would still need sourced derivations, assumptions, and validation at baseline, bounds, and intermediate settings.
+The gravity slate is a feasibility sketch. Develop the usual-action and adapted-action views together so readers can compare them at the same gravity setting. For example, show a familiar basketball shot with its original release, then show a player lowering release speed at the same angle to aim for the rim. Use a clear Earth reference and state the assumptions behind the adjustment. Each scene would still need sourced derivations, assumptions, and validation at baseline, bounds, and intermediate settings.
 
 1. A basketball shot changes arc at fixed release speed and angle.
 2. A person stepping off a curb takes a different time to reach the pavement at fixed drop height.

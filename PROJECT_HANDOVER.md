@@ -5,6 +5,7 @@ Build and own thejumpuniverse.com as an interactive scientific satire website. S
 
 ## Non-negotiable article contract
 - Exactly one modified law, value or property per article, exactly ten distinct animated everyday-life scenarios, one shared master slider controlling all ten simultaneously.
+- Present both approaches side by side in every article. In paired views of the same demonstration, show the usual action with its normal-world inputs held fixed, and show an adapted action under the same altered conditions. Both views follow the one master slider and count together as one demonstration. Keep the real-world reference visible and label what the adaptation changes and what goal it serves.
 - Show normal real-world baseline, units, meaningful slider range and current value; provide reset to normal. Prefer a sticky control accessible while scrolling, without obscuring content.
 - Choose all ten scenarios for the specific change. Start with familiar real-life actions or objects, then select examples where the altered parameter produces a distinct, scientifically grounded effect the reader can see in motion. Settings, characters, scene categories and illustration styles can vary by article.
 - Each scene must visibly respond to slider changes, not just update a caption. Use real dynamic animation, not static illustrations or pre-rendered videos as substitutes. Seamless loops where appropriate; pause offscreen and honor reduced motion.
