@@ -24,11 +24,31 @@ Preview aliases are disabled. The Worker has no custom domains or attached route
 Signed-out requests to the index, Gravity Lab, and its JavaScript bundle
 redirected to Cloudflare Access. An authorized browser session opened the index
 and Gravity Lab, moved the slider to 14.71 m/s², reset it to 9.81 m/s², and
-paused playback. Testing on a physical iPhone remains open.
+paused playback. A physical iPhone running Safari showed “Invalid login
+session.” The owner received steps to retry in a fresh Safari tab using an
+email code. Physical iPhone access remains unverified.
 
-Before each approved review deployment, verify that Cloudflare Access requires
-owner sign-in across the Worker, signed-out visitors cannot reach preview
-content, preview aliases are disabled, and there are no public routes.
-Check that the index and every earlier preview path still work, and validate the
-new page on mobile. Repeat those route and access checks after deployment.
+### Private review release checklist
+
+Cloudflare assigns each Worker version its own manifest of static asset paths.
+Every approved release must build and upload one complete static bundle.
+Include the root review index, every retained preview route and all of its
+referenced assets, including `/lab/gravity/`, and the new preview and its assets.
+An upload containing only the new page is incomplete.
+[Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/#how-it-works)
+
+1. **Before deployment**, verify Cloudflare Access requires owner sign-in across
+   the Worker, signed-out visitors cannot reach preview content, preview aliases
+   are disabled, and no public routes are attached. Record the last known good
+   Worker version for rollback.
+2. **Smoke-test the built bundle** by opening the index and following its links
+   to every retained preview and the new preview. Check each route directly
+   and confirm its assets load. Verify the new page and its controls on mobile.
+3. **After deployment**, repeat the index, retained-route, and new-route checks
+   against the permanent review address in an authorized session. In a separate
+   signed-out session, verify the index, preview URLs, and direct asset URLs
+   require sign-in and serve no preview content.
+4. **Record the release** with the source commit, deployed Worker version,
+   last known good Worker version for rollback, and smoke-test results.
+
 Review work leaves production routes and DNS alone.
