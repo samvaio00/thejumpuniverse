@@ -464,3 +464,28 @@ secrets. Native Chrome reached GitHub's logged-out 404 for environment
 settings, so the secret form could not be opened there. The credential
 entry requires an owner handoff under the computer-use policy. No token was
 issued and the staging rehearsal workflow has not been added.
+
+### Closed staging rehearsal workflow
+
+The manually dispatched `cloudflare-staging.yml` workflow builds and tests the
+public-only artifact before entering `cloudflare-staging`. The one credential
+step runs `scripts/rehearse-staging.mjs`. Its fixed target is
+`jump-production-staging`, Worker ID
+`b616b1fee67c43d8b9fae4eba4915012`. The script requires the dedicated
+environment token, checks both endpoint flags are disabled, deploys an
+isolated baseline, deploys the public candidate, and restores the baseline
+in a finally block. It checks the restored version and signed-out 404.
+Production routes and domains are outside this workflow.
+
+Both configurations passed Wrangler dry runs. Workflow syntax, protected-main
+conditions, and missing-secret rejection passed locally. The real rehearsal
+is pending the owner-entered `CLOUDFLARE_API_TOKEN` in the staging environment.
+The native Mac computer-use policy requires the owner to enter and submit
+new credentials. No token has been issued. The dedicated environment already
+has its main-only rule and `CLOUDFLARE_ACCOUNT_ID`.
+
+The Cloud project also tested a hosted plugin approval setting with a harmless
+GitHub profile read, temporarily using Always ask. The call returned without
+any recorded manual confirmation. This did not demonstrate an enforceable
+native approval boundary. The previous plugin permission setting was restored.
+Do not give this unverified path reviewer credentials.
