@@ -14,9 +14,17 @@ owner review. The root path is the preview index. Give each preview a stable
 path, retain earlier paths, and keep Gravity Lab at `/lab/gravity/`. Use
 the Cloudflare review base for primary review links.
 
-Cloudflare Access approval is pending. The Worker currently serves a placeholder.
-Keep review content private in the Cloud workspace until approval and access
-verification are complete.
+The first private review deployment was verified on December 5, 2026
+(America/Chicago). Worker version `8817afa6` is Ready at 100% and serves
+the index and Gravity Lab from snapshot
+`0e14c7c5681615ec1b12966f3a55c7ad8236e356`. The deployment handoff
+confirmed Access requires sign-in for all traffic and allows one owner identity.
+Preview aliases are disabled. The Worker has no custom domains or attached routes.
+
+Signed-out requests to the index, Gravity Lab, and its JavaScript bundle
+redirected to Cloudflare Access. An authorized browser session opened the index
+and Gravity Lab, moved the slider to 14.71 m/s², reset it to 9.81 m/s², and
+paused playback. Testing on a physical iPhone remains open.
 
 Before each approved review deployment, verify that Cloudflare Access requires
 owner sign-in across the Worker, signed-out visitors cannot reach preview
