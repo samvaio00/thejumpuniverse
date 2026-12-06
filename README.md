@@ -7,3 +7,6 @@ Start with [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md) and [design guide](docs/de
 Use the Node version in `.nvmrc`. Run `npm ci`, `npm test`, and `npm run build`.
 Run `npm run dev -- --host 0.0.0.0` to work on the Cloud preview.
 The first playable comparison is at `/lab/gravity/`. It is a one-scene prototype.
+
+For the permanent owner review address and deployment checks, see
+[Private review](docs/architecture.md#private-review).
