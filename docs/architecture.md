@@ -255,3 +255,28 @@ activation, record that full ID from the existing Pages project and verify it
 is a successful, retained production deployment eligible for rollback.
 The historical GitHub deployment records and review Worker version IDs are
 insufficient to identify that Pages rollback target.
+
+### Production setup follow-through
+
+The repository contains the fixed no-op relay and gate workflows. They validate
+the exact main SHA, require an existing equivalent test gate, record the real
+dispatch identity, and require a recorded approval by Warner. Syntax and
+trigger checks passed. Execution is blocked by setup of the isolated
+`production-identity-test` environment. Creating that environment through
+the current integration returned HTTP 403, Resource not accessible by
+integration. A repository administrator must configure it with only main,
+required reviewer `samvaio00`, prevent self-review enabled, and administrator
+bypass disabled. It needs no variables or secrets. After that setup, dispatch
+`production-identity-relay.yml` for the full reviewed main SHA. If the runner
+token cannot read the environment or dispatch, retain that error and resolve
+the specific authorization before continuing.
+
+The latest historical GitHub production deployment record `5908857463`
+points to Pages deployment `f92352c3-efc0-4fb8-849a-e598ce332c45`.
+Its status is successful, and its deployment-specific hostname
+`f92352c3.thejumpuniverse.pages.dev` still responds. Its homepage body matches
+both public hostnames exactly (SHA-256
+`910b731809ae578c3cb7fce1d4a5372a363dd52e0bec94dfdb84a28eb13055f5`).
+This identifies a retained rollback candidate. Confirm its current production
+and rollback eligibility in the Pages dashboard before enabling publication.
+The public build and production authorization requirements still apply.

@@ -1,0 +1,72 @@
+name: Verify production reviewer eligibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full SHA forwarded by the fixed no-op relay
+        required: true
+        type: string
+      relay_run:
+        description: Parent no-op relay run ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify parent, revision, and actual dispatch identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          RELAY_RUN: ${{ inputs.relay_run }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          set -euo pipefail
+          [[ "$REVIEWED_SHA" =~ ^[a-f0-9]{40}$ && "$REVIEWED_SHA" == "$GITHUB_SHA" ]]
+          [[ "$RELAY_RUN" =~ ^[0-9]+$ ]]
+          [[ "$ACTOR" != samvaio00 && "$TRIGGERING_ACTOR" != samvaio00 ]]
+          gh api "repos/$GH_REPO/actions/runs/$RELAY_RUN" |
+            jq -e --arg sha "$REVIEWED_SHA" '
+              .path == ".github/workflows/production-identity-relay.yml" and
+              .event == "workflow_dispatch" and .head_branch == "main" and .head_sha == $sha
+            ' >/dev/null
+          gh api "repos/$GH_REPO/environments/production-identity-test" > "$RUNNER_TEMP/gate.json"
+          jq -e '
+            .can_admins_bypass == false and
+            .deployment_branch_policy.custom_branch_policies == true and
+            any(.protection_rules[];
+              .type == "required_reviewers" and .prevent_self_review == true and
+              ([.reviewers[].reviewer.login] == ["samvaio00"]))
+          ' "$RUNNER_TEMP/gate.json" >/dev/null
+          gh api "repos/$GH_REPO/environments/production-identity-test/deployment-branch-policies" |
+            jq -e '[.branch_policies[] | {name,type}] == [{"name":"main","type":"branch"}]' >/dev/null
+          printf 'Reviewed SHA: %s\nActor: %s\nTriggering actor: %s\nRelay run: %s\n'             "$REVIEWED_SHA" "$ACTOR" "$TRIGGERING_ACTOR" "$RELAY_RUN" >> "$GITHUB_STEP_SUMMARY"
+
+  approval:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production-identity-test
+    steps:
+      - name: Record the no-op approval outcome
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/approvals" > "$RUNNER_TEMP/approval.json"
+          jq -e 'any(.[]; .state == "approved" and .user.login == "samvaio00")' "$RUNNER_TEMP/approval.json" >/dev/null
+          printf 'No-op gate approved for %s\n' "$REVIEWED_SHA" >> "$GITHUB_STEP_SUMMARY"
+          jq '[.[] | {state,reviewer:.user.login}]' "$RUNNER_TEMP/approval.json" >> "$GITHUB_STEP_SUMMARY"
