@@ -447,3 +447,12 @@ test was initiated. The remaining approval prerequisite is a host-managed
 connection in the originating Cloud project that can enforce a native
 manual tool confirmation. Verify this with a harmless tool there before
 authorizing a repo-scoped reviewer integration.
+
+The Mac Studio follow-up reached the signed-in Cloudflare dashboard through
+native Chrome using the saved Google profile. Account API Tokens offered the
+custom policy scope **Specified Workers**. The form was left unsubmitted
+because it exposed no direct transfer to a protected GitHub staging
+environment. The Automation Vault service lookup returned HTTP 429, so no
+approved broker was verified. GitHub listed no dedicated staging environment,
+and signed-out staging still returned HTTP 404. No token or Worker version was
+created in the follow-up.
