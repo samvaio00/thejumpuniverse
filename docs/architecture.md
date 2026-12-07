@@ -1,4 +1,11 @@
 # Architecture
+Current operational policy: on December 7, 2026 the owner revoked explicit
+release approval and authorized autonomous end-to-end operation. Follow
+[current production operations](production-activation.md). Historical manual
+reviewer requirements and approval-integration blockers below are superseded.
+The existing Pages site is retained for migration rollback; the dedicated
+production Worker pipeline is being activated separately.
+
 See PROJECT_HANDOVER.md for authoritative architecture and operational requirements. Proposed static-first TypeScript/Astro, React islands, SVG/Canvas, pure scientific models, shared slider state, Vitest and Playwright. Validate cloud tooling and Cloudflare integration before implementation. No local dependencies.
 
 The first implementation uses Astro for static pages and a React island for the

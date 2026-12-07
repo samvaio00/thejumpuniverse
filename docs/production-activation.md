@@ -1,70 +1,83 @@
-# Production activation proposal
+# Autonomous production operations
 
-Status: prepared configuration, not activated. No domain change or public
-release is authorized by this document.
+## Authority and current status
 
-## Recommended destination
+On December 7, 2026, the owner revoked the explicit release approval rule and
+authorized end-to-end autonomous project operation. This supersedes historical
+manual gates and reviewer-integration prerequisites in the architecture history.
+Routine production releases require automated verification, not a human review.
+Main branch protection and narrow credential scopes remain in place.
 
-Use a dedicated `jump-production` Worker for `thejumpuniverse.com`. Keep
-`jump-gravity-review` and its permanent review address unchanged. Keep the
-existing Pages project and deployment
-`f92352c3-efc0-4fb8-849a-e598ce332c45` available for cutover rollback.
-The `thejumpuniverse.pages.dev` hostname remains the retained Pages site; it
-cannot become the Worker's production hostname.
+The dedicated production Worker `jump-production` exists with immutable ID
+`929705567f9147c3a369e15735d652f0`. Initial API creation disabled both workers.dev
+and version preview URLs. It initially has no deployments, custom domains or
+zone routes. The release script pins this identity in
+`config/production-target.json`; it cannot select an arbitrary Worker.
 
-`wrangler.production.jsonc` prepares the public-only asset build with both
-workers.dev and preview URLs disabled and no routes. It does not create a
-Worker, authorize a domain, or enable the publishing workflow.
-Wrangler 4.171.0 successfully compiled this configuration in a deployment
-dry run on December 7, 2026. No upload or Worker creation occurred.
+Activation is in progress. Production credential entry, closed rehearsal,
+initial candidate preparation, domain cutover and final live checks are still
+pending. Do not describe the project as production-ready until these pass.
 
-## One-time activation sequence
+## Pipeline
 
-1. Obtain the owner's explicit agreement to the Worker hosting migration.
-2. Create the dedicated Worker with both URL flags disabled in its initial
-   API request, using the already verified staging bootstrap pattern. Record
-   its immutable Worker ID and verify it has no domains or routes.
-3. Have the owner issue Editor access restricted to this Worker and enter it
-   into the protected `cloudflare-production` environment. Do not reuse the
-   staging or review credential. Preserve main-only deployment, required
-   reviewer `samvaio00`, self-review prevention, and no administrator bypass.
-4. Implement a bounded production uploader pinned to the recorded Worker ID.
-   Verify the SHA and CI artifact digest before injecting its credential.
-   Rehearse upload and version rollback on the closed production Worker before
-   assigning domains. Record the baseline and restored version IDs.
-5. Inspect the live Pages domain bindings and DNS read-only. Record the exact
-   existing domain configuration, certificate status, and restoration steps.
-   Prepare the explicit domain cutover and rollback operations for owner review.
-   Do not change DNS or detach the Pages domain during this inspection.
-6. Resolve approval delivery as described below. Then review the publishing
-   workflow change, retaining its hard lock until all prerequisites pass.
-7. Present the exact release SHA, CI artifact digest, destination, waiting
-   run, and domain cutover for the owner's release approval. Deploy and verify
-   only that release. If cutover checks fail, restore the recorded Pages domain
-   configuration and verify the retained site's baseline on the public domain.
+`production-worker.yml` runs on pushes to main and supports manual operations
+`rehearse`, `prepare`, and `release`. It requires protected main and runs science
+and rollback tests, builds the public-only bundle, tests mobile/desktop browser
+controls, compiles the deployment, and records its SHA and artifact digest.
+It updates the permanent private review through the existing review workflow
+before entering the production deployment job.
+The deployment job rebuilds and matches that digest before its one credential
+step. Superseded main revisions skip deployment.
 
-After migration, public checks must distinguish the Worker custom domain from
-the retained Pages host. Do not require the Pages host to match Worker bytes.
-Routine releases roll back Worker versions; restoring Pages is the initial
-hosting cutover rollback, not a routine release operation.
+The `cloudflare-production` environment keeps a main-only branch policy. Its
+`CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret belong to the
+dedicated production Worker. The token must be Individual Workers Editor only
+for `jump-production`, never reused from staging or private review. The owner
+enters new credentials under the native computer-use policy. Token values never
+enter source code, chat, reports or the Cloud workspace.
 
-## Approval delivery requirement
+`PRODUCTION_RELEASE_ENABLED` remains absent or false during closed setup. After
+domain cutover and exact-byte checks pass, set it to `true` in this environment.
+Then each protected-main push can deploy automatically. Setting it to `false`
+stops automatic publication; tests and build identification continue to run.
 
-The project must deliver the owner's actual approval of the exact release,
-not infer it from general project ownership. The current GitHub connector's
-installation permissions omit Deployments write. Changing an Actions runner's
-permissions or ChatGPT's ask/allow setting cannot add it.
+## Initial activation
 
-Use a supported user-authorized connection acting as `samvaio00`, limited to
-this repository, with Deployments write and credentials held outside the
-agent shell and Actions runner. Its host must enforce the required native
-confirmation boundary. Verify that boundary with a harmless operation before
-granting reviewer authority, then prove delivery using a fresh credential-free
-no-op and verify GitHub records the actual owner as reviewer. Never reuse the
-withdrawn relay request or silently remove the GitHub required-reviewer gate.
+1. Complete the scoped production credential handoff and confirm the main-only
+   environment no longer requires a human reviewer, as the owner instructed.
+2. Dispatch `rehearse`: deploy a closed baseline and public candidate, then
+   restore and verify the baseline version and disabled URL flags.
+3. Dispatch `prepare`: deploy the tested candidate to the closed Worker and
+   record its version. Leave public release activation false.
+4. Record live Pages custom-domain bindings and DNS before any cutover. Retain
+   Pages project `thejumpuniverse` and production deployment
+   `f92352c3-efc0-4fb8-849a-e598ce332c45` for hosting rollback.
+5. Move the existing `thejumpuniverse.com` binding to the prepared Worker using
+   the one-time authorized administrative session. Preserve unrelated DNS,
+   mail, and any existing www redirect. Verify certificate and domain status.
+6. Run the exact-byte public bundle check against `https://thejumpuniverse.com`,
+   confirm the lab is excluded, and verify mobile/desktop controls on the live
+   site. On failure, restore the recorded Pages binding and DNS configuration,
+   verify its public baseline, and leave activation false.
+7. Enable automatic releases in the environment. Dispatch a live release to
+   prove the routine cloud pipeline, then record all version IDs and checks.
 
-On December 7, 2026, plugin discovery returned no Cloudflare plugin and no
-verified alternative review integration. The Automation Vault service lookup
-returned HTTP 429, so a broker route is not currently verified. This is an
-external connection prerequisite, not a source-code fix. Production remains
-disabled until the supported connection is established and tested.
+The Pages hostname `thejumpuniverse.pages.dev` remains the retained old site.
+It cannot become a Worker hostname; do not require its bytes to match the new
+custom-domain site. Keep the private review URL
+`https://jump-gravity-review.samvaio.workers.dev/` unchanged.
+
+## Routine release and recovery
+
+`scripts/release-production.mjs --release` records the prior version and public
+responses before upload. It checks the tested artifact digest, pinned Worker
+identity and disabled alternate URLs. After upload it verifies the deployed
+version and exact public pages/assets, including a real 404 and excluded lab.
+An upload or public-check failure restores the previous version once, checks
+its identity and previous public content, and fails the workflow. If rollback
+verification fails too, the workflow reports both errors for investigation.
+
+Routine recovery uses Worker version rollback. Restoring the retained Pages
+domain is the initial hosting migration's rollback, not a routine release.
+All continuing tests, builds, deployment credentials and releases run in the
+cloud; the Mac is only used for initial administrative setup and handoff.
