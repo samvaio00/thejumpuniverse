@@ -489,3 +489,28 @@ GitHub profile read, temporarily using Always ask. The call returned without
 any recorded manual confirmation. This did not demonstrate an enforceable
 native approval boundary. The previous plugin permission setting was restored.
 Do not give this unverified path reviewer credentials.
+
+### Verified closed staging upload and rollback
+
+On December 7, 2026 (America/Chicago), the owner completed the scoped token
+handoff into `cloudflare-staging`. Cloud-initiated
+[run 47859788964](https://github.com/samvaio00/thejumpuniverse/actions/runs/47859788964)
+completed successfully for source
+`2cfb9cda3cc696b876bc9e617034d159e473fba2`. This supersedes the pending
+credential and rehearsal status above. The secret remains in the GitHub
+environment; neither the Cloud workspace nor Mac Studio is needed to supply
+it to future staging runs.
+
+All 19 science tests, the public build and inventory check, and both Wrangler
+dry runs passed. The real rehearsal deployed closed baseline version
+`44026f53-e7ef-4c54-881a-3dae0ccfe55e`, deployed candidate version
+`ae8a00ba-7fb3-4e7b-a114-387ea993e296`, then rolled back and verified the
+baseline at 100%. Worker metadata checks confirmed workers.dev and version
+preview URLs stayed disabled before and after each deployment and rollback.
+An independent signed-out request after completion returned HTTP 404.
+
+Read-only baseline checks passed for both existing public production hosts.
+The rehearsal did not cut over domains or release the candidate publicly.
+This establishes cloud-operated staging upload and rollback, not production
+readiness: the project-native reviewer integration and a separately approved
+production hosting/deployment route remain unresolved.
