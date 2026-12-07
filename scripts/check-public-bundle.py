@@ -9,6 +9,7 @@ import subprocess
 
 ROOT = Path("dist-public")
 PAGES = {"index.html", "articles/gravity/index.html", "404.html"}
+CONFIG = {"_headers"}
 IMAGES = {f"gravity/{name}.webp" for name in
           ("shot", "coffee", "swing", "step", "bike", "scale", "spring", "jump", "tap", "door")}
 
@@ -18,8 +19,10 @@ def inventory():
     names = {path.relative_to(ROOT).as_posix() for path in files}
     assert {name for name in names if name.endswith(".html")} == PAGES, "Unexpected public routes"
     assert IMAGES <= names, "Missing article artwork"
+    assert CONFIG <= names, "Missing public response policy"
+    assert (ROOT / "_headers").read_text() == "/*\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n"
     for name in names:
-        assert name in PAGES | IMAGES or (
+        assert name in PAGES | IMAGES | CONFIG or (
             name.startswith("_astro/") and name.endswith((".js", ".css"))
             and "GravityLab." not in name
         ), f"Unexpected public asset: {name}"
@@ -58,6 +61,8 @@ def main():
             "thejumpuniverse.com", "thejumpuniverse.pages.dev"
         ), "Unexpected production host"
         for entry in files:
+            if entry["path"] in CONFIG:
+                continue  # Wrangler consumes this configuration; it is not a served asset.
             route = "/__public-release-missing-page__" if entry["path"] == "404.html" else "/" + entry["path"]
             if route.endswith("index.html"):
                 route = route.removesuffix("index.html")
@@ -67,6 +72,11 @@ def main():
             assert hashlib.sha256(body).hexdigest() == entry["sha256"], f"Content mismatch: {route}"
         status, _ = fetch(base + "/lab/gravity/")
         assert status in (404, 410), "Private lab route is available"
+        status, _ = fetch(base + "/_headers")
+        assert status == 404, "Response configuration must not be served"
+        headers = subprocess.check_output(["curl", "--silent", "--show-error", "--head", "--max-time", "15", base + "/"], text=True)
+        assert any(line.lower().startswith("cache-control:") and "no-transform" in line.lower()
+                   for line in headers.splitlines()), "Public response transformation is not disabled"
         print(f"{base}: exact candidate bytes and private-route exclusion verified")
 
 

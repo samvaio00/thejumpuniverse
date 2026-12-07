@@ -33,6 +33,25 @@ passed for `c7cbe74405cc71f1e24bd508e5bc98c53eedee65`. It deployed baseline
 Both alternate URL flags stayed disabled. This verifies the dedicated token
 can perform cloud uploads and version rollback on the pinned production Worker.
 
+The later animation update `62a3eb4` was preserved. Preparation run
+`47869537665` tested source `5acb78e5409298931e6cd3970a5048db89d53e40`
+and artifact `bfe8cef8cc3889387aa7d0e0176adb1ea714825655800bfaca630f4aab4027da`,
+then deployed candidate `b973127b-9786-4fb3-bf94-4367c623deae` while closed.
+Its first apex route trial failed exact-byte checks and removed route
+`4f693eefadae4b9e823303fb4fd8e66d`. Before/after recovery checks matched the
+retained Pages body SHA-256
+`910b731809ae578c3cb7fce1d4a5372a363dd52e0bec94dfdb84a28eb13055f5`.
+No DNS or Pages binding was changed. Automatic production remains disabled.
+
+The public response policy now includes `no-transform`, preventing Cloudflare
+from rewriting the tested payload. Cloudflare documents that this also prevents
+automatic analytics beacon injection. The `_headers` configuration is part of
+the artifact digest but is consumed by Workers rather than served as an asset.
+Live checks require this cache policy, genuine 404s for configuration and lab
+paths, and exact bytes for all public files. Allow bounded routing propagation
+and preserve response bodies/headers if a subsequent trial needs diagnosis.
+[Cloudflare Web Analytics response policy](https://developers.cloudflare.com/web-analytics/get-started/)
+
 ### Verified setup and first pipeline run
 
 The `cloudflare-production` required-reviewer rule has been removed. Independent

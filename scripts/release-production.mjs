@@ -125,9 +125,9 @@ async function snapshot() {
 }
 async function retry(check) {
   let last;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 12; attempt++) {
     try { return await check(); } catch (error) { last = error; }
-    if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 5_000));
+    if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 5_000));
   }
   throw last;
 }
