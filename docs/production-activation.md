@@ -14,9 +14,31 @@ and version preview URLs. It initially has no deployments, custom domains or
 zone routes. The release script pins this identity in
 `config/production-target.json`; it cannot select an arbitrary Worker.
 
-Activation is in progress. The production credential and closed rehearsal are
-verified. Initial candidate preparation, domain cutover and final live checks
-are pending. Do not describe the project as production-ready until these pass.
+Production is live at `https://thejumpuniverse.com/`. The production credential,
+closed upload/rollback rehearsal, initial candidate and route cutover are
+verified. `PRODUCTION_RELEASE_ENABLED=true` is configured in the main-only
+production environment. Pushes run the cloud release workflow automatically;
+the latest workflow summary records the current source, digest and versions.
+
+The initial successful live version was `962dbf52-a321-4ec4-be86-2ea93d6cce50`,
+prepared by [run 47871869127](https://github.com/samvaio00/thejumpuniverse/actions/runs/47871869127)
+from `a632e08d790526d6c2f9660fcc19940d754d58bb`. Its full artifact digest is
+`cba9ae4fe7c5e8157700d5a059e8f75d9044385d68c163bac1cbfe4c77a4f5fa`.
+All 17 served files matched the downloaded CI artifact byte for byte. The
+configuration file is not served; both it and the private lab return 404.
+Live Chromium checks passed at 390px and 1280px, including shared controls,
+Earth multiples, reset, reduced motion and full-screen open/close.
+
+The sole production route is `thejumpuniverse.com/*` to `jump-production`, ID
+`e9e78fc18f654ff8aa774d94387d9022`. Pages and DNS remain unchanged, and www
+continues redirecting to the apex. Both workers.dev and preview URL flags are
+disabled. Initial cutover recovery is removal of this one route through the
+zone's Workers Routes API, returning the retained Pages site. Routine failed
+releases instead use Worker version rollback and public-content verification.
+
+The optional exact-URL purge was denied by the existing setup OAuth session;
+bounded propagation checks passed without it. No broader cache or DNS grant
+was added. The setup Mac is no longer required for routine builds or releases.
 
 The owner initially entered `JUMP_PRODUCTION` in the staging environment. A
 one-time protected cloud job sealed its value directly for the production
@@ -118,6 +140,8 @@ Then each protected-main push can deploy automatically. Setting it to `false`
 stops automatic publication; tests and build identification continue to run.
 
 ## Initial activation
+
+This bootstrap sequence has been completed. Retain it for disaster recovery.
 
 1. Complete the scoped production credential handoff and confirm the main-only
    environment no longer requires a human reviewer, as the owner instructed.

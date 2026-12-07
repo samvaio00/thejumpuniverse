@@ -58,7 +58,7 @@ try {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
-    assert.equal((await page.request.get(base + '/lab/gravity/')).status(), 404);
+    assert.equal((await page.goto(base + '/lab/gravity/')).status(), 404);
     await page.close();
     console.log(`Public browser checks passed at ${width}px, including reduced motion, shared slider, reset and full-screen controls.`);
   }
