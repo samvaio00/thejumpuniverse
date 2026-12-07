@@ -99,12 +99,13 @@ function sam(c: CanvasRenderingContext2D, lift: number, reaction: number, miss: 
   c.restore();
 }
 
-export function paintBasketball(c: CanvasRenderingContext2D, trial: Trial, seconds: number) {
+export function paintBasketball(c: CanvasRenderingContext2D, trial: Trial, seconds: number, earthTrial?: Trial) {
   const flightTime = Math.max(0, seconds - shotPreparation);
   const progress = ease(seconds / shotPreparation);
   const finish = ease((flightTime - trial.duration) / .45);
-  const map = (x: number, y: number) => [90 + x * 51, 268 - y * 51];
+  const map = (x: number, y: number): [number, number] => [90 + x * 51, 268 - y * 51];
   const rim = map(court.rimDistance, court.rimHeight);
+  const made = Math.abs(trial.measure) < .005;
   c.lineCap = 'round';
   // Anchor the court with contact shadows and a visibly constructed backboard.
   c.fillStyle = '#183b3540';
@@ -115,18 +116,41 @@ export function paintBasketball(c: CanvasRenderingContext2D, trial: Trial, secon
   c.fillStyle = '#e7ead8';
   c.fillRect(309, rim[1] - 57, 6, 61);
   stroke(c, [[310, rim[1] - 18], [310, rim[1] - 2]], '#ad5637', 2);
+  const swish = made && finish > 0 ? Math.sin(finish * Math.PI) * 4.5 : 0;
   for (let i = -12; i <= 12; i += 6) {
-    stroke(c, [[rim[0] + i, rim[1]], [rim[0] + i * .65, rim[1] + 19]], '#fff6d8', 1);
+    stroke(c, [[rim[0] + i, rim[1]], [rim[0] + i * .65 + swish * (i >= 0 ? 0.4 : -0.4), rim[1] + 19 - Math.abs(swish) * 0.4]], '#fff6d8', 1.2);
   }
-  stroke(c, [[rim[0] - 12, rim[1] + 10], [rim[0] + 12, rim[1] + 10]], '#fff6d8', 1);
-  stroke(c, [[rim[0] - 14, rim[1]], [rim[0] + 14, rim[1]]], '#b9542e', 3);
+  stroke(c, [[rim[0] - 12 - swish * 0.3, rim[1] + 10], [rim[0] + 12 + swish * 0.3, rim[1] + 10]], '#fff6d8', 1.1);
+  stroke(c, [[rim[0] - 14, rim[1]], [rim[0] + 14, rim[1]]], '#b9542e', 3.2);
+  // Subtle dashed Earth reference arc so the gravity shift is legible in flight.
+  if (earthTrial) {
+    c.save();
+    c.setLineDash([5, 5]);
+    const earthPoints = Array.from({ length: 42 }, (_, i) => {
+      const ep = earthTrial.sample(earthTrial.duration * i / 41);
+      return map(ep.x, ep.y);
+    });
+    stroke(c, earthPoints, 'rgba(255, 247, 223, 0.55)', 1.8);
+    c.restore();
+  }
   // Reveal the traveled path progressively rather than drawing the answer first.
   const end = Math.min(flightTime, trial.duration);
   const points = Array.from({ length: 50 }, (_, i) => {
     const p = trial.sample(end * i / 49);
     return map(p.x, p.y);
   });
-  if (seconds >= shotPreparation) stroke(c, points, '#ffe4a3', 2);
+  if (seconds >= shotPreparation) {
+    stroke(c, points, '#ffe4a3', 2.4);
+    // Equal-time stroboscopic dots make hangtime differences visible.
+    c.fillStyle = '#fff7df';
+    for (let t = .14; t < end; t += .14) {
+      const m = trial.sample(t);
+      const [mx, my] = map(m.x, m.y);
+      c.beginPath();
+      c.arc(mx, my, 2.2, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
   sam(c, progress, finish, trial.measure);
   const p = trial.sample(Math.min(flightTime, trial.duration));
   const position = seconds < shotPreparation
@@ -138,20 +162,36 @@ export function paintBasketball(c: CanvasRenderingContext2D, trial: Trial, secon
     c.save();
     c.globalAlpha = finish;
     const difference = Math.abs(trial.measure);
-    const text = difference < .005 ? 'Right on the mark.' :
+    const text = made ? 'Right on the mark.' :
       trial.measure > 0 ? 'The hoop was down there.' : 'A little more next time.';
     c.font = 'italic 15px Georgia';
     const width = c.measureText(text).width + 20;
     c.fillStyle = '#faf7eff2';
+    c.strokeStyle = made ? '#244c40' : '#b24727';
+    c.lineWidth = 1.4;
     c.beginPath();
-    c.roundRect(20, 20, width, 31, 5);
+    c.roundRect(20, 18, width, 30, 5);
     c.fill();
-    c.fillStyle = ink;
-    c.fillText(text, 30, 41);
-    if (difference >= .005) {
+    c.stroke();
+    c.fillStyle = made ? ink : '#8c3318';
+    c.fillText(text, 30, 38);
+    if (!made) {
+      const bx = rim[0] + 22;
       c.setLineDash([3, 4]);
-      stroke(c, [[rim[0] + 20, rim[1]], [rim[0] + 20, position[1]]], '#fff3cc', 1.5);
+      stroke(c, [[bx, rim[1]], [bx, position[1]]], '#fff3cc', 1.8);
       c.setLineDash([]);
+      stroke(c, [[bx - 4, rim[1]], [bx + 4, rim[1]]], '#fff3cc', 1.6);
+      stroke(c, [[bx - 4, position[1]], [bx + 4, position[1]]], '#fff3cc', 1.6);
+      const tag = `${trial.measure > 0 ? '+' : ''}${trial.measure.toFixed(2)} m`;
+      c.font = '700 10.5px system-ui, sans-serif';
+      const tw = c.measureText(tag).width + 10;
+      const ty = Math.min(272, Math.max(18, (rim[1] + position[1]) / 2 - 9));
+      c.fillStyle = 'rgba(24, 53, 47, 0.9)';
+      c.beginPath();
+      c.roundRect(bx + 7, ty, tw, 18, 4);
+      c.fill();
+      c.fillStyle = '#ffe4a3';
+      c.fillText(tag, bx + 12, ty + 12.5);
     }
     c.restore();
   }

@@ -39,7 +39,13 @@ const SceneComparison = memo(function SceneComparison(
     right.setTransform(2, 0, 0, 2, 0, 0);
     const trials = [scene.trial(gravity, false), scene.trial(gravity, true)] as const;
     const duration = Math.max(trials[0].duration, trials[1].duration);
-    const cycle = scene.id === 'shot' ? shotPreparation + duration + shotReaction : Math.max(1.5, duration / speed + .8);
+    const continuous = scene.id === 'swing';
+    const steadyState = duration === 0;
+    const cycle = scene.id === 'shot'
+      ? shotPreparation + duration + shotReaction
+      : steadyState
+        ? 2.8
+        : Math.max(2.0, duration / speed + 1.15);
     const state = clock.current;
     if (state.gravity !== gravity || state.revision !== revision) {
       Object.assign(state, { gravity, revision, time: 0 });
@@ -49,14 +55,17 @@ const SceneComparison = memo(function SceneComparison(
     let previous: number | undefined;
 
     function paint(at: number) {
-      const reveal = Math.min(1, at * 1.5);
+      const reveal = steadyState ? Math.min(1, at / 0.85) : Math.min(1, at * 1.5);
       illustrate(left!, scene, trials[0], at * speed, reveal);
       illustrate(right!, scene, trials[1], at * speed, reveal);
     }
 
     function tick(now: number) {
       frame = undefined;
-      if (previous !== undefined) state.time = (state.time + (now - previous) / 1000) % cycle;
+      if (previous !== undefined) {
+        const dt = (now - previous) / 1000;
+        state.time = continuous ? state.time + dt : (state.time + dt) % cycle;
+      }
       previous = now;
       paint(state.time);
       sync();
@@ -72,7 +81,7 @@ const SceneComparison = memo(function SceneComparison(
       }
     }
 
-    paint(!playing && state.time === 0 ? cycle : state.time);
+    paint(!playing && state.time === 0 ? (continuous ? 0.35 : cycle) : state.time);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
