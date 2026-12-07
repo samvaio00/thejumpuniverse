@@ -3,6 +3,9 @@ name: Release private Cloudflare review
 on:
   workflow_dispatch:
   workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false
 
 permissions:
   contents: read

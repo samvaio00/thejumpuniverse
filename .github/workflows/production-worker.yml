@@ -52,6 +52,8 @@ jobs:
   review:
     needs: preflight
     uses: ./.github/workflows/cloudflare-review.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   deploy:
     needs: [preflight, review]
