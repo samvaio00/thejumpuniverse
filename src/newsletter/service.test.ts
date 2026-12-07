@@ -101,6 +101,8 @@ describe('newsletter consent and durable delivery', () => {
     for (let i = 0; i < 5; i++) expect((await f.subscribe(`reader${i}@example.test`)).status).toBe(202);
     expect((await f.subscribe('sixth@example.test')).status).toBe(429);
     const disabled = createNewsletter(f.env);
+    expect(createNewsletter(f.env, { enabled: true }).ready()).toBe(false);
+    expect(createNewsletter({ ...f.env, NEWSLETTER_POSTAL_ADDRESS: 'Private test address' }, { enabled: true }).ready()).toBe(true);
     const response = await disabled.api(new Request('https://thejumpuniverse.com/api/newsletter/subscribe', { method: 'POST' }));
     expect(response.status).toBe(503);
   });

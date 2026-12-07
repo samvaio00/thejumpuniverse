@@ -15,6 +15,7 @@ export interface NewsletterEnv {
   NEWSLETTER_SIGNING_KEY?: string;
   NEWSLETTER_PUBLISH_TOKEN?: string;
   NEWSLETTER_WEBHOOK_SECRET?: string;
+  NEWSLETTER_POSTAL_ADDRESS?: string;
 }
 type Member = { id: string; email: string; created_at: number; confirmed_at: number | null; unsubscribed_at: number | null; confirm_nonce: string; confirm_expires: number; requested_at: number; unsubscribe_nonce: string };
 type Delivery = { id: string; member_id: string; dedupe_key: string; kind: string; article_slug: string | null; payload: string | null; state: string; created_at: number; attempted_at: number | null; uncertain_since: number | null; provider_id: string | null };
@@ -30,7 +31,7 @@ export function createNewsletter(env: NewsletterEnv, options: { enabled?: boolea
   const fetcher = options.fetcher ?? fetch;
   const db = env.NEWSLETTER_DB;
   const enabled = options.enabled ?? settings.enabled;
-  const postalAddress = options.postalAddress ?? settings.postalAddress;
+  const postalAddress = options.postalAddress ?? env.NEWSLETTER_POSTAL_ADDRESS ?? '';
   let initialization: Promise<unknown> | undefined;
   const ready = () => enabled && !!postalAddress.trim() && !!db && !!env.RESEND_API_KEY && !!env.NEWSLETTER_WEBHOOK_SECRET && !!env.NEWSLETTER_PUBLISH_TOKEN && (env.NEWSLETTER_SIGNING_KEY?.length ?? 0) >= 32;
   const initialize = () => initialization ??= db!.exec(schema);

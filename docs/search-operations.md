@@ -23,20 +23,18 @@ Search Console inspection on December 7 confirmed the active Google profile is
 a verified owner of `sc-domain:thejumpuniverse.com`. Retain existing verification
 records; no new ownership/DNS setup is needed.
 
-The canonical sitemap URL is already registered. The report showed Success,
-last read July 28, 2026, with 207 discovered pages from the retired site. Those
-figures do not describe the new publication. An obsolete sitemap-video.xml entry
-shows one error and should be removed after confirming the current publication
-has no video sitemap. Refresh the canonical sitemap after this release and
-record Google's actual new fetch/processing status, not the historical Success.
+On December 7, 2026, after the new public XML passed validation, the existing
+canonical sitemap `https://thejumpuniverse.com/sitemap.xml` was resubmitted once
+through the verified owner session. Search Console showed **Success**, submission
+and last-read date December 7, 2026, and **2 discovered pages**. The obsolete
+`sitemap-video.xml` registration was removed; the canonical sitemap is the sole
+registration. Ownership and verification records were preserved.
 
-After the public sitemap is deployed and checked as valid XML, select the
-verified property covering https://thejumpuniverse.com/ and submit
-https://thejumpuniverse.com/sitemap.xml once if absent. Record the actual
-property identifier, account authorization and Google processing status here.
-Do not claim the property or sitemap is configured before that evidence exists.
-Google periodically rereads a registered sitemap; subsequent weekly articles
-update that same file through the catalog without recurring owner submissions.
+Google periodically rereads that registered URL. Subsequent weekly articles
+update the same file through the catalog without per-article owner submissions.
+The initial report's 207 retired-site pages are historical and do not describe
+the new publication. The new two-page processing result is discovery evidence,
+not a claim of indexing or rankings.
 
 Google's decision to crawl/index and its timing remain separate from successful
 submission. Use available supported API credentials for coverage monitoring

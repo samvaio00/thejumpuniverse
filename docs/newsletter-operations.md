@@ -15,10 +15,31 @@ copy its API key. Its recovery notes informed the durable outbox below.
 
 Resend's current free tier supports three verified domains per team, with
 shared sending quotas. An existing team may be suitable if a free domain slot
-and capacity are available. This is not yet verified: the one-time Mac Chrome
-handoff reached the Resend sign-in wall. The owner must finish that sign-in;
-agents must not enter new credentials. Do not buy a plan automatically.
+and capacity are available. The owner completed the Resend Chrome sign-in on December 7. The existing
+Pro team showed seven unused domain slots before adding Jump and 48,725
+messages remaining in its current monthly quota. No upgrade was requested or
+purchased. Jump sending DNS records were added and Resend confirmed the new domain
+**Verified**, ready to send. Its domain ID is
+`95787f87-6d39-416e-8615-9d1644b22b04`. Six included domain slots remain. Do not buy a plan
+automatically.
 See <https://resend.com/changelog/three-domains-on-the-free-tier>.
+
+### Verified sending DNS
+
+Cloudflare Auto TTL; both CNAMEs are DNS-only. Exact values were checked at
+the authoritative nameserver. Existing mail/MX, Google verification, receiving,
+optional DMARC and public routing were preserved.
+
+| Type | Name | Value |
+| --- | --- | --- |
+| TXT | `resend._domainkey.thejumpuniverse.com` | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDfMsgFo7xeXKxJEnvr+tnrDXttaRPqT70pqU0A7v9Lehf/geGxeKTveBo3djTWeiqabX+fTNElAHB9bXx/c65r3qOKBpGb4tHmIzp+iDctwRiVYMw+usz5EH1mJhJVa0aDsUsY7Z2BurOculTnRDwoTMb0upjEIaCpVyP4mxsl6QIDAQAB` |
+| CNAME | `rsend.thejumpuniverse.com` | `rsend.forge.rmta.net` |
+| CNAME | `send.thejumpuniverse.com` | `send.forge.rmta.net` |
+
+The existing team is Transactional Pro / Marketing Free. It showed 1,275 of
+50,000 transactional emails used, renewal December 16, no daily transactional
+limit and pay-as-you-go disabled. No upgrade or purchase was made. Keep Jump's
+conservative cap while its own usage is established.
 
 ## Concrete activation checklist
 
@@ -34,19 +55,27 @@ See <https://resend.com/changelog/three-domains-on-the-free-tier>.
    `email.bounced` and `email.complained`. Store its signing secret in
    `NEWSLETTER_WEBHOOK_SECRET` on the production Worker. Signature and timestamp
    checks reject untrusted events; only identifiers in Jump's outbox affect Jump.
-4. Generate distinct high-entropy Worker secrets `NEWSLETTER_SIGNING_KEY` and
-   `NEWSLETTER_PUBLISH_TOKEN` through a secret-safe channel. Put the latter also
-   in the GitHub `cloudflare-production` environment. No personal computer is
+4. **Completed December 7:** generated distinct high-entropy Worker secrets `NEWSLETTER_SIGNING_KEY` and
+   `NEWSLETTER_PUBLISH_TOKEN` through a secret-safe channel. The latter is also
+   stored in the GitHub `cloudflare-production` environment. Existing secrets
+   were not rotated and no values were emitted. The resulting Worker version is
+   `24991fb2-73d1-4fe7-8bed-dab91ce53894`; the exact tested CI static artifact
+   `9a8257d26fb29851b971900ea57e14b9b5eef52cf84efb7d90a76e9b0f617527`
+   was verified publicly afterward. No personal computer is
    required for subsequent deployments, sends or delivery retries.
 5. Obtain the real operator's postal address for the email footer. Do not infer
-   it from W2's identity. Set `postalAddress` in newsletter configuration and
+   it from W2's identity. Store it as the production Worker secret
+   `NEWSLETTER_POSTAL_ADDRESS`; do not commit an operator's address to this public
+   repository. The address appears only in sent email, not the website bundle.
+   Check
    assess free-tier remaining capacity before setting a conservative daily cap.
    The current cap is 90 unique deliveries/day, below Resend's per-team daily
    free cap but not a reservation against other publications' shared usage.
 6. Initialize/verify the dedicated D1 schema and scoped Worker binding:
    database `jump-newsletter`, ID `455a370e-776f-4243-bd65-3a8e94088981`.
-   The database was created empty in the authorized one-time Cloudflare setup.
-   Do not create a second database or bind the preview to subscriber storage.
+   The source-pinned schema was applied and verified in the authorized one-time
+   Cloudflare setup. Do not create a second database or bind the preview to
+   subscriber storage.
 7. Change `enabled` to true, run all checks, release through protected main,
    and verify the public status endpoint. Test with an owner-controlled address:
    receive confirmation, confirm deliberately, receive one welcome, unsubscribe,
