@@ -1,0 +1,39 @@
+---
+import Masthead from './Masthead.astro';
+const { action, publicRelease = false } = Astro.props as { action: 'confirm' | 'unsubscribe'; publicRelease?: boolean };
+const confirm = action === 'confirm';
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex, nofollow"/><meta name="referrer" content="no-referrer"/><title>{confirm ? 'Confirm your subscription' : 'Manage your subscription'} · The Jump Universe</title></head>
+<body><div class="page"><Masthead publicRelease={publicRelease}/><main data-subscription-action={action}>
+<h1>{confirm ? 'Ready for the next experiment?' : 'Your inbox. Your choice.'}</h1>
+<p>{confirm ? 'Confirm below to receive The Jump Universe’s weekly experiments.' : 'Unsubscribe from all Jump Universe emails, or delete your subscription data completely.'}</p>
+<button data-subscription-submit>{confirm ? 'Confirm my subscription' : 'Unsubscribe me'}</button>
+{!confirm && <button data-subscription-delete>Unsubscribe and delete my data</button>}
+<p role="status" aria-live="polite" data-subscription-result></p>
+<noscript>This action needs JavaScript. Enable it and reopen the original email link.</noscript>
+<p><a href="/">Back to the experiments</a> · <a href="/privacy/">Privacy</a></p>
+</main></div></body></html>
+<script>
+  const main = document.querySelector<HTMLElement>('[data-subscription-action]')!;
+  const action = main.dataset.subscriptionAction;
+  const token = new URLSearchParams(location.hash.slice(1)).get('token');
+  // Keep bearer tokens out of subsequent navigation and referrer headers.
+  history.replaceState(null, '', location.pathname);
+  const status = main.querySelector<HTMLElement>('[data-subscription-result]')!;
+  const buttons = [...main.querySelectorAll<HTMLButtonElement>('button')];
+  if (!token) { status.textContent = 'Open the original link from your email to use this page.'; buttons.forEach(button => button.disabled = true); }
+  buttons.forEach(button => button.addEventListener('click', async () => {
+    buttons.forEach(button => button.disabled = true);
+    status.textContent = 'Saving your choice…';
+    try {
+      const response = await fetch(`https://thejumpuniverse.com/api/newsletter/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, delete: button.hasAttribute('data-subscription-delete') }), signal: AbortSignal.timeout(20000) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? 'Please try again later.');
+      status.textContent = action === 'confirm' ? 'You’re confirmed. The next experiment will find you here.' : data.deleted ? 'Your subscription and delivery records have been deleted.' : 'You’re unsubscribed. You can still delete your data below.';
+      if (action !== 'confirm' && !data.deleted) main.querySelector<HTMLButtonElement>('[data-subscription-delete]')!.disabled = false;
+    } catch (error) { status.textContent = error instanceof Error ? error.message : 'Please try again later.'; buttons.forEach(button => button.disabled = false); }
+  }));
+</script>
+<style is:global>
+*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.6 system-ui,sans-serif}.page{max-width:76rem;margin:auto;padding:0 clamp(1rem,4vw,3rem) 4rem}main{max-width:42rem;padding:3rem 0}h1{font:normal clamp(2.2rem,6vw,4rem)/1.05 Georgia,serif;letter-spacing:-.04em}button{display:block;margin:1rem 0;padding:.8rem 1rem;min-height:44px;background:#244c40;color:white;border:0;border-radius:.3rem;font:inherit;cursor:pointer}button:disabled{opacity:.55}a{color:#244c40}:focus-visible{outline:3px solid #a74422;outline-offset:4px}
+</style>

@@ -1,4 +1,5 @@
 ---
+import Newsletter from '../../../components/Newsletter.astro';
 const { publicRelease = false } = Astro.props;
 import Masthead from "../../../components/Masthead.astro";
 import GravityArticle from '../../../gravity/GravityArticle';
@@ -24,7 +25,8 @@ const article = articles.find(article => article.slug === 'gravity')!;
     <GravityArticle client:load />
     <GravityAnswers />
     <details class="premise"><summary>What stays the same when gravity changes?</summary><p>Downward gravitational acceleration changes suddenly in a neighborhood. The Earth baseline is 9.81 m/s². The same local value applies to both views. The usual action keeps its Earth setup. The adjustment changes one explicitly named input to try to recover the familiar outcome. Air, objects, and other laws stay as specified in each model.</p></details>
-  </main>
+  <Newsletter />
+</main>
 </body>
 </html>
 <style is:global>

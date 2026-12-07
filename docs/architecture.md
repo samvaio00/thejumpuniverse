@@ -1,4 +1,25 @@
 # Architecture
+
+## Newsletter runtime
+
+Static pages remain the default. The production Worker handles only
+`/api/newsletter/*` before asset routing, with a dedicated `NEWSLETTER_DB` D1
+binding and a fifteen-minute delivery cron. The private preview is static and
+does not bind subscriber storage; its form uses the public API only after real
+activation. Newsletter confirmation and preference pages are noindex and never
+mutate subscriptions on GET. See [newsletter operations](newsletter-operations.md)
+for the disabled-by-default activation gate, secret scopes, retention,
+idempotency, bounce/complaint handling and provider test requirements.
+
+## Publication catalog
+
+`config/articles.json` drives archives, canonical URLs, sitemap, RSS, structured
+metadata and release verification. The latest article's ten animated paired
+scenes are directly on the homepage, with one shared control and visible scene
+directory. Future weekly work must add a real renderer, physics and original
+assets; catalog edits alone cannot produce a publishable article. See the
+[editorial contract](editorial-pipeline.md).
+
 Current operational policy: on December 7, 2026 the owner revoked explicit
 release approval and authorized autonomous end-to-end operation. Follow
 [current production operations](production-activation.md). Historical manual

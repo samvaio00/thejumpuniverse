@@ -11,6 +11,7 @@ ROOT = Path("dist-public")
 CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'config/articles.json').read_text())
 ARTICLES = CATALOG['articles']
 PAGES = {"index.html", "404.html"} | {f"articles/{article['slug']}/index.html" for article in ARTICLES}
+UTILITY_PAGES = {"privacy/index.html", "newsletter/confirm/index.html", "newsletter/unsubscribe/index.html"}
 DISCOVERY = {"robots.txt", "sitemap.xml", "feed.xml", "llms.txt"}
 CONFIG = {"_headers"}
 IMAGES = {asset for article in ARTICLES for asset in article['assets']}
@@ -19,13 +20,13 @@ IMAGES = {asset for article in ARTICLES for asset in article['assets']}
 def inventory():
     files = sorted(path for path in ROOT.rglob("*") if path.is_file())
     names = {path.relative_to(ROOT).as_posix() for path in files}
-    assert {name for name in names if name.endswith(".html")} == PAGES, "Unexpected public routes"
+    assert {name for name in names if name.endswith(".html")} == PAGES | UTILITY_PAGES, "Unexpected public routes"
     assert IMAGES <= names, "Missing article artwork"
     assert CONFIG <= names, "Missing public response policy"
     assert DISCOVERY <= names, "Missing discovery files"
     assert (ROOT / "_headers").read_text() == "/*\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n"
     for name in names:
-        assert name in PAGES | IMAGES | CONFIG | DISCOVERY or (
+        assert name in PAGES | UTILITY_PAGES | IMAGES | CONFIG | DISCOVERY or (
             name.startswith("_astro/") and name.endswith((".js", ".css"))
             and "GravityLab." not in name
         ), f"Unexpected public asset: {name}"
@@ -36,6 +37,9 @@ def inventory():
         assert "/lab/" not in page and "workers.dev" not in page
         assert 'application/ld+json' in page, "Missing structured data"
         assert page.count('class="story-scene"') == 10, "Every public experience must expose ten scenes"
+    for name in UTILITY_PAGES - {"privacy/index.html"}:
+        page = (ROOT / name).read_text()
+        assert 'content="noindex, nofollow"' in page and 'content="no-referrer"' in page
     import xml.etree.ElementTree as ET
     sitemap = ET.parse(ROOT / 'sitemap.xml')
     urls = {entry.text for entry in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}

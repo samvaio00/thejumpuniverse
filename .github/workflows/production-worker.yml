@@ -92,6 +92,7 @@ jobs:
             echo 'Superseded main revision; deployment skipped.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Deploy tested artifact or rehearse closed setup
+        id: release
         if: steps.current.outputs.matches == 'true' && (vars.PRODUCTION_RELEASE_ENABLED == 'true' || github.event_name == 'workflow_dispatch')
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -104,3 +105,8 @@ jobs:
             release|rehearse|prepare) node scripts/release-production.mjs "--$OPERATION" ;;
             *) exit 1 ;;
           esac
+      - name: Queue the verified publication for confirmed subscribers
+        if: steps.release.outputs.published == 'true'
+        env:
+          NEWSLETTER_PUBLISH_TOKEN: ${{ secrets.NEWSLETTER_PUBLISH_TOKEN }}
+        run: node scripts/notify-publication.mjs

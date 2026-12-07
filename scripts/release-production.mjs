@@ -162,3 +162,4 @@ const deployed = await releaseTransaction({
   },
 });
 record(`Production verified: ${deployed}`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'published=true\n');

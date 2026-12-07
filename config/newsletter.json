@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "provider": "resend",
+  "from": "The Jump Universe <updates@thejumpuniverse.com>",
+  "dailySendLimit": 90,
+  "databaseName": "jump-newsletter",
+  "databaseId": "455a370e-776f-4243-bd65-3a8e94088981",
+  "postalAddress": ""
+}

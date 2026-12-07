@@ -9,6 +9,7 @@ from urllib.parse import quote, urlsplit
 DIST = Path("dist")
 HOST = "https://jump-gravity-review.samvaio.workers.dev"
 ACCESS_HOST = "zoho-pricelist.cloudflareaccess.com"
+EMAIL_PAGES = {"/newsletter/confirm/", "/newsletter/unsubscribe/"}
 REQUIRED = ("index.html", "lab/gravity/index.html", "articles/gravity/index.html")
 
 
@@ -41,12 +42,12 @@ def main():
             raise SystemExit(f"Missing review page: {path}")
     pages = ["/" + path.removesuffix("index.html") for path in assets if path.endswith("/index.html")]
     for path in pages:
-        if f'href="{path}"' not in index:
+        if path not in EMAIL_PAGES and f'href="{path}"' not in index:
             raise SystemExit(f"Missing review index link: {path}")
     for page in [path for path in assets if path.endswith(".html")]:
         contents = (DIST / page).read_text()
         refs = re.findall(r'["\x27](/(?:_astro|gravity)/[^"\x27\s]+)["\x27]', contents)
-        if page != "index.html" and not any(ref.startswith("/_astro/") for ref in refs):
+        if page in ("lab/gravity/index.html", "articles/gravity/index.html") and not any(ref.startswith("/_astro/") for ref in refs):
             raise SystemExit(f"Missing compiled app reference: {page}")
         for ref in refs:
             if ref.lstrip("/") not in assets:

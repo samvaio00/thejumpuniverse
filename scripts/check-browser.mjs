@@ -77,6 +77,44 @@ try {
     console.log(`${path}: all ten scenes visible at ${width}px; reduced motion, shared slider, reset and full-screen controls passed.`);
    }
   }
+  if (!process.argv.includes('--live')) {
+    // Exercise the visitor flow without sending real mail or exposing a key.
+    for (const width of [390, 1280]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      const requests = [];
+      await page.route('https://thejumpuniverse.com/api/newsletter/**', async route => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' } });
+        const path = new URL(route.request().url()).pathname;
+        let body = { enabled: true };
+        if (route.request().method() === 'POST') {
+          const data = route.request().postDataJSON(); requests.push({ path, data });
+          body = path.endsWith('/subscribe') ? { pending: true } : path.endsWith('/confirm') ? { confirmed: true } : { unsubscribed: true, deleted: data.delete === true };
+        }
+        await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
+      });
+      await page.goto(base + '/');
+      const form = page.locator('[data-newsletter-form]');
+      await expect(form).toBeVisible();
+      await form.getByLabel('Email address').fill('reader@example.test');
+      await form.getByRole('checkbox').check();
+      await form.getByRole('button').click();
+      await expect(form.getByRole('status')).toContainText('Check your inbox');
+      assert.deepEqual(requests[0].data, { email: 'reader@example.test', consent: true, website: '' });
+      await page.goto(base + '/newsletter/confirm/#token=test-capability');
+      assert.equal(new URL(page.url()).hash, '');
+      assert.equal(requests.length, 1, 'Opening a link must not auto-confirm');
+      await page.getByRole('button', { name: 'Confirm my subscription' }).click();
+      await expect(page.getByRole('status')).toContainText('You’re confirmed');
+      await page.goto(base + '/newsletter/unsubscribe/#token=test-capability');
+      await page.getByRole('button', { name: 'Unsubscribe me', exact: true }).click();
+      await expect(page.getByRole('status')).toContainText('You’re unsubscribed');
+      await page.getByRole('button', { name: 'Unsubscribe and delete my data' }).click();
+      await expect(page.getByRole('status')).toContainText('deleted');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.close();
+      console.log(`Newsletter visitor flow at ${width}px: explicit confirmation, unsubscribe, deletion and token cleanup passed (mock provider).`);
+    }
+  }
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));
