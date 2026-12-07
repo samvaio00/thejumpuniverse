@@ -18,6 +18,38 @@ Activation is in progress. Production credential entry, closed rehearsal,
 initial candidate preparation, domain cutover and final live checks are still
 pending. Do not describe the project as production-ready until these pass.
 
+### Verified setup and first pipeline run
+
+The `cloudflare-production` required-reviewer rule has been removed. Independent
+GitHub readback confirmed main is its only allowed branch, main is protected,
+and administrator bypass remains false. The account ID is configured and
+automatic publication remains disabled during setup.
+
+[Run 47864395492](https://github.com/samvaio00/thejumpuniverse/actions/runs/47864395492)
+passed on `334c7d9fea4406c49dcb0b4845019222fc2524b3`, including 23 tests,
+390px and 1280px browser controls, public build/dry run, the permanent private
+preview deployment, and signed-out page/asset checks. Its production publication
+step was correctly skipped while activation was disabled. The CI public artifact
+digest was `44bf7dd5b219ae8bbda148ffcd6329c7fbbcb72b1f711e40d1083aba88c6443e`.
+
+The actual closed production rehearsal
+[47864842300](https://github.com/samvaio00/thejumpuniverse/actions/runs/47864842300)
+passed preflight and preview, then stopped at its fixed Worker identity check
+with HTTP 403 before any upload. A subsequent metadata-only secret-list read
+confirmed the production environment has no secrets. GitHub supplied the legacy
+repository review token as a fallback; its narrow scope correctly denied access
+to the new Worker. The owner must save the new production token in the exact
+production environment to override that fallback. Do not broaden the review
+token. Local Chrome is prepared at the new token's review screen, with only
+Individual Workers Editor on `jump-production`, and final creation untouched.
+
+The read-only hosting inspection confirmed Pages has no connected Git source,
+production branch main, and the retained deployment ID recorded below. The apex
+is an active Pages custom domain with a proxied, Auto-TTL CNAME to
+`thejumpuniverse.pages.dev`. The www host has proxied, Auto-TTL A record
+`192.0.2.1` and an existing 301 redirect to the apex. Preserve that record and
+redirect during migration. No domain binding, route or DNS cutover has occurred.
+
 ## Pipeline
 
 `production-worker.yml` runs on pushes to main and supports manual operations
