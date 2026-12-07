@@ -10,6 +10,7 @@ import { releaseTransaction } from './release-transaction.mjs';
 const configPath = 'wrangler.production.jsonc';
 const config = JSON.parse(await readFile(configPath, 'utf8'));
 const target = JSON.parse(await readFile('config/production-target.json', 'utf8'));
+const catalog = JSON.parse(await readFile('config/articles.json', 'utf8'));
 assert.equal(config.name, 'jump-production');
 assert.equal(target.name, config.name);
 assert.equal(target.host, 'https://thejumpuniverse.com');
@@ -115,7 +116,7 @@ if (mode === '--rehearse') {
 }
 
 assert.equal(process.env.PRODUCTION_RELEASE_ENABLED, 'true', 'Production activation is incomplete');
-const paths = ['/', '/articles/gravity/', '/__public-release-missing-page__', '/lab/gravity/'];
+const paths = ['/', ...catalog.articles.map(article => `/articles/${article.slug}/`), '/sitemap.xml', '/feed.xml', '/robots.txt', '/__public-release-missing-page__', '/lab/gravity/', '/_headers'];
 async function snapshot() {
   return Promise.all(paths.map(async path => {
     const response = await fetch(target.host + path, { redirect: 'manual', signal: AbortSignal.timeout(20_000) });

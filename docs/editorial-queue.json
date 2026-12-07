@@ -1,0 +1,10 @@
+{
+  "policy": "Candidates only. Prove ten distinct effects and verify sources before choosing a topic; alternatives are allowed.",
+  "candidates": [
+    { "topic": "Friction", "question": "How do familiar actions change when contact friction changes?", "status": "research" },
+    { "topic": "Speed of sound", "question": "What happens when sound takes longer to reach us?", "status": "research" },
+    { "topic": "Water surface tension", "question": "What becomes difficult when water cannot hold its usual shape?", "status": "research" },
+    { "topic": "Air density", "question": "How do drag and buoyancy reshape familiar routines?", "status": "research" }
+  ],
+  "published": ["gravity"]
+}

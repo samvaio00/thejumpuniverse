@@ -1,66 +1,28 @@
 ---
 const { publicRelease = false } = Astro.props;
 import Masthead from '../components/Masthead.astro';
-import { scenes, earthGravity } from '../gravity/scenes';
-const coffee = scenes.find(scene => scene.id === 'coffee')!;
-const settings = [earthGravity, earthGravity / 2].map(gravity => {
-  const trial = coffee.trial(gravity, false);
-  const points = Array.from({length: 33}, (_, i) => {
-    const p = trial.sample(trial.duration * i / 32);
-    return [194 + 880 * p.x, 280 - 880 * p.y].join(',');
-  }).join(' ');
-  return {points, offset: trial.measure.toFixed(1)};
-});
+import GravityArticle from '../gravity/GravityArticle';
+import Seo from '../components/Seo.astro';
+import { featured } from '../content/publication';
+import ArticleArchive from '../components/ArticleArchive.astro';
 ---
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23244c40'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23faf7ef'/%3E%3Ccircle cx='23' cy='23' r='3' fill='%23d86c39'/%3E%3C/svg%3E"/>
-<link rel="preload" as="image" href="/gravity/coffee.webp" fetchpriority="high"/>
-{!publicRelease && <meta name="robots" content="noindex"/>}
-{publicRelease && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}<meta name="description" content="Turn down gravity in Jo’s kitchen, then try the same experiment on a basketball court, a bike and a playground swing."/>
-<title>The Jump Universe · The day gravity changed</title>
+<Seo publicRelease={publicRelease} title="The Jump Universe · Ten ways gravity changes your day" description={featured.description} />
 </head><body><div class="page"><Masthead publicRelease={publicRelease}/>
-<main>
+<main id="experiments">
 <section class="lead" aria-labelledby="headline">
-<div class="lead-copy"><p class="kicker">The gravity experiment</p>
-<h1 id="headline">Who moved <br/>my <em>coffee?</em></h1>
-<p class="dek">Jo left the mug in its usual spot. Turn gravity down by half and see where the coffee goes.</p>
-<a class="action" href="/articles/gravity/">Try all ten scenes</a></div>
-<fieldset class="pour"><legend class="sr">Gravity in Jo’s kitchen</legend>
-<input id="earth" name="pour" type="radio" checked/><input id="half" name="pour" type="radio"/>
-<div class="picture">
-<svg viewBox="0 0 480 360" role="img" aria-label="A coffee dispenser pours sideways toward a mug on the counter.">
-<g stroke="#263831" stroke-width="4" stroke-linejoin="round">
-<path fill="#25564e" d="M72 73 Q72 60 85 60 H163 Q178 60 178 75 V300 H72Z"/>
-<path fill="#f0e4c6" d="M81 69 H159 V119 H81Z"/>
-<circle cx="102" cy="92" r="10" fill="#e49059"/><path d="M102 92l3 -6"/>
-<path d="M126 83h20m-20 8h20m-20 8h20" stroke-width="2"/>
-<path fill="#d4d7c6" d="M162 77h32v11h-32Z"/>
-<path fill="#28554b" d="M68 298h120v10H68Z"/>
-<path d="M339 281q28 -4 24 12q-2 12 -26 13" fill="#f6d9ae"/>
-<path fill="#fcf0ce" d="M298 280h43l-4 33q-17 9 -35 0Z"/>
-<ellipse cx="319.5" cy="280" rx="21.5" ry="4" fill="#684331"/>
-</g>
-{settings.map(({points},i)=><g class={i===0?'normal-path':'low-path'}><polyline points={points} fill="none" stroke="#fff1c6" stroke-width="7"/><polyline points={points} fill="none" stroke="#72381e" stroke-width="3.5"/></g>)}
-</svg></div>
-<div class="console"><div class="switch"><label for="earth">Earth</label><label for="half">Half gravity</label></div>
-<p class="normal-note">Right in the mug.</p><p class="low-note">{settings[1].offset} cm past the mug’s center.</p></div>
-</fieldset></section>
-<section class="further" aria-labelledby="further"><h2 id="further">Elsewhere in the neighborhood</h2>
-<div class="stories">
-<a href={publicRelease ? "/articles/gravity/#shot" : "/lab/gravity/"}><img src="/gravity/shot.webp" alt="" width="480" height="300" loading="lazy" decoding="async"/><div><small>Basketball court</small><h3>Sam takes the usual shot</h3><p>The hoop hasn’t moved. Can Sam still hit it?</p></div></a>
-<a href="/articles/gravity/#swing"><img src="/gravity/swing.webp" alt="" width="480" height="300" loading="lazy" decoding="async"/><div><small>Playground</small><h3>A swing takes its time</h3><p>Help Maya find her old rhythm.</p></div></a>
-</div></section></main></div></body></html>
+<p class="kicker">One changed law. Ten everyday experiments.</p>
+<h1 id="headline">Who moved <em>my coffee?</em></h1>
+<p class="dek">Jo pours the coffee. Sam takes a shot. Maya catches the swing. Change gravity and follow the whole neighborhood—every experiment is right here.</p>
+<p class="intro-note">Turn the dial once. See the usual action and an adjustment side by side in all ten scenes.</p>
+</section>
+<GravityArticle leadScene="coffee" compact client:load />
+<ArticleArchive />
+</main></div></body></html>
 <style is:global>
-*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.5 system-ui,sans-serif}.page{max-width:86rem;margin:auto;padding:0 clamp(1rem,4vw,4rem) 4rem}
-:focus-visible{outline:3px solid #a74422;outline-offset:4px}
-.lead{display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:clamp(1.75rem,4vw,4rem);padding:clamp(2.25rem,6vw,5rem) 0}
-.kicker,small{color:#8c391f;font-size:.88rem;font-weight:700}.kicker{margin:0 0 1rem}
-h1,h2,h3,.console p{font-family:Georgia,serif}h1{font-size:clamp(3.6rem,7.4vw,7.2rem);letter-spacing:-.075em;font-weight:normal;line-height:.92;margin:0}h1 em{color:#994025}.dek{max-width:32ch;font-size:clamp(1.06rem,1.6vw,1.3rem);margin:1.4rem 0}.action{display:inline-flex;align-items:center;background:#244c40;color:#fffdf3;min-height:46px;padding:.6rem 1.2rem;border-radius:4px;font-weight:650;text-decoration:none}.action:hover{background:#163a30}
-.pour{position:relative;padding:0;margin:0;min-width:0;border:1px solid #949381;border-radius:6px;overflow:hidden;background:#fffdf6}.picture{background:#d5b78d url('/gravity/coffee.webp') center/cover}.picture svg{display:block;width:100%;height:auto}.sr,.pour input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-.console,.switch{display:flex;align-items:center}.console{justify-content:space-between;flex-wrap:wrap;gap:.35rem 1rem;padding:.65rem .85rem}.switch{border:1px solid #878c7f;border-radius:4px;overflow:hidden}.switch label{display:grid;place-items:center;min-height:44px;padding:0 .8rem;font-weight:650;font-size:.9rem;cursor:pointer}
-#earth:checked~.console [for=earth],#half:checked~.console [for=half]{background:#244c40;color:white}.pour:has(input:focus-visible) .switch{outline:3px solid #a74422;outline-offset:3px}.console p{font-size:1.05rem;margin:0}.low-path,.low-note,#half:checked~.picture .normal-path,#half:checked~.console .normal-note{display:none}#half:checked~.picture .low-path,#half:checked~.console .low-note{display:block}
-.further{border-top:1px solid #929889;padding-top:1.2rem}h2{font-weight:normal;letter-spacing:-.04em;font-size:clamp(1.65rem,3vw,2.65rem);margin:0 0 1.2rem}.stories{display:grid;grid-template-columns:1fr 1fr;gap:2rem}.stories a{display:flex;align-items:center;gap:1.1rem;color:inherit;text-decoration:none}.stories a:hover h3{text-decoration:underline}.stories img{width:31%;aspect-ratio:1.4;height:auto;object-fit:cover;border-radius:3px}h3{font-size:clamp(1.25rem,2vw,1.8rem);letter-spacing:-.04em;line-height:1.1;margin:.3rem 0}.stories p{margin:0}
-@media(max-width:740px){.lead,.stories{grid-template-columns:1fr}.lead{gap:1.4rem}.lead-copy h1 br{display:none}.lead-copy h1 br:after{content:" "}.stories{gap:1.4rem}.dek{max-width:43ch}.console{min-height:65px}h1{font-size:clamp(3.15rem,10vw,4.8rem)}}
+*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.5 system-ui,sans-serif}.page{max-width:76rem;margin:auto;padding:0 clamp(1rem,4vw,3rem) 4rem}
+:focus-visible{outline:3px solid #a74422;outline-offset:4px}.lead{padding:clamp(1.5rem,4vw,3rem) 0 1.5rem;max-width:66rem}.kicker{color:#8c391f;font-size:.88rem;font-weight:700;margin:0 0 .8rem}
+h1{font-family:Georgia,serif;font-size:clamp(3rem,7vw,6.5rem);letter-spacing:-.065em;font-weight:normal;line-height:.97;margin:0;text-wrap:balance}h1 em{color:#994025}.dek{max-width:60ch;font-size:clamp(1.05rem,1.6vw,1.3rem);margin:1rem 0 .6rem;text-wrap:pretty}.intro-note{margin:0;max-width:65ch}.article-permalink{padding:1.5rem 0;border-top:1px solid #a2a699}.article-permalink a{color:#244c40}
 </style>

@@ -1,0 +1,94 @@
+# Autonomous editorial pipeline
+
+The owner authorized weekly article production and autonomous deployment on
+December 7, 2026. Work directly on protected main, in Cloud. No routine owner
+approval, Mac session, local server or paid SEO connector is a prerequisite.
+Read AGENTS.md, PROJECT_HANDOVER.md, this file and the design guide before work.
+
+The hosted task **Publish Jump Universe experiment** is active on Monday
+mornings around 8 a.m. America/Chicago, first scheduled December 14, 2026.
+Its inherited environment is the saved **The jump universe** Cloud environment
+at /workspace. The task has not yet executed; schedule creation is not proof of
+a generated article. Use its actual run history and publication evidence.
+
+## One publication iteration
+
+1. Fetch current main and read the existing catalog, models, illustrations and
+   topic queue. Select a distinct worthwhile next experiment. Topic candidates
+   are not approved scientific models: first establish ten defensible effects.
+   Choose another topic if ten distinct everyday demonstrations cannot be
+   supported. Do not recycle gravity scenes or make ten cosmetic variants.
+2. Define exactly one changed parameter, its real baseline, units, bounds, what
+   stays fixed and the bounded hypothetical. Derive every scenario from checked
+   primary/reference sources. Record equations, assumptions, thresholds and
+   limitations. Character reactions may be illustrative; physical outcomes must
+   come from the model. Never invent research, quotes, measurements or authors.
+3. Implement pure scientific models with independent numerical fixtures and
+   baseline, extreme and intermediate tests. Include meaningful monotonicity,
+   scaling, dimensions and threshold checks. Each adjusted action must name
+   what input it changes and the goal; it uses the same world parameter as its
+   usual-action counterpart. Check that the adjustment recovers the stated
+   goal, or explicitly explain the regime in which it cannot.
+4. Create ten original animated comparisons, including human experiences.
+   Select scenes, characters, settings and art for this topic; no fixed slate
+   or illustration category is required. Use model-driven SVG/Canvas motion,
+   not static art or video pretending to be a simulation. Preserve the owner's
+   Sites-led editorial identity. Honor reduced motion, offscreen pausing,
+   keyboard/touch access and full-screen inspection.
+5. Add the dedicated article and its public wrapper. Register its real metadata
+   and explicit artwork paths in config/articles.json. Keep real publication
+   dates; do not refresh dates without a material update. Set the featured slug
+   and update the homepage to render all ten latest experiments inline, with a
+   visible directory. Preserve all old article paths and private lab/review
+   routes. ArticleArchive lists the complete catalog automatically.
+6. Use Seo.astro for canonical URL, description, social metadata and truthful
+   Article structured data. Include visible direct answers, normal values,
+   model limits and linked sources. Do not invent ratings, author credentials,
+   SearchAction or invisible FAQ markup. The sitemap, feed and llms.txt derive
+   from the catalog; do not hand-maintain a second URL list. These files improve
+   discovery and clarity; they do not guarantee search or AI recommendations.
+7. Run npm test, npm run build:public, scripts/check-public-bundle.py and the
+   browser checks. Build/check the private review too. Inspect actual mobile
+   and desktop output and sample all ten animations at multiple parameter
+   values. Fix any model, rendering, missing resource or accessibility failure.
+   Never publish a placeholder or a conventional text-only substitute.
+8. Commit the complete verified change to main. Preserve concurrent owner
+   commits; fetch/rebase only unpublished work and never force-push. The Cloud
+   Actions pipeline tests, updates the permanent review, deploys production,
+   compares exact public bytes and rolls back on failure. A green job with a
+   skipped publication step is not proof of publication. Verify the actual
+   deployment step and live article URL before reporting success.
+9. Keep source checks, assumptions, actual test results, publication URL and
+   source SHA in the repository. Record the topic's status in the queue. If
+   repair cannot complete, retain the last working site, save the unfinished
+   work separately from the published catalog and report the concrete blocker.
+   Never claim publication or indexing that did not occur.
+
+## Renderer contract
+
+The browser gate traverses the homepage and every registered article. Each
+experience exposes ten .story-scene sections, two data-experiment-view figures
+per scene, one input[data-master-parameter] and one [data-reset-parameter].
+The visible .scene-nav links all ten sections without a closed details gate.
+Bounds and reset come from catalog parameter metadata. Retain accessible
+full-screen open/close controls. Physics, artwork, stories and layout may vary;
+these hooks verify discovery and interaction, not a fixed creative template.
+
+## Search operations
+
+The public sitemap and robots reference update with every catalog release.
+Register that sitemap once in the owner's verified Google Search Console
+property. Google then discovers updated entries without a Mac or per-article
+manual submission. Use a supported connected Search Console API for inspection
+when available; do not buy or depend on the expired GSC Wizard subscription.
+Never use Google's restricted job/livestream Indexing API for ordinary articles.
+Report submitted, crawlable and indexed as distinct states. Google determines
+indexing and ranking; do not fabricate those outcomes.
+
+Newsletter publication must use only this project's confirmed, opted-in list
+and the project's delivery integration. Do not import W2 Agent contacts or use
+its sender identity. A notification failure does not justify restoring an old
+subscriber/delivery database or blindly resending an ambiguous accepted email.
+
+Permanent owner review: https://jump-gravity-review.samvaio.workers.dev/.
+Production: https://thejumpuniverse.com/.

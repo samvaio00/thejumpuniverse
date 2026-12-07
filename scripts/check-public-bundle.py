@@ -8,10 +8,12 @@ from urllib.parse import urlsplit
 import subprocess
 
 ROOT = Path("dist-public")
-PAGES = {"index.html", "articles/gravity/index.html", "404.html"}
+CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'config/articles.json').read_text())
+ARTICLES = CATALOG['articles']
+PAGES = {"index.html", "404.html"} | {f"articles/{article['slug']}/index.html" for article in ARTICLES}
+DISCOVERY = {"robots.txt", "sitemap.xml", "feed.xml", "llms.txt"}
 CONFIG = {"_headers"}
-IMAGES = {f"gravity/{name}.webp" for name in
-          ("shot", "coffee", "swing", "step", "bike", "scale", "spring", "jump", "tap", "door")}
+IMAGES = {asset for article in ARTICLES for asset in article['assets']}
 
 
 def inventory():
@@ -20,9 +22,10 @@ def inventory():
     assert {name for name in names if name.endswith(".html")} == PAGES, "Unexpected public routes"
     assert IMAGES <= names, "Missing article artwork"
     assert CONFIG <= names, "Missing public response policy"
+    assert DISCOVERY <= names, "Missing discovery files"
     assert (ROOT / "_headers").read_text() == "/*\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n"
     for name in names:
-        assert name in PAGES | IMAGES | CONFIG or (
+        assert name in PAGES | IMAGES | CONFIG | DISCOVERY or (
             name.startswith("_astro/") and name.endswith((".js", ".css"))
             and "GravityLab." not in name
         ), f"Unexpected public asset: {name}"
@@ -31,6 +34,14 @@ def inventory():
         assert 'name="robots" content="noindex"' not in page
         assert 'rel="canonical"' in page
         assert "/lab/" not in page and "workers.dev" not in page
+        assert 'application/ld+json' in page, "Missing structured data"
+        assert page.count('class="story-scene"') == 10, "Every public experience must expose ten scenes"
+    import xml.etree.ElementTree as ET
+    sitemap = ET.parse(ROOT / 'sitemap.xml')
+    urls = {entry.text for entry in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+    assert urls == {'https://thejumpuniverse.com/'} | {f"https://thejumpuniverse.com/articles/{a['slug']}/" for a in ARTICLES}
+    ET.parse(ROOT / 'feed.xml')
+    assert 'Sitemap: https://thejumpuniverse.com/sitemap.xml' in (ROOT / 'robots.txt').read_text()
     return [{"path": path.relative_to(ROOT).as_posix(),
              "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
             for path in files]

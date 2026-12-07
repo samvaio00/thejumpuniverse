@@ -3,6 +3,7 @@ import { shotPreparation, shotReaction } from './basketballAnimation';
 import { memo, useEffect, useRef, useState } from 'react';
 import { illustrate } from './illustrate';
 import { earthGravity, gravityBounds, scenes, type GravityScene } from './scenes';
+import './gravity-article.css';
 
 const timeScale: Partial<Record<GravityScene['id'], number>> = {
   coffee: .30, step: .34, jump: .62, tap: 1.7,
@@ -15,9 +16,10 @@ function format(value: number, unit: string) {
 }
 
 const SceneComparison = memo(function SceneComparison(
-  { scene, index, gravity, playing, revision, onGravity, onPlaying }: {
+  { scene, index, gravity, playing, revision, onGravity, onPlaying, compact }: {
     scene: GravityScene; index: number; gravity: number; playing: boolean; revision: number;
     onGravity: (value: number) => void; onPlaying: () => void;
+    compact: boolean;
   },
 ) {
   const section = useRef<HTMLElement>(null);
@@ -114,9 +116,10 @@ const SceneComparison = memo(function SceneComparison(
     observer.observe(element);
 
     const resize = new ResizeObserver(() => {
-      if (visible) paint(state.time);
+      if (visible) paint(!playing && state.time === 0 ? (continuous ? 0.35 : cycle) : state.time);
     });
     resize.observe(leftCanvas);
+    resize.observe(rightCanvas);
 
     document.addEventListener('visibilitychange', sync);
     return () => {
@@ -128,8 +131,8 @@ const SceneComparison = memo(function SceneComparison(
   }, [scene, gravity, playing, revision, speed]);
 
   const options = [
-    { title: 'The usual way', copy: scene.usual, trial: usual, ref: usualCanvas },
-    { title: 'The adjustment', copy: scene.adapted, trial: adapted, ref: adaptedCanvas },
+    { kind: 'usual', title: 'The usual way', copy: scene.usual, trial: usual, ref: usualCanvas },
+    { kind: 'adapted', title: 'The adjustment', copy: scene.adapted, trial: adapted, ref: adaptedCanvas },
   ];
   return (
     <section className="story-scene" id={scene.id} ref={section} aria-labelledby={`heading-${scene.id}`}>
@@ -138,8 +141,8 @@ const SceneComparison = memo(function SceneComparison(
         <div><h2 id={`heading-${scene.id}`}>{scene.title}</h2><p>{scene.intro}</p></div>
       </div>
       <div className="paired">
-        {options.map(({ title, copy, trial, ref }) => (
-          <figure key={title}>
+        {options.map(({ kind, title, copy, trial, ref }) => (
+          <figure key={title} data-experiment-view={kind}>
             <figcaption><h3>{title}</h3><p>{copy}</p></figcaption>
             <AnimationViewer title={`${scene.title} · ${title}`} gravity={gravity} onGravity={onGravity} playing={playing} onPlaying={onPlaying}>
             <div className={`stage stage-${scene.id}`} style={{
@@ -163,18 +166,19 @@ const SceneComparison = memo(function SceneComparison(
         <span>Earth reference · <b>{format(earth.measure, scene.unit)}</b></span>
         {speed !== 1 && <span>{speed < 1 ? 'Shown in slow motion' : 'Shown sped up'}</span>}
       </div>
-      <details>
+      {compact ? <p><a href={`/articles/gravity/#${scene.id}`}>Equations, assumptions and sources for this experiment</a></p> : <details>
         <summary>Model and assumptions</summary>
         <p>{scene.science}</p>
         {scene.id === 'shot' && <p>Sam prepares the shot before the ball leaves the hands. The ball then follows the calculated trajectory until it reaches the hoop plane. Sam’s movements and reaction are illustrative.</p>}
         {scene.id === 'jump' && <p>Dots mark equal intervals of flight time.</p>}
         <p><a href={scene.source}>Source · OpenStax University Physics</a></p>
-      </details>
+      </details>}
     </section>
   );
 });
 
-export default function GravityArticle() {
+export default function GravityArticle({ leadScene, compact = false }: { leadScene?: GravityScene['id']; compact?: boolean } = {}) {
+  const orderedScenes = leadScene ? [...scenes.filter(scene => scene.id === leadScene), ...scenes.filter(scene => scene.id !== leadScene)] : scenes;
   const [gravity, setGravity] = useState(6.50);
   const [playing, setPlaying] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -187,30 +191,31 @@ export default function GravityArticle() {
   }, []);
 
   return (
-    <>
+    <div className="gravity-experience" data-article="gravity">
       <section className="master" aria-label="Shared gravity controls">
         <div className="master-range">
           <div className="spread"><label htmlFor="article-gravity">Local gravity</label><output htmlFor="article-gravity">{gravity.toFixed(2)} m/s² <span className="earth-multiple">· {(gravity / earthGravity).toFixed(2)}× Earth</span></output></div>
-          <input id="article-gravity" type="range" min={gravityBounds.min} max={gravityBounds.max} step=".01" value={gravity}
+          <input id="article-gravity" data-master-parameter="gravity" type="range" min={gravityBounds.min} max={gravityBounds.max} step=".01" value={gravity}
             aria-valuetext={`${gravity.toFixed(2)} meters per second squared, ${(gravity / earthGravity).toFixed(2)} times Earth gravity`}
             onChange={event => setGravity(event.currentTarget.valueAsNumber)} />
           <div className="spread scale-labels"><span>4.90</span><span>Earth 9.81</span><span>14.71 m/s²</span></div>
         </div>
         <div className="master-actions">
-          <button type="button" onClick={() => setGravity(earthGravity)}>Reset to Earth</button>
+          <button type="button" data-reset-parameter onClick={() => setGravity(earthGravity)}>Reset to Earth</button>
           <button type="button" onClick={() => setPlaying(value => !value)}>{playing ? 'Pause' : 'Play'}</button>
           <button type="button" onClick={() => { setRevision(value => value + 1); setPlaying(true); }}>Replay</button>
         </div>
       </section>
-      <details className="scene-directory">
-        <summary>Jump to a scene</summary>
+      <section className="scene-directory" aria-label="All ten experiments">
+        <h2>Ten everyday experiments. One gravity dial.</h2>
+        <p>All ten are below. Compare the usual action with an adjustment at the same gravity.</p>
         <nav className="scene-nav" aria-label="Jump to a demonstration">
-          {scenes.map(scene => <a href={`#${scene.id}`} key={scene.id}>{scene.title}</a>)}
+          {orderedScenes.map((scene, index) => <a href={`#${scene.id}`} key={scene.id}><span>{String(index + 1).padStart(2, '0')}</span>{scene.title}</a>)}
         </nav>
-      </details>
-      {scenes.map((scene, index) =>
-        <SceneComparison key={scene.id} scene={scene} index={index} gravity={gravity} playing={playing} revision={revision} onGravity={setGravity} onPlaying={() => setPlaying(value => !value)} />,
+      </section>
+      {orderedScenes.map((scene, index) =>
+        <SceneComparison key={scene.id} scene={scene} index={index} gravity={gravity} playing={playing} revision={revision} compact={compact} onGravity={setGravity} onPlaying={() => setPlaying(value => !value)} />,
       )}
-    </>
+    </div>
   );
 }

@@ -31,7 +31,9 @@ export default function AnimationViewer({ title, children, gravity, onGravity, p
 
   return (
     <div className="animation-viewer">
-      <dialog ref={dialog} className="animation-dialog" aria-label={expanded ? title : undefined}
+      {/* Inline graphics repeat the adjacent accessible measurements. Only the
+          expanded viewer is exposed as a dialog; the opener stays accessible. */}
+      <dialog ref={dialog} className="animation-dialog" aria-hidden={!expanded} aria-label={expanded ? title : undefined}
         onClose={close}>
         {expanded && <div className="viewer-heading"><h2>{title}</h2>
           <button type="button" autoFocus onClick={() => dialog.current?.close()}>Close</button></div>}

@@ -1,0 +1,5 @@
+import { articles, site, articleUrl } from '../../content/publication';
+export const prerender = true;
+export function GET() {
+  return new Response(`# The Jump Universe\n\nInteractive scientific satire: each article changes one parameter and demonstrates ten everyday consequences with a shared control. Usual actions and adapted actions use the same altered conditions. Numerical results are conditional models, not observations of alternate worlds.\n\n## Experiments\n${articles.map(article => `- [${article.title}](${articleUrl(article.slug)}): ${article.description}`).join('\n')}\n\n## Scientific context\nEach scene includes its real-world reference, equations, assumptions, limits and external sources. Humor and character reactions are illustrative. Refer to those notes when quoting results.\n\n- [Sitemap](${site}/sitemap.xml)\n- [RSS feed](${site}/feed.xml)\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}

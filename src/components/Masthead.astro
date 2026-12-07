@@ -1,9 +1,11 @@
 ---
 const { publicRelease = false } = Astro.props;
+import { featured } from '../content/publication';
+const storyPath = `/articles/${featured.slug}/`;
 ---
 <header class="site-head">
   <a class="wordmark" href="/" aria-label="The Jump Universe home">The Jump Universe<span aria-hidden="true">.</span></a>
-  <nav aria-label="Main navigation"><a href="/articles/gravity/" aria-current={Astro.url.pathname === '/articles/gravity/' ? 'page' : undefined}>Gravity story</a>{!publicRelease && <a href="/lab/gravity/" aria-current={Astro.url.pathname === '/lab/gravity/' ? 'page' : undefined}>Shot lab</a>}</nav>
+  <nav aria-label="Main navigation"><a href={storyPath} aria-current={Astro.url.pathname === storyPath ? 'page' : undefined}>Latest story</a>{!publicRelease && <a href="/lab/gravity/" aria-current={Astro.url.pathname === '/lab/gravity/' ? 'page' : undefined}>Shot lab</a>}</nav>
 </header>
 <style>
   .site-head {display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #aaa899;padding:.5rem 0;color:#202d29}

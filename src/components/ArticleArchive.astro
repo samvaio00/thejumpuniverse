@@ -1,0 +1,11 @@
+---
+import { articles } from '../content/publication';
+---
+<section class="article-archive" aria-labelledby="article-archive">
+  <h2 id="article-archive">The experiment library</h2>
+  <ul>{[...articles].sort((a, b) => b.published.localeCompare(a.published)).map(article => <li>
+    <a href={`/articles/${article.slug}/`}>{article.title}</a>
+    <p>{article.description}</p><time datetime={article.published}>{article.published}</time>
+  </li>)}</ul>
+</section>
+<style>.article-archive{padding:2rem 0;border-top:1px solid #a2a699}.article-archive h2{font:400 2rem/1.1 Georgia,serif;letter-spacing:-.04em}.article-archive ul{list-style:none;padding:0}.article-archive li{padding:1rem 0;border-bottom:1px solid #a2a699}.article-archive a{color:#244c40;font:400 1.5rem/1.2 Georgia,serif}.article-archive p{max-width:65ch;margin:.5rem 0}.article-archive time{font-size:.85rem}</style>
