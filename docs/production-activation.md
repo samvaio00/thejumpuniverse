@@ -62,11 +62,17 @@ The deployment job rebuilds and matches that digest before its one credential
 step. Superseded main revisions skip deployment.
 
 The `cloudflare-production` environment keeps a main-only branch policy. Its
-`CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret belong to the
+`CLOUDFLARE_ACCOUNT_ID` variable and `JUMP_PRODUCTION` secret belong to the
 dedicated production Worker. The token must be Individual Workers Editor only
 for `jump-production`, never reused from staging or private review. The owner
 enters new credentials under the native computer-use policy. Token values never
 enter source code, chat, reports or the Cloud workspace.
+
+The owner selected secret name `jump_production`; GitHub normalizes names to
+uppercase. The workflow reads `secrets.JUMP_PRODUCTION` and supplies it to
+Wrangler as `CLOUDFLARE_API_TOKEN`. This distinct name also prevents fallback to
+the legacy repository review token. Historical handoff notes above describe
+the earlier name and are superseded by this naming choice.
 
 `PRODUCTION_RELEASE_ENABLED` remains absent or false during closed setup. After
 domain cutover and exact-byte checks pass, set it to `true` in this environment.
