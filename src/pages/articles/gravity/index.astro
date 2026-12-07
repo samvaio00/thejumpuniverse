@@ -8,6 +8,8 @@ import GravityArticle from '../../../gravity/GravityArticle';
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23244c40'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23faf7ef'/%3E%3Ccircle cx='23' cy='23' r='3' fill='%23d86c39'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="/gravity/shot.webp" fetchpriority="high" />
   {!publicRelease && <meta name="robots" content="noindex" />}
   {publicRelease && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
   <meta name="description" content="Change gravity and see how ten familiar routines change, from a basketball shot to the kitchen tap." />
@@ -53,7 +55,7 @@ output,.result strong{font-variant-numeric:tabular-nums}
 .scene-nav a{display:flex;align-items:center;min-height:44px;color:var(--ink);font-size:.84rem}
 .scene-nav a:hover{background:#e6e6d7}
 .scene-directory{margin-top:4px}
-.story-scene{padding:clamp(16px,4vw,33px) 0;border-top:1px solid var(--line);scroll-margin-top:160px}
+.story-scene{padding:clamp(16px,4vw,33px) 0;border-top:1px solid var(--line);scroll-margin-top:160px;content-visibility:auto;contain-intrinsic-size:auto 540px}
 .scene-heading{display:flex;align-items:start;gap:11px;margin-bottom:12px}
 .chapter-mark{color:var(--accent);font-size:.86rem;font-weight:750;padding-top:6px}
 h2{margin:0;font-size:clamp(1.55rem,4.6vw,3.25rem);letter-spacing:-.05em;line-height:1.03;text-wrap:balance}

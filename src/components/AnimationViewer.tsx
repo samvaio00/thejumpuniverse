@@ -31,8 +31,8 @@ export default function AnimationViewer({ title, children, gravity, onGravity, p
 
   return (
     <div className="animation-viewer">
-      <dialog ref={dialog} className="animation-dialog" aria-label={title}
-        role={expanded ? 'dialog' : 'group'} onClose={close}>
+      <dialog ref={dialog} className="animation-dialog" aria-label={expanded ? title : undefined}
+        onClose={close}>
         {expanded && <div className="viewer-heading"><h2>{title}</h2>
           <button type="button" autoFocus onClick={() => dialog.current?.close()}>Close</button></div>}
         <div className="viewer-picture">{children}</div>
@@ -47,7 +47,7 @@ export default function AnimationViewer({ title, children, gravity, onGravity, p
           </div>
         </div>}
       </dialog>
-      <button type="button" ref={opener} className="expand-animation" aria-label={`Expand ${title}`}
+      <button type="button" ref={opener} className="expand-animation" aria-label={`View full screen: ${title}`}
         onClick={() => { dialog.current?.showModal(); setExpanded(true); }}>View full screen</button>
     </div>
   );

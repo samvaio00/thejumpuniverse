@@ -15,6 +15,8 @@ const settings = [earthGravity, earthGravity / 2].map(gravity => {
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23244c40'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23faf7ef'/%3E%3Ccircle cx='23' cy='23' r='3' fill='%23d86c39'/%3E%3C/svg%3E"/>
+<link rel="preload" as="image" href="/gravity/coffee.webp" fetchpriority="high"/>
 {!publicRelease && <meta name="robots" content="noindex"/>}
 {publicRelease && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}<meta name="description" content="Turn down gravity in Jo’s kitchen, then try the same experiment on a basketball court, a bike and a playground swing."/>
 <title>The Jump Universe · The day gravity changed</title>
@@ -47,8 +49,8 @@ const settings = [earthGravity, earthGravity / 2].map(gravity => {
 </fieldset></section>
 <section class="further" aria-labelledby="further"><h2 id="further">Elsewhere in the neighborhood</h2>
 <div class="stories">
-<a href={publicRelease ? "/articles/gravity/#shot" : "/lab/gravity/"}><img src="/gravity/shot.webp" alt="" width="480" height="300"/><div><small>Basketball court</small><h3>Sam takes the usual shot</h3><p>The hoop hasn’t moved. Can Sam still hit it?</p></div></a>
-<a href="/articles/gravity/#swing"><img src="/gravity/swing.webp" alt="" width="480" height="300"/><div><small>Playground</small><h3>A swing takes its time</h3><p>Help Maya find her old rhythm.</p></div></a>
+<a href={publicRelease ? "/articles/gravity/#shot" : "/lab/gravity/"}><img src="/gravity/shot.webp" alt="" width="480" height="300" loading="lazy" decoding="async"/><div><small>Basketball court</small><h3>Sam takes the usual shot</h3><p>The hoop hasn’t moved. Can Sam still hit it?</p></div></a>
+<a href="/articles/gravity/#swing"><img src="/gravity/swing.webp" alt="" width="480" height="300" loading="lazy" decoding="async"/><div><small>Playground</small><h3>A swing takes its time</h3><p>Help Maya find her old rhythm.</p></div></a>
 </div></section></main></div></body></html>
 <style is:global>
 *{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.5 system-ui,sans-serif}.page{max-width:86rem;margin:auto;padding:0 clamp(1rem,4vw,4rem) 4rem}

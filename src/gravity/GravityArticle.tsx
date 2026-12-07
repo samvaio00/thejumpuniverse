@@ -31,12 +31,25 @@ const SceneComparison = memo(function SceneComparison(
   const speed = timeScale[scene.id] ?? 1;
 
   useEffect(() => {
-    const left = usualCanvas.current?.getContext('2d');
-    const right = adaptedCanvas.current?.getContext('2d');
+    const leftCanvas = usualCanvas.current;
+    const rightCanvas = adaptedCanvas.current;
+    const left = leftCanvas?.getContext('2d');
+    const right = rightCanvas?.getContext('2d');
     const element = section.current;
-    if (!left || !right || !element) return;
-    left.setTransform(2, 0, 0, 2, 0, 0);
-    right.setTransform(2, 0, 0, 2, 0, 0);
+    if (!leftCanvas || !rightCanvas || !left || !right || !element) return;
+
+    function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+      const cssW = canvas.clientWidth || 480;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.min(960, Math.max(360, Math.round(cssW * dpr)));
+      const targetH = Math.round((targetW * 300) / 480);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(canvas.width / 480, 0, 0, canvas.height / 300, 0, 0);
+    }
+
     const trials = [scene.trial(gravity, false), scene.trial(gravity, true)] as const;
     const duration = Math.max(trials[0].duration, trials[1].duration);
     const continuous = scene.id === 'swing';
@@ -51,22 +64,32 @@ const SceneComparison = memo(function SceneComparison(
       Object.assign(state, { gravity, revision, time: 0 });
     }
     let visible = false;
+    let paintedOnce = false;
     let frame: number | undefined;
     let previous: number | undefined;
+    let lastDraw = 0;
 
     function paint(at: number) {
+      fitCanvas(leftCanvas!, left!);
+      fitCanvas(rightCanvas!, right!);
       const reveal = steadyState ? Math.min(1, at / 0.85) : Math.min(1, at * 1.5);
       illustrate(left!, scene, trials[0], at * speed, reveal);
       illustrate(right!, scene, trials[1], at * speed, reveal);
+      paintedOnce = true;
     }
 
     function tick(now: number) {
       frame = undefined;
       if (previous !== undefined) {
-        const dt = (now - previous) / 1000;
+        if (now - lastDraw < 32) {
+          sync();
+          return;
+        }
+        const dt = Math.min(0.1, (now - previous) / 1000);
         state.time = continuous ? state.time + dt : (state.time + dt) % cycle;
       }
       previous = now;
+      lastDraw = now;
       paint(state.time);
       sync();
     }
@@ -81,15 +104,24 @@ const SceneComparison = memo(function SceneComparison(
       }
     }
 
-    paint(!playing && state.time === 0 ? (continuous ? 0.35 : cycle) : state.time);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible && !paintedOnce) {
+        paint(!playing && state.time === 0 ? (continuous ? 0.35 : cycle) : state.time);
+      }
       sync();
-    });
+    }, { rootMargin: '160px 0px' });
     observer.observe(element);
+
+    const resize = new ResizeObserver(() => {
+      if (visible) paint(state.time);
+    });
+    resize.observe(leftCanvas);
+
     document.addEventListener('visibilitychange', sync);
     return () => {
       observer.disconnect();
+      resize.disconnect();
       document.removeEventListener('visibilitychange', sync);
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
