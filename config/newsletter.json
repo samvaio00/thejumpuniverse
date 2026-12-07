@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "provider": "resend",
   "from": "The Jump Universe <updates@thejumpuniverse.com>",
   "dailySendLimit": 90,

@@ -1,7 +1,9 @@
 # Jump Universe email operations
 
 December 7, 2026: backend and visitor flow implemented and tested; provider
-activation is **pending**. `config/newsletter.json` remains `enabled: false`.
+activation release is **prepared**, with real delivery testing pending.
+`config/newsletter.json` is enabled only now that the owner has supplied the
+provider secrets and authorized the warehouse footer address and Gmail test.
 The public form appears only when the real API reports a complete connection.
 RSS is available without an account. Do not claim real delivery has been tested.
 
@@ -116,3 +118,16 @@ Tests use in-memory SQLite and a mock provider: consent, confirmation expiry,
 forgery, suppression/deletion, acceptance uncertainty, crash recovery, abuse
 limits, signed complaints, and responsive browser interaction. These prove
 implementation behavior, not an authenticated real-provider delivery.
+
+## Activation handoff
+
+On December 7 the owner saved RESEND_API_KEY and NEWSLETTER_WEBHOOK_SECRET.
+Metadata-only Wrangler inspection confirmed both are `secret_text`, along with
+the internal signing and publication secrets. No values were read. The owner
+authorized the warehouse address as the email footer and any owned Gmail for
+testing; the footer address is stored only in NEWSLETTER_POSTAL_ADDRESS.
+The test uses an owner-controlled connected Gmail mailbox; do not import other
+contacts or leave test subscriptions active after deletion checks.
+
+Activation is not a claim of successful real delivery: record inbox receipt,
+confirmation, welcome, suppression/deletion and production evidence below.
