@@ -1,11 +1,13 @@
 # Jump Universe email operations
 
-December 7, 2026: backend and visitor flow implemented and tested; provider
-activation release is **prepared**, with real delivery testing pending.
-`config/newsletter.json` is enabled only now that the owner has supplied the
-provider secrets and authorized the warehouse footer address and Gmail test.
-The public form appears only when the real API reports a complete connection.
-RSS is available without an account. Do not claim real delivery has been tested.
+December 7, 2026: **live and verified end to end**. The production API reports
+`enabled: true`. An owner-authorized Gmail signup received the confirmation and
+welcome in the inbox, with SPF and DKIM passes on the confirmation. Confirmation,
+unsubscribe and deletion passed through the actual mobile visitor pages.
+Official Resend bounce and complaint tests reached the signed webhook and were
+suppressed in D1. All test members and their delivery rows were removed afterward.
+The public form appears only when the API reports a complete configuration.
+RSS remains available without an account.
 
 ## Provider selection and isolation
 
@@ -43,16 +45,16 @@ The existing team is Transactional Pro / Marketing Free. It showed 1,275 of
 limit and pay-as-you-go disabled. No upgrade or purchase was made. Keep Jump's
 conservative cap while its own usage is established.
 
-## Concrete activation checklist
+## Provisioned integration and recovery checklist
 
-1. In the existing Resend team, inspect Domains and Usage without changing W2.
+1. **Provisioned:** in the existing Resend team, inspect Domains and Usage without changing W2.
    Confirm available free capacity, then add `thejumpuniverse.com` as a separate
    sending domain. Use the provider's exact DNS records; preserve existing MX,
    TXT, Google domain verification and all unrelated Cloudflare records.
-2. Verify the domain. Create a **sending-only**, Jump-domain-restricted key.
+2. **Verified:** the domain and dedicated sending key are operational. For recovery, create a **sending-only**, Jump-domain-restricted key.
    Transfer it directly into the production Worker's `RESEND_API_KEY` secret,
    never chat, source, CLI arguments, screenshots or logs. Do not reuse the W2 key.
-3. Configure a separate Resend webhook to
+3. **Verified by real provider events:** configure a separate Resend webhook to
    `https://thejumpuniverse.com/api/newsletter/events`, subscribed to
    `email.bounced` and `email.complained`. Store its signing secret in
    `NEWSLETTER_WEBHOOK_SECRET` on the production Worker. Signature and timestamp
@@ -65,7 +67,7 @@ conservative cap while its own usage is established.
    `9a8257d26fb29851b971900ea57e14b9b5eef52cf84efb7d90a76e9b0f617527`
    was verified publicly afterward. No personal computer is
    required for subsequent deployments, sends or delivery retries.
-5. Obtain the real operator's postal address for the email footer. Do not infer
+5. **Configured:** use the owner-authorized warehouse address for the email footer. Do not infer
    it from W2's identity. Store it as the production Worker secret
    `NEWSLETTER_POSTAL_ADDRESS`; do not commit an operator's address to this public
    repository. The address appears only in sent email, not the website bundle.
@@ -73,12 +75,12 @@ conservative cap while its own usage is established.
    assess free-tier remaining capacity before setting a conservative daily cap.
    The current cap is 90 unique deliveries/day, below Resend's per-team daily
    free cap but not a reservation against other publications' shared usage.
-6. Initialize/verify the dedicated D1 schema and scoped Worker binding:
+6. **Initialized and verified:** the dedicated D1 schema and scoped Worker binding:
    database `jump-newsletter`, ID `455a370e-776f-4243-bd65-3a8e94088981`.
    The source-pinned schema was applied and verified in the authorized one-time
    Cloudflare setup. Do not create a second database or bind the preview to
    subscriber storage.
-7. Change `enabled` to true, run all checks, release through protected main,
+7. **Completed:** `enabled` is true. For subsequent activation/recovery, run all checks, release through protected main,
    and verify the public status endpoint. Test with an owner-controlled address:
    receive confirmation, confirm deliberately, receive one welcome, unsubscribe,
    confirm suppression, then delete the test data. Verify the provider event
@@ -129,5 +131,39 @@ testing; the footer address is stored only in NEWSLETTER_POSTAL_ADDRESS.
 The test uses an owner-controlled connected Gmail mailbox; do not import other
 contacts or leave test subscriptions active after deletion checks.
 
-Activation is not a claim of successful real delivery: record inbox receipt,
-confirmation, welcome, suppression/deletion and production evidence below.
+## Verified production evidence
+
+[Release 47913038557](https://github.com/samvaio00/thejumpuniverse/actions/runs/47913038557)
+published source `32691868d16a3d7bab9b7ccda8f8bc15fbb32de2`, verified Worker
+`7f7fd6d9-7deb-4fe7-b1f8-991a0f4c5e36` and static artifact
+`9a8257d26fb29851b971900ea57e14b9b5eef52cf84efb7d90a76e9b0f617527`.
+The post-release publication queue returned success. All 32 automated tests and
+mobile/desktop visitor checks passed before deployment.
+
+The first live activation exposed a D1 driver difference: `exec()` splits its
+input by newline, so multiline CREATE statements failed before any send. The
+fix prepares each complete migration statement independently; the test adapter
+rejects multiline exec to guard that boundary. See the
+[Cloudflare driver](https://github.com/cloudflare/workerd/blob/main/src/cloudflare/internal/d1-api.ts).
+The affected publication queue was resumed safely after the fix; the healthy
+static site stayed online and no subscriber state was rolled back.
+
+Actual production checks after the fix:
+
+- Live 390px signup with explicit consent accepted the request.
+- Confirmation and exactly one welcome arrived in the owner's Gmail inbox.
+- Gmail reported SPF/DKIM passes; the welcome contained the authorized warehouse
+  footer, current article link and subscription-management link.
+- Confirmation required a deliberate visitor-page action and cleared the token
+  from browser URL history.
+- Unsubscribe was persisted as suppression before deletion.
+- Visitor-page deletion removed the owner test subscription and delivery rows.
+- `bounced@resend.dev` and `complained@resend.dev`, the provider's official
+  [test addresses](https://resend.com/docs/dashboard/emails/send-test-emails),
+  generated authenticated events; both test members became suppressed in D1.
+- Those provider-only test records were deleted. Final checks found zero test
+  members and zero outbox rows. No other publication's data was used or changed.
+
+The Gmail test mailbox and postal address are intentionally absent from this
+public repository. Provider logs and the two messages in the owner's inbox
+are not erased by deleting the application test subscription.

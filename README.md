@@ -29,8 +29,9 @@ December 14, 2026. Search discovery updates automatically with the article catal
 the domain's existing verified GSC property already has the canonical sitemap.
 See [search operations](docs/search-operations.md) for actual processing status.
 
-The [newsletter implementation](docs/newsletter-operations.md) has double opt-in,
-unsubscribe/deletion, a durable delivery queue and signed provider events. Real
-email remains disabled pending the separate Jump Resend sender/key, operator
-footer address and a real delivery test. W2's Resend integration was researched
-read-only; no W2 contacts, credentials or settings were changed.
+The [newsletter integration](docs/newsletter-operations.md) is live: double opt-in,
+unsubscribe/deletion, durable cloud delivery and signed bounce/complaint handling.
+Real Gmail inbox receipt, confirmation, suppression and deletion were verified.
+Credentials and the owner-authorized footer address remain in encrypted Worker
+secrets. W2's Resend integration was researched read-only; its subscribers,
+credentials and settings were not changed.
