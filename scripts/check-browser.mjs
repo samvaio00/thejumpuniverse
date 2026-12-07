@@ -20,7 +20,8 @@ const server = createServer(async (request, response) => {
   }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const base = `http://127.0.0.1:${server.address().port}`;
+assert.ok(process.argv.slice(2).every(value => value === '--live'), 'Unsupported browser check destination');
+const base = process.argv.includes('--live') ? 'https://thejumpuniverse.com' : `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
   browser = await chromium.launch({ headless: true });

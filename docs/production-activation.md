@@ -14,9 +14,24 @@ and version preview URLs. It initially has no deployments, custom domains or
 zone routes. The release script pins this identity in
 `config/production-target.json`; it cannot select an arbitrary Worker.
 
-Activation is in progress. Production credential entry, closed rehearsal,
-initial candidate preparation, domain cutover and final live checks are still
-pending. Do not describe the project as production-ready until these pass.
+Activation is in progress. The production credential and closed rehearsal are
+verified. Initial candidate preparation, domain cutover and final live checks
+are pending. Do not describe the project as production-ready until these pass.
+
+The owner initially entered `JUMP_PRODUCTION` in the staging environment. A
+one-time protected cloud job sealed its value directly for the production
+environment's GitHub public key. The administrative setup submitted only the
+ciphertext to GitHub, then verified the production secret's name metadata.
+No plaintext was returned to the agent, Mac, logs or repository. The duplicate
+staging secret was deleted after the production credential passed its real
+deployment rehearsal. The one-time transfer workflow was then removed.
+
+[Production rehearsal 47867749236](https://github.com/samvaio00/thejumpuniverse/actions/runs/47867749236)
+passed for `c7cbe74405cc71f1e24bd508e5bc98c53eedee65`. It deployed baseline
+`2e9740ad-1b61-4ce9-8470-081990f042d5`, deployed candidate
+`01791337-ded3-48a3-a0aa-9aa5b25dda2e`, and verified rollback to the baseline.
+Both alternate URL flags stayed disabled. This verifies the dedicated token
+can perform cloud uploads and version rollback on the pinned production Worker.
 
 ### Verified setup and first pipeline run
 
@@ -60,6 +75,10 @@ It updates the permanent private review through the existing review workflow
 before entering the production deployment job.
 The deployment job rebuilds and matches that digest before its one credential
 step. Superseded main revisions skip deployment.
+The preflight preserves its public-only bundle as a seven-day Actions artifact.
+Download that artifact for initial exact-byte live checks: Cloud workspace
+build bytes differ from the pinned CI build and must not substitute for it.
+`node scripts/check-browser.mjs --live` checks the fixed production hostname.
 
 The `cloudflare-production` environment keeps a main-only branch policy. Its
 `CLOUDFLARE_ACCOUNT_ID` variable and `JUMP_PRODUCTION` secret belong to the
@@ -90,12 +109,15 @@ stops automatic publication; tests and build identification continue to run.
 4. Record live Pages custom-domain bindings and DNS before any cutover. Retain
    Pages project `thejumpuniverse` and production deployment
    `f92352c3-efc0-4fb8-849a-e598ce332c45` for hosting rollback.
-5. Move the existing `thejumpuniverse.com` binding to the prepared Worker using
-   the one-time authorized administrative session. Preserve unrelated DNS,
-   mail, and any existing www redirect. Verify certificate and domain status.
+5. Attach the prepared Worker using only route `thejumpuniverse.com/*`, leaving
+   the Pages domain and DNS in place for recovery. Preserve unrelated DNS,
+   mail, and the existing www redirect. The one-time administrative setup owns
+   this route. Wrangler has no configured routes to mutate during routine
+   version deployment. If route attachment is unsupported, stop and retain
+   Pages rather than detaching its domain without a restoration procedure.
 6. Run the exact-byte public bundle check against `https://thejumpuniverse.com`,
    confirm the lab is excluded, and verify mobile/desktop controls on the live
-   site. On failure, restore the recorded Pages binding and DNS configuration,
+   site. On failure, remove only the new Worker route to restore Pages,
    verify its public baseline, and leave activation false.
 7. Enable automatic releases in the environment. Dispatch a live release to
    prove the routine cloud pipeline, then record all version IDs and checks.
@@ -116,6 +138,6 @@ its identity and previous public content, and fails the workflow. If rollback
 verification fails too, the workflow reports both errors for investigation.
 
 Routine recovery uses Worker version rollback. Restoring the retained Pages
-domain is the initial hosting migration's rollback, not a routine release.
+domain by removing the Worker route is the initial migration's rollback, not a routine release.
 All continuing tests, builds, deployment credentials and releases run in the
 cloud; the Mac is only used for initial administrative setup and handoff.
