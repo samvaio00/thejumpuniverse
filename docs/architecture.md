@@ -514,3 +514,9 @@ The rehearsal did not cut over domains or release the candidate publicly.
 This establishes cloud-operated staging upload and rollback, not production
 readiness: the project-native reviewer integration and a separately approved
 production hosting/deployment route remain unresolved.
+
+The concrete [production activation proposal](production-activation.md)
+prepares the dedicated Worker configuration, credential boundaries, domain
+cutover, rollback sequence, and approval integration prerequisites. The
+production configuration passed a Wrangler dry run. It has no active routes;
+the publishing workflow remains disabled.
