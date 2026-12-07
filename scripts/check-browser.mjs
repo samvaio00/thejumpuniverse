@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 
 const root = resolve('dist-public');
 const server = createServer(async (request, response) => {
@@ -38,11 +38,11 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Play', exact: true }).count(), 1);
     await slider.focus();
     await page.keyboard.press('End');
-    assert.equal(await slider.inputValue(), '14.71');
+    await expect(slider).toHaveValue('14.71');
     await page.keyboard.press('Home');
-    assert.equal(await slider.inputValue(), '4.9');
+    await expect(slider).toHaveValue('4.9');
     await page.getByRole('button', { name: 'Reset to Earth', exact: true }).click();
-    assert.equal(await slider.inputValue(), '9.81');
+    await expect(slider).toHaveValue('9.81');
     assert.match(await page.locator('.master output').innerText(), /1\.00× Earth/);
     // A person can read and operate the full-screen view on both viewports.
     const expand = page.getByRole('button', { name: /^Expand / }).first();
@@ -52,9 +52,9 @@ try {
     const enlargedSlider = dialog.getByRole('slider');
     await enlargedSlider.focus();
     await page.keyboard.press('End');
-    assert.equal(await slider.inputValue(), '14.71');
+    await expect(slider).toHaveValue('14.71');
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-    assert.equal(await page.getByRole('dialog').count(), 0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     assert.equal((await page.request.get(base + '/lab/gravity/')).status(), 404);
