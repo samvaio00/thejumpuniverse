@@ -34,7 +34,13 @@ export function createNewsletter(env: NewsletterEnv, options: { enabled?: boolea
   const postalAddress = options.postalAddress ?? env.NEWSLETTER_POSTAL_ADDRESS ?? '';
   let initialization: Promise<unknown> | undefined;
   const ready = () => enabled && !!postalAddress.trim() && !!db && !!env.RESEND_API_KEY && !!env.NEWSLETTER_WEBHOOK_SECRET && !!env.NEWSLETTER_PUBLISH_TOKEN && (env.NEWSLETTER_SIGNING_KEY?.length ?? 0) >= 32;
-  const initialize = () => initialization ??= db!.exec(schema);
+  const initialize = () => initialization ??= (async () => {
+    // D1 exec treats newline-separated input differently from SQLite exec.
+    // Each migration statement is prepared independently, including multiline DDL.
+    for (const sql of schema.split(';').map(sql => sql.trim()).filter(Boolean)) {
+      await db!.prepare(sql).run();
+    }
+  })();
   const query = (sql: string, ...values: unknown[]) => db!.prepare(sql).bind(...values);
   async function sign(purpose: string, member: Member) {
     const nonce = purpose === 'confirm' ? member.confirm_nonce : member.unsubscribe_nonce;

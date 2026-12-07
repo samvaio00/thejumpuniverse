@@ -10,7 +10,7 @@ function fixture() {
   const sql = new DatabaseSync(':memory:'); databases.push(sql);
   sql.exec('PRAGMA foreign_keys=ON');
   const db: Database = {
-    async exec(text) { sql.exec(text); },
+    async exec() { throw new Error('Use prepared statements for multiline D1 migrations'); },
     prepare(text) {
       let values: any[] = [];
       const statement: Statement = {
