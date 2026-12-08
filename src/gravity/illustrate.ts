@@ -4,236 +4,261 @@ import {
   calloutPill,
   clamp01,
   contactShadow,
+  dampedSpring,
   drawJo,
   drawMaya,
   drawSam,
-  easeOutBack,
   easeOutCubic,
   easeSmooth,
   fillPath,
+  glowRibbon,
   measureBracketH,
   measureBracketV,
   palette,
   strokePath,
   type Mood,
+  type Pair,
 } from './drawing';
 import { earthGravity } from '../science/basketball';
 import type { GravityScene, Trial } from './scenes';
 
-type Pair = [number, number];
-
-function drawArc(
-  c: CanvasRenderingContext2D,
-  trial: Trial,
-  map: (x: number, y: number) => Pair,
-  options: { color: string; width: number; dash?: number[]; upto?: number },
-) {
-  const maxT = options.upto ?? trial.duration;
-  if (maxT <= 0) return;
-  const steps = 44;
-  const points: Pair[] = Array.from({ length: steps + 1 }, (_, i) => {
-    const p = trial.sample((maxT * i) / steps);
-    return map(p.x, p.y);
+function sampleArc(trial: Trial, map: (x: number, y: number) => Pair, upto = trial.duration, steps = 44): Pair[] {
+  if (upto <= 0) return [];
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const pt = trial.sample((upto * i) / steps);
+    return map(pt.x, pt.y);
   });
-  strokePath(c, points, options.color, options.width, options.dash);
 }
 
+/* -------------------------------------------------------------------------- */
+/* 02 · COFFEE POUR                                                           */
+/* -------------------------------------------------------------------------- */
 function drawCoffee(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seconds: number, reveal: number) {
-  const map = (x: number, y: number): Pair => [184 + x * 620, 232 - y * 620];
+  const map = (x: number, y: number): Pair => [186 + x * 610, 232 - y * 610];
   const end = trial.sample(trial.duration);
   const targetX = end.x - trial.measure / 100;
   const [mugX, mugTop] = map(targetX, 0);
-  const [landX, landY] = map(end.x, 0);
-  const counterY = 262;
+  const [landX] = map(end.x, 0);
+  const counterY = 264;
   const missCm = trial.measure;
   const hitsMug = Math.abs(missCm) <= 2.2;
   const mood: Mood = hitsMug ? 'happy' : 'surprised';
 
-  // Countertop ledge shadow
-  contactShadow(c, 152, counterY + 2, 34, 5, 0.3);
-  contactShadow(c, mugX, counterY + 2, 22, 4.5, 0.28);
+  // Soft sunlit shadows on marble counter
+  contactShadow(c, 152, counterY + 2, 36, 5.5, 0.34);
+  contactShadow(c, mugX, counterY + 2, 23, 4.5, 0.3);
 
-  // Jo standing behind the machine watching the pour
-  drawJo(c, 92, 272, {
+  // Shaded Jo reacting beside the brewer
+  drawJo(c, 88, 274, {
     mood,
     facing: 1,
-    lean: hitsMug ? 0.02 : 0.08,
-    armTarget: hitsMug ? [34, -76] : [42, -92],
+    lean: hitsMug ? 0.02 : 0.1,
+    armTarget: hitsMug ? [34, -76] : [45, -92],
   });
 
-  // Illustrated coffee dispenser matching the homepage aesthetic
+  // 3D-shaded retro enamel espresso/coffee brewer
   c.save();
-  // Machine body
-  fillPath(c, 'M126 78 Q126 68 136 68 H172 Q182 68 182 78 V262 H126 Z', '#25564e');
-  strokePath(c, [[126, 78], [126, 262], [182, 262], [182, 78]], palette.ink, 2.5);
-  // Warm cream dial panel
-  c.fillStyle = '#f0e4c6';
+  const gBody = c.createLinearGradient(124, 68, 184, 68);
+  gBody.addColorStop(0, '#183c36');
+  gBody.addColorStop(0.35, '#2b675d');
+  gBody.addColorStop(0.7, '#22524a');
+  gBody.addColorStop(1, '#14332e');
+  fillPath(c, 'M124 78 Q124 66 136 66 H172 Q184 66 184 78 V264 H124 Z', gBody);
+  // Chrome vertical highlight strip
+  c.fillStyle = 'rgba(255, 250, 234, 0.16)';
+  c.fillRect(136, 68, 8, 194);
+  // Top chrome bezel
+  c.fillStyle = '#d6d9cc';
+  c.fillRect(128, 64, 52, 4);
+  // Recessed cream pressure gauge panel
+  const gPanel = c.createLinearGradient(132, 78, 132, 118);
+  gPanel.addColorStop(0, '#f5ecd2');
+  gPanel.addColorStop(1, '#dfd2b0');
+  c.fillStyle = gPanel;
   c.beginPath();
-  c.roundRect(133, 78, 42, 38, 4);
+  c.roundRect(132, 78, 44, 38, 5);
   c.fill();
   c.strokeStyle = palette.ink;
-  c.lineWidth = 2;
+  c.lineWidth = 1.8;
   c.stroke();
-  // Gauge circle
-  c.fillStyle = '#e49059';
+  // Live trembling pressure dial
+  c.fillStyle = '#e8965d';
   c.beginPath();
-  c.arc(146, 97, 7, 0, Math.PI * 2);
+  c.arc(147, 97, 8.5, 0, Math.PI * 2);
   c.fill();
-  strokePath(c, [[146, 97], [149, 92]], palette.ink, 1.8);
-  // Base plate
-  c.fillStyle = '#1c403a';
-  c.fillRect(120, 254, 68, 9);
-  // Brass horizontal spout
-  c.fillStyle = '#d8c8a2';
-  c.fillRect(172, 91, 14, 10);
   c.strokeStyle = palette.ink;
-  c.lineWidth = 2;
-  c.strokeRect(172, 91, 14, 10);
+  c.lineWidth = 1.4;
+  c.stroke();
+  const jitter = Math.sin(seconds * 22) * 0.14;
+  strokePath(c, [[147, 97], [147 + Math.cos(-1.1 + jitter) * 6.5, 97 + Math.sin(-1.1 + jitter) * 6.5]], palette.ink, 1.8);
+  // Vent slats
+  for (let i = 0; i < 3; i++) strokePath(c, [[161, 88 + i * 7], [171, 88 + i * 7]], '#5f6b64', 1.8);
+  // Weighted base plate
+  c.fillStyle = '#15312c';
+  c.beginPath();
+  c.roundRect(118, 255, 72, 10, 3);
+  c.fill();
+  // Metallic brass spout
+  const gSpout = c.createLinearGradient(174, 90, 174, 102);
+  gSpout.addColorStop(0, '#f4e4bc');
+  gSpout.addColorStop(0.5, '#c9a66b');
+  gSpout.addColorStop(1, '#7c5d32');
+  c.fillStyle = gSpout;
+  c.fillRect(174, 91, 14, 10);
+  c.strokeStyle = palette.ink;
+  c.lineWidth = 1.6;
+  c.strokeRect(174, 91, 14, 10);
   c.restore();
 
-  // Subtle dashed Earth reference trajectory
-  drawArc(c, earth, map, { color: 'rgba(255, 244, 214, 0.55)', width: 1.8, dash: [5, 5] });
+  // Dashed Earth reference parabola
+  const earthPts = sampleArc(earth, map);
+  strokePath(c, earthPts, 'rgba(255, 244, 214, 0.5)', 1.7, [5, 5]);
 
-  // Spill puddle on countertop if missing the mug
-  const spillGrowth = easeOutCubic(clamp01((seconds / Math.max(0.01, trial.duration)) * 0.9));
-  if (!hitsMug) {
-    const puddleRx = 8 + spillGrowth * 24;
+  // Glossy expanding reflective coffee puddle on the sunlit marble counter if missing!
+  const spillGrowth = easeOutCubic(clamp01((seconds / Math.max(0.01, trial.duration)) * 0.95));
+  if (!hitsMug && spillGrowth > 0.15) {
+    const rx = 10 + spillGrowth * 28;
     c.save();
-    c.fillStyle = 'rgba(72, 37, 20, 0.84)';
+    const gPuddle = c.createRadialGradient(landX - rx * 0.2, counterY - 2, 2, landX, counterY, rx);
+    gPuddle.addColorStop(0, 'rgba(126, 67, 34, 0.92)');
+    gPuddle.addColorStop(0.7, 'rgba(68, 32, 16, 0.9)');
+    gPuddle.addColorStop(1, 'rgba(42, 18, 8, 0.72)');
+    c.fillStyle = gPuddle;
     c.beginPath();
-    c.ellipse(landX, counterY - 1, puddleRx, 5.2, 0, 0, Math.PI * 2);
+    c.ellipse(landX, counterY - 1, rx, 5.8, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = 'rgba(180, 128, 86, 0.45)';
+    // Sunlit specular reflection on the liquid puddle
+    c.fillStyle = 'rgba(255, 232, 194, 0.42)';
     c.beginPath();
-    c.ellipse(landX - puddleRx * 0.28, counterY - 2.2, puddleRx * 0.4, 1.8, 0, 0, Math.PI * 2);
+    c.ellipse(landX - rx * 0.28, counterY - 2.4, rx * 0.36, 1.8, -0.05, 0, Math.PI * 2);
     c.fill();
     c.restore();
   }
 
-  // Ceramic mug
+  // 3D cylindrical-shaded ceramic mug
   c.save();
-  // Handle
   strokePath(
     c,
-    [[mugX + 15, mugTop + 6], [mugX + 24, mugTop + 8], [mugX + 24, mugTop + 21], [mugX + 14, mugTop + 23]],
-    palette.creamWarm,
-    4.5,
+    [[mugX + 15, mugTop + 6], [mugX + 25, mugTop + 8], [mugX + 25, mugTop + 21], [mugX + 14, mugTop + 23]],
+    '#f6e5c0',
+    5,
   );
   strokePath(
     c,
-    [[mugX + 15, mugTop + 6], [mugX + 24, mugTop + 8], [mugX + 24, mugTop + 21], [mugX + 14, mugTop + 23]],
+    [[mugX + 15, mugTop + 6], [mugX + 25, mugTop + 8], [mugX + 25, mugTop + 21], [mugX + 14, mugTop + 23]],
+    palette.ink,
+    1.6,
+  );
+  const gMug = c.createLinearGradient(mugX - 16, mugTop, mugX + 16, mugTop);
+  gMug.addColorStop(0, '#dfd0ab');
+  gMug.addColorStop(0.35, '#fff9e6');
+  gMug.addColorStop(0.85, '#f2e2bc');
+  gMug.addColorStop(1, '#c8b48a');
+  fillPath(
+    c,
+    `M${mugX - 16.5} ${mugTop} H${mugX + 16.5} L${mugX + 14} ${counterY - 1} Q${mugX} ${counterY + 4.5} ${mugX - 14} ${counterY - 1} Z`,
+    gMug,
+  );
+  strokePath(
+    c,
+    [[mugX - 16.5, mugTop], [mugX - 14, counterY - 1], [mugX + 14, counterY - 1], [mugX + 16.5, mugTop]],
     palette.ink,
     1.8,
   );
-  // Mug body
-  fillPath(
-    c,
-    `M${mugX - 16} ${mugTop} H${mugX + 16} L${mugX + 14} ${counterY - 1} Q${mugX} ${counterY + 4} ${mugX - 14} ${counterY - 1} Z`,
-    '#fcf0ce',
-  );
-  strokePath(
-    c,
-    [[mugX - 16, mugTop], [mugX - 14, counterY - 1], [mugX + 14, counterY - 1], [mugX + 16, mugTop]],
-    palette.ink,
-    2,
-  );
-  // Rim & coffee surface inside mug
-  c.fillStyle = hitsMug ? palette.coffee : '#402c24';
+  // Dark crema surface inside mug + concentric impact ripple when hit!
+  c.fillStyle = hitsMug ? palette.coffee : '#3b251c';
   c.beginPath();
-  c.ellipse(mugX, mugTop + 1, 15.5, 4.2, 0, 0, Math.PI * 2);
+  c.ellipse(mugX, mugTop + 1, 15.8, 4.4, 0, 0, Math.PI * 2);
   c.fill();
+  if (hitsMug) {
+    const rip = (seconds * 2.8) % 1;
+    c.strokeStyle = `rgba(218, 162, 112, ${(1 - rip) * 0.7})`;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.ellipse(mugX, mugTop + 1, 2 + rip * 11, 0.8 + rip * 2.8, 0, 0, Math.PI * 2);
+    c.stroke();
+  }
   c.strokeStyle = palette.ink;
-  c.lineWidth = 1.6;
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.ellipse(mugX, mugTop + 1, 15.8, 4.4, 0, 0, Math.PI * 2);
   c.stroke();
   c.restore();
 
-  // Continuous glossy coffee stream (drawn progressively then streaming)
-  const frontT = Math.min(trial.duration, seconds * 1.35);
-  const streamPts: Pair[] = [];
-  const steps = 36;
-  for (let i = 0; i <= steps; i++) {
-    const t = (frontT * i) / steps;
-    const pt = trial.sample(t);
-    const [sx, sy] = map(pt.x, pt.y);
-    // If missing mug, continue the stream down to the countertop surface
-    streamPts.push([sx, sy]);
-  }
+  // Multi-layered glossy parabolic espresso stream
+  const frontT = Math.min(trial.duration, seconds * 1.4);
+  const streamPts = sampleArc(trial, map, frontT, 36);
   if (!hitsMug && frontT >= trial.duration - 0.001) {
-    // Extend from mug-top plane down to countertop along tangent
     const vx = 0.65;
     const vy = (2 * 0.22) / trial.duration;
-    const extraDt = 0.028;
-    const ext = map(end.x + vx * extraDt, -vy * extraDt);
+    const ext = map(end.x + vx * 0.029, -vy * 0.029);
     streamPts.push([ext[0], Math.min(counterY - 1, ext[1])]);
   }
-  strokePath(c, streamPts, 'rgba(255, 241, 198, 0.7)', 6.5);
-  strokePath(c, streamPts, palette.coffee, 3.8);
-  // Animated specular flow beads along the stream
-  for (let i = 0; i < 8; i++) {
-    const phase = (seconds * 1.4 + i / 8) % 1;
-    const t = phase * frontT;
-    const pt = trial.sample(t);
+  // Translucent amber aura + rich espresso core + bright specular thread
+  strokePath(c, streamPts, 'rgba(245, 205, 145, 0.42)', 8);
+  strokePath(c, streamPts, palette.coffee, 4.4);
+  strokePath(c, streamPts, palette.coffeeMid, 2);
+  // Flowing crema glints along the jet
+  for (let i = 0; i < 9; i++) {
+    const phase = (seconds * 1.6 + i / 9) % 1;
+    const pt = trial.sample(phase * frontT);
     const [dx, dy] = map(pt.x, pt.y);
-    c.fillStyle = '#d9a476';
+    c.fillStyle = 'rgba(255, 228, 184, 0.85)';
     c.beginPath();
-    c.arc(dx, dy, 1.5, 0, Math.PI * 2);
+    c.arc(dx - 0.5, dy - 0.5, 1.4, 0, Math.PI * 2);
     c.fill();
   }
 
-  // Splash droplets or steam wisps at landing point
-  if (frontT >= trial.duration * 0.92) {
-    const splashY = hitsMug ? mugTop : counterY - 2;
+  // Dynamic splash crown on miss OR fragrant curling steam on hit
+  if (frontT >= trial.duration * 0.9) {
     const splashX = hitsMug ? mugX : landX;
-    for (let i = 0; i < 5; i++) {
-      const a = -Math.PI * 0.15 - (i / 4) * Math.PI * 0.7;
-      const pulse = (seconds * 4.2 + i * 0.31) % 1;
-      const dist = (hitsMug ? 7 : 18) * pulse;
+    const splashY = hitsMug ? mugTop : counterY - 2;
+    const count = hitsMug ? 4 : 8;
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI * (0.1 + (i / (count - 1)) * 0.8);
+      const pulse = (seconds * 3.8 + i * 0.23) % 1;
+      const dist = (hitsMug ? 8 : 24) * pulse;
       const sx = splashX + Math.cos(a) * dist;
-      const sy = splashY + Math.sin(a) * dist + pulse * pulse * 10;
-      c.fillStyle = hitsMug ? palette.coffeeLight : palette.coffee;
-      c.globalAlpha = 1 - pulse;
+      const sy = splashY + Math.sin(a) * dist + pulse * pulse * (hitsMug ? 8 : 16);
+      c.fillStyle = i % 2 === 0 ? palette.coffee : palette.coffeeCrema;
+      c.globalAlpha = (1 - pulse) * 0.9;
       c.beginPath();
-      c.arc(sx, sy, hitsMug ? 1.5 : 2.3, 0, Math.PI * 2);
+      c.arc(sx, sy, hitsMug ? 1.4 : 2.3 * (1 - pulse * 0.4), 0, Math.PI * 2);
       c.fill();
     }
     c.globalAlpha = 1;
-    // Steam wisps above mug if coffee lands inside
+
     if (hitsMug) {
       for (let i = -1; i <= 1; i++) {
-        const wave = Math.sin(seconds * 3.5 + i * 1.8) * 3;
+        const w = Math.sin(seconds * 3.2 + i * 2) * 3.5;
         strokePath(
           c,
           [
             [mugX + i * 6, mugTop - 8],
-            [mugX + i * 6 + wave, mugTop - 22],
-            [mugX + i * 6 - wave * 0.7, mugTop - 36],
+            [mugX + i * 6 + w, mugTop - 22],
+            [mugX + i * 6 - w * 0.8, mugTop - 38],
           ],
-          'rgba(255, 250, 238, 0.55)',
-          1.8,
+          'rgba(255, 252, 240, 0.5)',
+          2,
         );
       }
     }
   }
 
-  // Offset measurement bracket & editorial callout
-  if (!hitsMug && reveal > 0.35) {
-    measureBracketH(
-      c,
-      mugX,
-      landX,
-      counterY + 18,
-      `${missCm > 0 ? '+' : ''}${missCm.toFixed(1)} cm`,
-      palette.goldBright,
-    );
+  if (!hitsMug && reveal > 0.3) {
+    measureBracketH(c, mugX, landX, counterY + 18, `${missCm > 0 ? '+' : ''}${missCm.toFixed(1)} cm`);
   }
   const caption = hitsMug
     ? 'Right in the mug.'
     : missCm > 0
       ? 'Sailed right past the mug.'
       : 'Dropped short on the counter.';
-  calloutPill(c, caption, 200, 18, clamp01((reveal - 0.15) * 2), hitsMug ? 'good' : 'alert');
+  calloutPill(c, caption, 198, 16, clamp01((reveal - 0.1) * 2), hitsMug ? 'good' : 'alert');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 03 · PLAYGROUND SWING                                                      */
+/* -------------------------------------------------------------------------- */
 function drawSwing(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seconds: number) {
   const pivotX = 240;
   const pivotY = 48;
@@ -247,85 +272,96 @@ function drawSwing(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seco
   const seatY = pivotY + Math.cos(angle) * length * scale;
   const ghostX = pivotX + Math.sin(earthAngle) * earthLen * scale;
   const ghostY = pivotY + Math.cos(earthAngle) * earthLen * scale;
+  const ratioT = trial.duration / earth.duration;
+  const isSynced = Math.abs(ratioT - 1) < 0.02;
 
-  // Ground shadows under A-frame posts and Maya
-  contactShadow(c, 114, 272, 16, 4);
-  contactShadow(c, 366, 272, 16, 4);
-  contactShadow(c, seatX, 272, 22, 4.5, 0.22);
+  // Ground shadows on woodchips
+  contactShadow(c, 114, 273, 18, 4.5, 0.34);
+  contactShadow(c, 366, 273, 18, 4.5, 0.34);
+  contactShadow(c, seatX, 273, 24, 5, 0.24);
 
-  // Sturdy A-frame swing set
-  strokePath(c, [[114, 272], [156, pivotY], [324, pivotY], [366, 272]], palette.ink, 9);
-  strokePath(c, [[116, 272], [157, pivotY + 2]], '#355c52', 3);
-  strokePath(c, [[364, 272], [323, pivotY + 2]], '#355c52', 3);
-  strokePath(c, [[156, pivotY], [324, pivotY]], '#355c52', 3.5);
-  // Top pivot bracket
-  c.fillStyle = palette.gold;
-  c.beginPath();
-  c.arc(pivotX, pivotY, 5.5, 0, Math.PI * 2);
-  c.fill();
+  // 3D-shaded tubular steel A-frame
+  strokePath(c, [[114, 273], [156, pivotY], [324, pivotY], [366, 273]], '#172e28', 10);
+  strokePath(c, [[116, 272], [157, pivotY + 1]], '#3f6d61', 3.2);
+  strokePath(c, [[364, 272], [323, pivotY + 1]], '#3f6d61', 3.2);
+  strokePath(c, [[156, pivotY - 1.5], [324, pivotY - 1.5]], '#5c8f81', 2.4);
 
-  // Sweep arc guide for current chain length
+  // Luminous angular sweep arc for Maya's current chain length
   c.save();
-  c.strokeStyle = 'rgba(255, 228, 163, 0.35)';
-  c.lineWidth = 2;
+  c.strokeStyle = 'rgba(255, 232, 168, 0.22)';
+  c.lineWidth = 8;
   c.beginPath();
-  c.arc(pivotX, pivotY, length * scale, Math.PI / 2 - 0.28, Math.PI / 2 + 0.28);
+  c.arc(pivotX, pivotY, length * scale, Math.PI / 2 - 0.26, Math.PI / 2 + 0.26);
+  c.stroke();
+  c.strokeStyle = 'rgba(255, 232, 168, 0.65)';
+  c.lineWidth = 1.8;
+  c.beginPath();
+  c.arc(pivotX, pivotY, length * scale, Math.PI / 2 - 0.26, Math.PI / 2 + 0.26);
   c.stroke();
   c.restore();
 
-  // Live Earth-rhythm ghost pendulum (so lag/speed difference is unmistakable!)
-  const ratioT = trial.duration / earth.duration;
-  const isSynced = Math.abs(ratioT - 1) < 0.02;
+  // Ethereal live Earth-pace ghost pendulum!
   if (!isSynced) {
-    strokePath(c, [[pivotX, pivotY], [ghostX, ghostY]], 'rgba(255, 247, 223, 0.5)', 2, [5, 5]);
+    strokePath(c, [[pivotX, pivotY], [ghostX, ghostY]], 'rgba(255, 248, 224, 0.45)', 2.2, [5, 5]);
     c.save();
-    c.strokeStyle = 'rgba(255, 247, 223, 0.72)';
-    c.fillStyle = 'rgba(255, 247, 223, 0.22)';
-    c.lineWidth = 1.8;
+    c.fillStyle = 'rgba(255, 248, 224, 0.22)';
+    c.strokeStyle = 'rgba(255, 248, 224, 0.85)';
+    c.lineWidth = 2;
     c.beginPath();
-    c.arc(ghostX, ghostY, 8, 0, Math.PI * 2);
+    c.arc(ghostX, ghostY, 10, 0, Math.PI * 2);
     c.fill();
     c.stroke();
     c.restore();
-    badge(c, 'Earth pace', ghostX, ghostY + 20, 'rgba(32, 54, 49, 0.72)', palette.creamWarm);
+    badge(c, 'Earth pace', ghostX, ghostY + 22, 'rgba(24, 48, 42, 0.78)', palette.creamWarm);
   }
 
   // Earth chain-length reference tick
   const earthBottomY = pivotY + earthLen * scale;
-  strokePath(c, [[pivotX - 30, earthBottomY], [pivotX + 30, earthBottomY]], 'rgba(255, 247, 223, 0.5)', 1.6, [4, 4]);
+  strokePath(c, [[pivotX - 30, earthBottomY], [pivotX + 30, earthBottomY]], 'rgba(255, 247, 223, 0.45)', 1.6, [4, 4]);
 
-  // Linked chain from pivot to seat
-  strokePath(c, [[pivotX, pivotY], [seatX, seatY]], '#d8d5c5', 3.2);
-  const links = Math.max(4, Math.round((length * scale) / 14));
-  for (let i = 1; i < links; i++) {
-    const lx = pivotX + ((seatX - pivotX) * i) / links;
-    const ly = pivotY + ((seatY - pivotY) * i) / links;
-    c.fillStyle = palette.ink;
-    c.beginPath();
-    c.arc(lx, ly, 1.3, 0, Math.PI * 2);
-    c.fill();
+  // Metallic chain with sunlit glints
+  strokePath(c, [[pivotX, pivotY], [seatX, seatY]], '#1a2f2a', 4.6);
+  strokePath(c, [[pivotX, pivotY], [seatX, seatY]], '#e6dec6', 2.4);
+  // Top brass pivot ring
+  c.fillStyle = palette.goldBright;
+  c.beginPath();
+  c.arc(pivotX, pivotY, 5.8, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = palette.ink;
+  c.lineWidth = 1.6;
+  c.stroke();
+
+  // Motion-blur swoosh arc behind Maya at peak velocity
+  const vel = -Math.sin((2 * Math.PI * seconds) / trial.duration);
+  if (Math.abs(vel) > 0.25) {
+    const trailAngle = angle - vel * 0.08;
+    const tx = pivotX + Math.sin(trailAngle) * length * scale;
+    const ty = pivotY + Math.cos(trailAngle) * length * scale;
+    strokePath(c, [[tx, ty - 16], [seatX, seatY - 16]], 'rgba(255, 232, 168, 0.35)', 6);
   }
 
-  // Expressive Maya seated on the swing, leaning & trailing ponytail with motion
-  const vel = -Math.sin((2 * Math.PI * seconds) / trial.duration);
+  // Shaded Maya seated on the swing
   c.save();
   c.translate(seatX, seatY);
-  c.rotate(-angle * 0.75);
-  // Wooden seat
-  strokePath(c, [[-17, 0], [17, 0]], '#8c5332', 6.5);
-  strokePath(c, [[-16, -1.5], [16, -1.5]], '#c48653', 2);
-  // Legs kicking slightly with swing velocity
-  const kick = vel * 7;
-  strokePath(c, [[3, -4], [19, 3 - kick * 0.5], [27 + kick, 14 - kick * 0.3]], '#345d70', 7.5);
-  strokePath(c, [[25 + kick, 14 - kick * 0.3], [33 + kick, 13 - kick * 0.3]], palette.creamWarm, 4.5);
-  // Torso
-  fillPath(c, 'M-9 -32 Q0 -36 9 -32 L10 -3 Q0 0 -10 -3 Z', '#d45c43');
-  strokePath(c, [[-8, -18], [8, -18]], '#f3d7a0', 2.8);
-  // Head & trailing ponytail
+  c.rotate(-angle * 0.78);
+  // Warm wooden plank seat
+  strokePath(c, [[-18, 0], [18, 0]], '#6e3d20', 7.5);
+  strokePath(c, [[-17, -1.8], [17, -1.8]], '#d6975e', 2.4);
+  const kick = vel * 8;
+  strokePath(c, [[3, -4], [19, 3 - kick * 0.5], [27 + kick, 14 - kick * 0.3]], '#2e5568', 7.5);
+  strokePath(c, [[25 + kick, 14 - kick * 0.3], [34 + kick, 13 - kick * 0.3]], palette.creamWarm, 4.8);
+  const gTop = c.createLinearGradient(-9, -34, 9, -4);
+  gTop.addColorStop(0, '#b5452e');
+  gTop.addColorStop(1, '#eb7f5e');
+  fillPath(c, 'M-9 -32 Q0 -36 9 -32 L10 -3 Q0 0 -10 -3 Z', gTop);
+  strokePath(c, [[-8, -18], [8, -18]], '#f7dfaa', 2.8);
   c.save();
   c.translate(-2, -44);
-  strokePath(c, [[-7, -3], [-15 - vel * 6, 1 + Math.abs(vel) * 3], [-20 - vel * 9, 8]], palette.hair, 4.5);
-  c.fillStyle = palette.skin;
+  strokePath(c, [[-7, -3], [-16 - vel * 7, 1 + Math.abs(vel) * 3], [-22 - vel * 11, 8]], palette.hair, 4.8);
+  const gHead = c.createRadialGradient(2, -2, 1, 0, 0, 10);
+  gHead.addColorStop(0, '#d89065');
+  gHead.addColorStop(1, palette.skin);
+  c.fillStyle = gHead;
   c.beginPath();
   c.ellipse(0, 0, 8.2, 9.2, 0, 0, Math.PI * 2);
   c.fill();
@@ -335,109 +371,158 @@ function drawSwing(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seco
   c.fill();
   c.fillStyle = palette.ink;
   c.beginPath();
-  c.arc(4.5, -1, 1.3, 0, Math.PI * 2);
+  c.arc(4.5, -1, 1.35, 0, Math.PI * 2);
   c.fill();
-  strokePath(c, [[2.5, 4], [5, 5.8], [7, 4.2]], palette.ink, 1.2);
+  strokePath(c, [[2.5, 4], [5.2, 6], [7.2, 4.2]], palette.ink, 1.3);
   c.restore();
-  // Arms holding chain
-  strokePath(c, [[-2, -28], [6, -22], [1, -34]], '#d45c43', 5);
+  strokePath(c, [[-2, -28], [6, -22], [1, -34]], '#d95f44', 5);
   c.restore();
 
-  // Chain length badge if adapted
+  // Live Dual-Orbit Rhythm Metronome in top-right corner!
+  const mx = 426;
+  const my = 52;
+  const mr = 24;
+  c.save();
+  c.fillStyle = 'rgba(20, 44, 38, 0.86)';
+  c.beginPath();
+  c.arc(mx, my, mr + 5, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = 'rgba(255, 244, 214, 0.25)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.arc(mx, my, mr, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.arc(mx, my, mr - 7, 0, Math.PI * 2);
+  c.stroke();
+  // Earth orbiting dot (outer ring)
+  const aE = -Math.PI / 2 + (2 * Math.PI * seconds) / earth.duration;
+  c.fillStyle = palette.creamWarm;
+  c.beginPath();
+  c.arc(mx + Math.cos(aE) * mr, my + Math.sin(aE) * mr, 3.3, 0, Math.PI * 2);
+  c.fill();
+  // Maya orbiting dot (inner ring)
+  const aM = -Math.PI / 2 + (2 * Math.PI * seconds) / trial.duration;
+  c.fillStyle = isSynced ? palette.aqua : palette.coral;
+  c.beginPath();
+  c.arc(mx + Math.cos(aM) * (mr - 7), my + Math.sin(aM) * (mr - 7), 3.6, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = palette.creamWarm;
+  c.font = '700 8.5px system-ui, sans-serif';
+  c.fillText('SYNC', mx - 12, my + 3);
+  c.restore();
+
   if (Math.abs(length - earthLen) > 0.05) {
-    measureBracketV(c, 190, pivotY, pivotY + length * scale, `${length.toFixed(2)} m`, -34, palette.goldBright);
+    measureBracketV(c, 190, pivotY, pivotY + length * scale, `${length.toFixed(2)} m`, -34);
   }
-
   const caption = isSynced
-    ? 'Right back in Earth’s rhythm.'
+    ? 'Locked back into Earth’s beat.'
     : ratioT > 1
-      ? 'Drifting behind Earth’s beat.'
-      : 'Snappy — faster than Earth.';
-  calloutPill(c, caption, 16, 14, 1, isSynced ? 'good' : 'neutral');
+      ? 'Drifting behind Earth’s rhythm.'
+      : 'Snappy — outpacing Earth.';
+  calloutPill(c, caption, 14, 14, 1, isSynced ? 'good' : 'neutral');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 04 · THE LAST STEP                                                         */
+/* -------------------------------------------------------------------------- */
 function drawStep(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seconds: number) {
-  const groundY = 256;
+  const groundY = 258;
   const pxPerMeter = 235;
   const height = trial.sample(0).x;
   const earthH = earth.sample(0).x;
   const ledgeY = groundY - height * pxPerMeter;
   const earthLedgeY = groundY - earthH * pxPerMeter;
 
-  // Sidewalk line
+  // Ground line & cast stoop shadow
   strokePath(c, [[24, groundY], [456, groundY]], palette.ink, 3);
+  c.fillStyle = 'rgba(16, 36, 31, 0.25)';
+  c.fillRect(204, groundY - 5, 22, 6);
 
-  // Illustrated sandstone stoop
+  // 3D sunlit sandstone stoop
   c.save();
-  c.fillStyle = '#c49674';
-  c.fillRect(52, ledgeY, 152, groundY - ledgeY);
-  // Subtle stone shadow & bevel
-  c.fillStyle = '#9e7052';
-  c.fillRect(52, ledgeY + 12, 152, Math.max(0, groundY - ledgeY - 12));
-  c.fillStyle = '#e5cfa9';
-  c.fillRect(48, ledgeY, 160, 10);
+  const gStone = c.createLinearGradient(52, ledgeY, 52, groundY);
+  gStone.addColorStop(0, '#c99b76');
+  gStone.addColorStop(0.25, '#ab7b59');
+  gStone.addColorStop(1, '#855a3e');
+  c.fillStyle = gStone;
+  c.fillRect(52, ledgeY + 10, 152, Math.max(0, groundY - ledgeY - 10));
+  // Sunlit overhanging stone cap
+  const gCap = c.createLinearGradient(48, ledgeY, 48, ledgeY + 11);
+  gCap.addColorStop(0, '#f2dfc0');
+  gCap.addColorStop(1, '#cfb089');
+  c.fillStyle = gCap;
+  c.fillRect(48, ledgeY, 160, 11);
   c.strokeStyle = palette.ink;
-  c.lineWidth = 2.2;
-  c.strokeRect(52, ledgeY, 152, groundY - ledgeY);
-  c.strokeRect(48, ledgeY, 160, 10);
+  c.lineWidth = 2;
+  c.strokeRect(52, ledgeY + 10, 152, Math.max(0, groundY - ledgeY - 10));
+  c.strokeRect(48, ledgeY, 160, 11);
   c.restore();
 
   // Earth 24 cm dashed reference line
   strokePath(c, [[214, earthLedgeY], [358, earthLedgeY]], 'rgba(255, 247, 223, 0.72)', 1.8, [5, 5]);
-  badge(c, 'Earth 24 cm', 350, earthLedgeY - 12, 'rgba(32, 54, 49, 0.78)', palette.creamWarm);
+  badge(c, 'Earth 24 cm', 350, earthLedgeY - 13, 'rgba(24, 48, 42, 0.84)', palette.creamWarm);
 
-  // Height bracket on left of stoop
-  measureBracketV(c, 34, ledgeY, groundY, `${(height * 100).toFixed(0)} cm`, 28, palette.goldBright);
+  // Height bracket on left
+  measureBracketV(c, 34, ledgeY, groundY, `${(height * 100).toFixed(0)} cm`, 28);
 
-  // Equal-time stroboscopic drop dots
   const tClamped = Math.min(seconds, trial.duration);
-  for (let t = 0.04; t < tClamped; t += 0.04) {
-    const sy = groundY - trial.sample(t).y * pxPerMeter;
-    c.fillStyle = palette.goldBright;
-    c.beginPath();
-    c.arc(286, sy, 2.3, 0, Math.PI * 2);
-    c.fill();
-  }
-
-  // Maya stepping off -> falling -> landing impact
-  const p = trial.sample(tClamped);
   const progress = clamp01(seconds / Math.max(0.01, trial.duration));
   const landed = seconds >= trial.duration;
   const afterLanding = Math.max(0, seconds - trial.duration);
   const impactRatio = trial.measure / earth.measure;
-  const impactBounce = landed ? Math.exp(-afterLanding * 9) * Math.sin(afterLanding * 24) : 0;
-  const landingSquash = landed ? Math.exp(-afterLanding * 6) * clamp01(impactRatio * 0.65) : 0;
+  const energyRatio = impactRatio * impactRatio;
 
-  const mayaX = 212 + 74 * easeOutCubic(progress);
+  // Edgerton-style stroboscopic ghost silhouettes along the fall!
+  const stepDt = 0.065;
+  for (let t = stepDt; t < tClamped - 0.02; t += stepDt) {
+    const gp = clamp01(t / Math.max(0.01, trial.duration));
+    const gx = 212 + 76 * easeOutCubic(gp);
+    const gy = groundY - trial.sample(t).y * pxPerMeter;
+    drawMaya(c, gx, gy, {
+      facing: 1,
+      stride: Math.sin(gp * Math.PI) * 0.6,
+      ponytailAngle: -0.6 * gp,
+      armMode: 'balance',
+      alpha: 0.17 + 0.12 * gp,
+      tint: '#fff1cc',
+    });
+  }
+
+  const p = trial.sample(tClamped);
+  const mayaX = 212 + 76 * easeOutCubic(progress);
   const mayaFeetY = groundY - p.y * pxPerMeter;
+  const airFrac = clamp01(p.y / 0.5);
+  contactShadow(c, mayaX, groundY + 2, 23 * (1 - airFrac * 0.45), 4.5, 0.34 * (1 - airFrac * 0.5));
 
-  // Dynamic shadow shrinks when airborne
-  const airFraction = clamp01(p.y / 0.5);
-  contactShadow(c, mayaX, groundY + 2, 22 * (1 - airFraction * 0.45), 4.5, 0.3 * (1 - airFraction * 0.5));
-
-  // Impact dust puffs & subtle shock rings on landing (scaled to landing speed!)
-  if (landed && afterLanding < 0.75) {
-    const puff = easeOutCubic(afterLanding / 0.55);
-    const alpha = clamp01(1 - afterLanding / 0.7);
-    const spread = 12 + 30 * impactRatio * puff;
+  // Kinetic-energy dust plume + radial impact shockwaves on landing!
+  if (landed && afterLanding < 0.85) {
+    const puff = easeOutCubic(afterLanding / 0.65);
+    const alpha = clamp01(1 - afterLanding / 0.82);
+    const spread = 14 + 34 * energyRatio * puff;
     c.save();
-    c.globalAlpha = alpha * 0.75;
-    c.fillStyle = '#efe2c6';
+    // Dust cloud puffs
+    c.globalAlpha = alpha * 0.78;
+    c.fillStyle = '#f2e4c9';
     for (const dir of [-1, 1]) {
       c.beginPath();
-      c.arc(mayaX + dir * spread, groundY - 4 - puff * 6 * impactRatio, 4 + 5 * impactRatio * (1 - puff * 0.4), 0, Math.PI * 2);
+      c.arc(mayaX + dir * spread * 0.7, groundY - 5 - puff * 9 * impactRatio, 5 + 6 * impactRatio * (1 - puff * 0.35), 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.arc(mayaX + dir * spread, groundY - 3 - puff * 5 * impactRatio, 3.5 + 4 * impactRatio * (1 - puff * 0.4), 0, Math.PI * 2);
       c.fill();
     }
-    if (impactRatio > 1.08) {
-      c.strokeStyle = palette.goldBright;
-      c.lineWidth = 2;
-      c.beginPath();
-      c.ellipse(mayaX, groundY, spread * 1.15, 5, 0, 0, Math.PI * 2);
-      c.stroke();
-    }
+    // Shockwave ellipses scaled to landing kinetic energy
+    c.globalAlpha = alpha * (impactRatio > 1.05 ? 0.85 : 0.45);
+    c.strokeStyle = impactRatio > 1.08 ? palette.coral : palette.goldBright;
+    c.lineWidth = impactRatio > 1.08 ? 2.4 : 1.5;
+    c.beginPath();
+    c.ellipse(mayaX, groundY, spread * 1.15, 5.5, 0, 0, Math.PI * 2);
+    c.stroke();
     c.restore();
   }
 
+  const landingSquash = landed ? Math.exp(-afterLanding * 5.5) * clamp01(impactRatio * 0.72) : 0;
   const mood: Mood = !landed
     ? 'neutral'
     : Math.abs(impactRatio - 1) < 0.03
@@ -449,32 +534,38 @@ function drawStep(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   drawMaya(c, mayaX, mayaFeetY, {
     mood,
     facing: 1,
-    crouch: Math.max(0, landingSquash + Math.abs(impactBounce) * 0.15),
+    crouch: landingSquash,
     stride: landed ? 0.1 : Math.sin(progress * Math.PI) * 0.65,
-    ponytailAngle: landed ? -0.15 : -0.65 * progress,
+    ponytailAngle: landed ? -0.15 : -0.68 * progress,
     armMode: landed ? 'relaxed' : 'balance',
   });
 
-  // Vertical landing-speed gauge on right side
-  const gaugeX = 424;
-  const gaugeTop = 94;
-  const gaugeH = 146;
-  const maxSpeed = 3.2;
+  // Glowing vertical landing-speed gauge on right
+  const gx = 424;
+  const gTop = 94;
+  const gH = 148;
+  const maxV = 3.2;
   c.save();
-  c.fillStyle = 'rgba(24, 53, 47, 0.78)';
+  c.fillStyle = 'rgba(20, 44, 38, 0.86)';
   c.beginPath();
-  c.roundRect(gaugeX - 9, gaugeTop, 18, gaugeH, 6);
+  c.roundRect(gx - 10, gTop, 20, gH, 7);
   c.fill();
-  const currentSpeed = landed ? trial.measure : (trial.measure * progress);
-  const fillH = clamp01(currentSpeed / maxSpeed) * (gaugeH - 8);
-  c.fillStyle = impactRatio > 1.08 ? palette.coral : impactRatio < 0.92 ? palette.aqua : palette.gold;
+  c.strokeStyle = 'rgba(255, 244, 214, 0.22)';
+  c.lineWidth = 1.2;
+  c.stroke();
+  const curV = landed ? trial.measure : trial.measure * progress;
+  const fillH = clamp01(curV / maxV) * (gH - 8);
+  const gBar = c.createLinearGradient(0, gTop + gH, 0, gTop);
+  gBar.addColorStop(0, palette.aqua);
+  gBar.addColorStop(0.65, palette.gold);
+  gBar.addColorStop(1, palette.coral);
+  c.fillStyle = gBar;
   c.beginPath();
-  c.roundRect(gaugeX - 5, gaugeTop + gaugeH - 4 - fillH, 10, fillH, 4);
+  c.roundRect(gx - 5.5, gTop + gH - 4 - fillH, 11, fillH, 4);
   c.fill();
-  // Earth speed tick
-  const earthTickY = gaugeTop + gaugeH - 4 - (earth.measure / maxSpeed) * (gaugeH - 8);
-  strokePath(c, [[gaugeX - 14, earthTickY], [gaugeX + 14, earthTickY]], palette.creamWarm, 2);
-  badge(c, `${trial.measure.toFixed(2)} m/s`, gaugeX - 4, gaugeTop - 13);
+  const earthTickY = gTop + gH - 4 - (earth.measure / maxV) * (gH - 8);
+  strokePath(c, [[gx - 15, earthTickY], [gx + 15, earthTickY]], palette.creamWarm, 2.2);
+  badge(c, `${trial.measure.toFixed(2)} m/s`, gx - 4, gTop - 13);
   c.restore();
 
   const caption = Math.abs(impactRatio - 1) < 0.03
@@ -482,9 +573,12 @@ function drawStep(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
     : impactRatio < 1
       ? 'Soft, floaty touchdown.'
       : 'Knees definitely felt that.';
-  calloutPill(c, caption, 16, 14, landed ? easeSmooth(afterLanding * 3 + 0.35) : 0.35, Math.abs(impactRatio - 1) < 0.03 ? 'good' : impactRatio > 1 ? 'alert' : 'neutral');
+  calloutPill(c, caption, 14, 14, landed ? easeSmooth(afterLanding * 3 + 0.4) : 0.4, Math.abs(impactRatio - 1) < 0.03 ? 'good' : impactRatio > 1 ? 'alert' : 'neutral');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 05 · BRAKING BIKE                                                          */
+/* -------------------------------------------------------------------------- */
 function drawBike(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seconds: number) {
   const roadY = 250;
   const stopX = 314;
@@ -499,86 +593,108 @@ function drawBike(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   const stopped = seconds >= trial.duration;
   const afterStop = Math.max(0, seconds - trial.duration);
   const speedRatio = clamp01(1 - tClamped / Math.max(0.01, trial.duration));
+  const currentSpeed = 5 * speedRatio;
   const overshoot = trial.measure;
 
-  // Road surface accent strip & crosswalk stop line
+  // Shaded bike-lane pavement strip
   c.save();
-  c.fillStyle = 'rgba(24, 53, 47, 0.42)';
-  c.fillRect(18, roadY, 444, 24);
-  strokePath(c, [[18, roadY], [462, roadY]], palette.creamWarm, 2.5);
-  // Stop line chalk & upright sign marker
-  strokePath(c, [[stopX, 168], [stopX, roadY + 22]], palette.creamWarm, 2.4, [6, 5]);
-  // Mini stop sign octagon
-  c.fillStyle = '#b9442a';
+  const gRoad = c.createLinearGradient(0, roadY, 0, roadY + 26);
+  gRoad.addColorStop(0, 'rgba(20, 46, 40, 0.56)');
+  gRoad.addColorStop(1, 'rgba(14, 30, 26, 0.25)');
+  c.fillStyle = gRoad;
+  c.fillRect(16, roadY, 448, 25);
+  strokePath(c, [[16, roadY], [464, roadY]], palette.creamWarm, 2.5);
+
+  // Glowing terracotta overshoot danger carpet if bike crosses the stop line!
+  if (bikeX > stopX + 2) {
+    const gWarn = c.createLinearGradient(stopX, roadY, bikeX, roadY);
+    gWarn.addColorStop(0, 'rgba(217, 102, 54, 0.72)');
+    gWarn.addColorStop(1, 'rgba(173, 63, 32, 0.45)');
+    c.fillStyle = gWarn;
+    c.fillRect(stopX, roadY + 2, bikeX - stopX, 21);
+  }
+
+  // Stop chalk line & metallic STOP sign
+  strokePath(c, [[stopX, 168], [stopX, roadY + 23]], palette.creamWarm, 2.5, [6, 5]);
+  c.fillStyle = '#c13d22';
   c.strokeStyle = palette.creamWarm;
-  c.lineWidth = 1.8;
+  c.lineWidth = 2;
   c.beginPath();
-  c.arc(stopX, 156, 13, 0, Math.PI * 2);
+  c.arc(stopX, 155, 13.5, 0, Math.PI * 2);
   c.fill();
   c.stroke();
   c.fillStyle = palette.creamWarm;
   c.font = '700 8px system-ui, sans-serif';
-  c.fillText('STOP', stopX - 11, 159);
+  c.fillText('STOP', stopX - 11.5, 158);
   c.restore();
 
-  // Overshoot danger zone highlight on pavement if bike crosses stop line
-  if (bikeX > stopX + 2) {
-    c.save();
-    c.fillStyle = 'rgba(216, 108, 57, 0.45)';
-    c.fillRect(stopX, roadY + 2, bikeX - stopX, 20);
-    c.restore();
-  }
+  // Brake mark
+  strokePath(c, [[startX, roadY - 7], [startX, roadY + 20]], palette.goldBright, 3.2);
+  badge(c, 'BRAKE', startX, roadY + 32, 'rgba(20, 44, 38, 0.92)', palette.goldBright);
 
-  // Brake mark on pavement
-  strokePath(c, [[startX, roadY - 6], [startX, roadY + 20]], palette.goldBright, 3);
-  badge(c, 'BRAKE', startX, roadY + 32, 'rgba(24, 53, 47, 0.9)', palette.goldBright);
-
-  // Progressive tire skid trail from brake mark to rear wheel
+  // Progressive tire rubber skid trail
   const rearWheelX = bikeX - 48;
-  if (bikeX > startX + 4) {
+  if (bikeX > startX + 3) {
     strokePath(
       c,
-      [[Math.max(24, startX - 24), roadY - 2], [Math.max(24, rearWheelX), roadY - 2]],
-      'rgba(24, 35, 32, 0.65)',
-      3.5,
-      [8, 4],
+      [[Math.max(20, startX - 24), roadY - 1.5], [Math.max(20, rearWheelX), roadY - 1.5]],
+      'rgba(18, 28, 25, 0.78)',
+      4,
+      [10, 4],
     );
   }
 
-  // Contact shadow under bike
-  contactShadow(c, bikeX - 24, roadY + 2, 42, 5, 0.34);
+  // Ground shadow under bike
+  contactShadow(c, bikeX - 24, roadY + 2, 44, 5.5, 0.36);
 
-  // Illustrated city bicycle (rear wheel at bikeX - 48, front wheel at bikeX)
+  // Detailed shaded city bicycle
   const wheelY = roadY - 18;
   const spin = p.x * 6.5;
   for (const wx of [bikeX - 48, bikeX]) {
     c.save();
-    c.strokeStyle = palette.ink;
-    c.lineWidth = 4;
+    c.strokeStyle = '#182b27';
+    c.lineWidth = 4.4;
     c.beginPath();
     c.arc(wx, wheelY, 16, 0, Math.PI * 2);
     c.stroke();
-    c.strokeStyle = palette.creamWarm;
+    c.strokeStyle = '#e8dfc4';
     c.lineWidth = 1.6;
     c.beginPath();
-    c.arc(wx, wheelY, 13, 0, Math.PI * 2);
+    c.arc(wx, wheelY, 12.8, 0, Math.PI * 2);
     c.stroke();
-    for (let s = 0; s < 3; s++) {
-      const a = spin + (s * Math.PI) / 3;
+    for (let s = 0; s < 4; s++) {
+      const a = spin + (s * Math.PI) / 4;
       strokePath(
         c,
         [[wx - Math.cos(a) * 12, wheelY - Math.sin(a) * 12], [wx + Math.cos(a) * 12, wheelY + Math.sin(a) * 12]],
-        'rgba(32, 54, 49, 0.6)',
-        1.2,
+        'rgba(32, 54, 49, 0.52)',
+        1.1,
       );
     }
-    c.fillStyle = palette.gold;
+    c.fillStyle = palette.goldBright;
     c.beginPath();
     c.arc(wx, wheelY, 3, 0, Math.PI * 2);
     c.fill();
     c.restore();
   }
-  // Frame & fork
+
+  // Glowing brake friction sparks at rear tire contact while decelerating!
+  if (speedRatio > 0.08) {
+    c.save();
+    for (let i = 0; i < 4; i++) {
+      const sp = (seconds * 12 + i * 0.27) % 1;
+      const sx = rearWheelX - sp * (18 + speedRatio * 18);
+      const sy = roadY - 2 - Math.sin(sp * Math.PI) * (7 + i * 2);
+      c.fillStyle = i % 2 === 0 ? '#ffd88a' : '#ff8c52';
+      c.globalAlpha = (1 - sp) * 0.9;
+      c.beginPath();
+      c.arc(sx, sy, 1.8, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+
+  // Shaded coral frame & chrome handlebars
   strokePath(
     c,
     [
@@ -591,141 +707,152 @@ function drawBike(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
       [bikeX, wheelY],
     ],
     palette.coral,
-    3.4,
+    3.6,
   );
-  // Handlebars & saddle
-  strokePath(c, [[bikeX - 9, wheelY - 34], [bikeX - 4, wheelY - 34], [bikeX - 6, wheelY - 25]], palette.ink, 3);
-  strokePath(c, [[bikeX - 34, wheelY - 29], [bikeX - 23, wheelY - 29]], palette.ink, 4.5);
+  strokePath(c, [[bikeX - 9, wheelY - 34], [bikeX - 3, wheelY - 34], [bikeX - 6, wheelY - 25]], '#d6dbd2', 3);
+  strokePath(c, [[bikeX - 35, wheelY - 29], [bikeX - 22, wheelY - 29]], palette.ink, 4.5);
 
-  // Jo riding the bike (leaning back while braking!)
-  const leanBack = speedRatio * 0.14;
+  // Shaded Jo riding & leaning back under braking
+  const leanBack = speedRatio * 0.16;
   c.save();
   c.translate(bikeX - 28, wheelY - 29);
   c.rotate(-leanBack);
-  // Leg on pedal
-  strokePath(c, [[0, 2], [9, 14], [10, 28]], '#1c3a3e', 6.5);
-  // Torso (teal jacket)
-  strokePath(c, [[-1, 0], [11, -24]], palette.teal, 13);
-  // Trailing scarf while moving
-  if (speedRatio > 0.08) {
-    const flutter = Math.sin(seconds * 18) * 3;
-    strokePath(c, [[7, -22], [-6 - speedRatio * 14, -22 + flutter], [-14 - speedRatio * 18, -18 - flutter]], palette.gold, 4);
+  strokePath(c, [[0, 2], [9, 14], [10, 28]], '#183338', 6.8);
+  strokePath(c, [[-1, 0], [11, -24]], palette.teal, 13.5);
+  strokePath(c, [[1, -2], [12, -23]], palette.tealLight, 3);
+  // Fluttering sunlit scarf
+  if (speedRatio > 0.06) {
+    const fl = Math.sin(seconds * 20) * 3.5;
+    strokePath(c, [[7, -22], [-7 - speedRatio * 15, -22 + fl], [-16 - speedRatio * 20, -17 - fl]], palette.goldBright, 4.2);
   }
-  // Head & warm ochre helmet
   c.fillStyle = palette.skinLight;
   c.beginPath();
   c.arc(16, -34, 8, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = '#e5a43e';
+  const gHelm = c.createRadialGradient(14, -40, 1, 15, -37, 10);
+  gHelm.addColorStop(0, '#ffd478');
+  gHelm.addColorStop(1, '#cf8827');
+  c.fillStyle = gHelm;
   c.beginPath();
-  c.arc(15, -37, 9.2, Math.PI, Math.PI * 2.05);
+  c.arc(15, -37, 9.4, Math.PI, Math.PI * 2.05);
   c.fill();
-  // Eye
   c.fillStyle = palette.ink;
   c.beginPath();
-  c.arc(20, -34, overshoot > 0.1 && stopped ? 2 : 1.3, 0, Math.PI * 2);
+  c.arc(20, -34, overshoot > 0.1 && stopped ? 2.1 : 1.35, 0, Math.PI * 2);
   c.fill();
-  // Arms gripping handlebars
-  strokePath(c, [[10, -21], [17, -11], [22, -5]], palette.teal, 5);
+  strokePath(c, [[10, -21], [17, -11], [22, -5]], palette.teal, 5.2);
   c.restore();
 
-  // Motion lines behind bike while still braking
-  if (speedRatio > 0.12) {
-    for (let i = 0; i < 3; i++) {
-      const ly = wheelY - 38 + i * 16;
-      const len = 10 + speedRatio * 20;
-      strokePath(c, [[bikeX - 66 - i * 5, ly], [bikeX - 66 - i * 5 - len, ly]], 'rgba(255, 244, 214, 0.55)', 1.8);
-    }
-  }
+  // Live speed telemetry pill in top-right
+  badge(c, `${currentSpeed.toFixed(1)} m/s`, 432, 24, stopped ? 'rgba(36, 76, 64, 0.92)' : 'rgba(140, 51, 24, 0.9)');
 
-  // Final offset bracket & reaction caption
+  // Cleanly positioned overshoot measurement bracket above STOP sign
   const isSpotOn = Math.abs(overshoot) < 0.03;
   if (stopped && !isSpotOn) {
-    measureBracketH(
-      c,
-      stopX,
-      endX,
-      122,
-      `${overshoot > 0 ? '+' : ''}${overshoot.toFixed(2)} m`,
-      overshoot > 0 ? '#ffd0a8' : palette.creamWarm,
-    );
+    measureBracketH(c, stopX, endX, 120, `${overshoot > 0 ? '+' : ''}${overshoot.toFixed(2)} m`, overshoot > 0 ? '#ffd0a8' : palette.goldBright);
   }
   const caption = isSpotOn
     ? 'Right on the chalk line.'
     : overshoot > 0
       ? 'Stop signs are now advance notices.'
       : 'Stopped with plenty to spare.';
-  calloutPill(c, caption, 16, 14, stopped ? easeSmooth(afterStop * 3 + 0.4) : 0.35, isSpotOn ? 'good' : overshoot > 0 ? 'alert' : 'neutral');
+  calloutPill(c, caption, 14, 14, stopped ? easeSmooth(afterStop * 3 + 0.45) : 0.4, isSpotOn ? 'good' : overshoot > 0 ? 'alert' : 'neutral');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 06 · BATHROOM SCALE                                                        */
+/* -------------------------------------------------------------------------- */
 function drawScale(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, reveal: number) {
-  const reading = trial.sample(0).x; // kg shown
-  const forceN = trial.sample(0).y; // mg in N
+  const reading = trial.sample(0).x;
+  const forceN = trial.sample(0).y;
   const earthN = earth.sample(0).y;
   const gRatio = forceN / earthN;
-  const r = easeOutBack(reveal);
-  const currentReading = reading * clamp01(r);
+  // Physically damped needle settle!
+  const settle = reveal >= 0.99 ? 1 : dampedSpring(reveal * 1.35, 11, 5.2);
+  const currentReading = Math.max(0, reading * settle);
   const isTrueMass = Math.abs(reading - 64) < 0.3;
 
-  // Floor & Sam on the bathroom scale
   const floorY = 248;
-  contactShadow(c, 128, floorY + 2, 46, 5.5, 0.32);
+  contactShadow(c, 128, floorY + 2, 48, 5.5, 0.34);
 
-  // Scale platform with spring compression proportional to force
-  const compress = clamp01(gRatio * 0.5) * 4 * easeOutCubic(reveal);
+  // Scale base with cutaway internal spring window!
+  const compress = clamp01(gRatio * 0.52) * 5.5 * easeOutCubic(reveal);
   c.save();
-  c.fillStyle = '#25423d';
+  const gBase = c.createLinearGradient(82, floorY - 18, 174, floorY);
+  gBase.addColorStop(0, '#1d3833');
+  gBase.addColorStop(0.5, '#2e554e');
+  gBase.addColorStop(1, '#182e2a');
+  c.fillStyle = gBase;
   c.beginPath();
-  c.roundRect(84, floorY - 14, 88, 15, 4);
+  c.roundRect(82, floorY - 16, 92, 17, 4.5);
   c.fill();
+  // Cutaway spring coils inside base
+  c.fillStyle = '#0f201d';
+  c.fillRect(114, floorY - 13, 28, 11);
+  const coilPts: Pair[] = [[128, floorY - 13 + compress * 0.5]];
+  for (let i = 1; i <= 5; i++) {
+    coilPts.push([128 + (i % 2 ? 7 : -7), floorY - 13 + compress * 0.5 + ((10 - compress * 0.5) * i) / 5]);
+  }
+  strokePath(c, coilPts, palette.goldBright, 1.5);
+  // Top weighing plate
   c.fillStyle = palette.creamWarm;
   c.beginPath();
-  c.roundRect(88, floorY - 18 + compress, 80, 7, 3);
+  c.roundRect(87, floorY - 20 + compress, 82, 6.5, 3);
   c.fill();
   c.restore();
 
-  // Sam standing on the scale
+  // Shaded Sam standing on the scale
   const mood: Mood = isTrueMass ? 'happy' : reading < 64 ? 'surprised' : 'strained';
-  drawSam(c, 128, floorY - 17 + compress, {
+  drawSam(c, 128, floorY - 19 + compress, {
     mood,
-    crouch: gRatio > 1.15 ? 0.22 * easeOutCubic(reveal) : 0,
+    crouch: gRatio > 1.12 ? 0.24 * easeOutCubic(reveal) : 0,
     scale: 1.05,
     showShadow: false,
   });
 
-  // Downward weight force arrows flanking Sam (visibly shorter at low g, longer at high g!)
-  const arrowLen = 16 + gRatio * 24;
-  for (const ax of [74, 182]) {
-    const topY = 175 - arrowLen * 0.4;
+  // Luminous downward gravity field arrows scaled continuously to weight force mg!
+  const arrowLen = 18 + gRatio * 28;
+  const arrowW = 2 + gRatio * 1.4;
+  for (const ax of [72, 184]) {
+    const topY = 172 - arrowLen * 0.35;
     const botY = topY + arrowLen;
-    strokePath(c, [[ax, topY], [ax, botY]], palette.goldBright, 2.8);
-    strokePath(c, [[ax - 5, botY - 6], [ax, botY], [ax + 5, botY - 6]], palette.goldBright, 2.8);
+    strokePath(c, [[ax, topY], [ax, botY]], palette.goldGlow, arrowW * 3);
+    strokePath(c, [[ax, topY], [ax, botY]], palette.goldBright, arrowW);
+    strokePath(c, [[ax - 5.5, botY - 6.5], [ax, botY], [ax + 5.5, botY - 6.5]], palette.goldBright, arrowW);
   }
   badge(c, `${forceN.toFixed(0)} N weight`, 128, floorY + 20);
 
-  // Large cutaway analog dial on the right
+  // Large glass-covered cutaway magnifier dial
   const cx = 324;
   const cy = 152;
   const rad = 84;
-  contactShadow(c, cx, cy + rad + 6, 56, 5, 0.25);
+  contactShadow(c, cx, cy + rad + 6, 58, 5, 0.28);
 
-  // Outer bezel & cream dial face
   c.save();
-  c.fillStyle = palette.forest;
+  // Brushed metallic outer bezel
+  const gBezel = c.createLinearGradient(cx - rad, cy - rad, cx + rad, cy + rad);
+  gBezel.addColorStop(0, '#36685b');
+  gBezel.addColorStop(0.5, '#1d3c34');
+  gBezel.addColorStop(1, '#2f5d51');
+  c.fillStyle = gBezel;
   c.beginPath();
-  c.arc(cx, cy, rad + 7, 0, Math.PI * 2);
+  c.arc(cx, cy, rad + 8, 0, Math.PI * 2);
   c.fill();
   c.strokeStyle = palette.gold;
-  c.lineWidth = 2.5;
+  c.lineWidth = 2.4;
   c.stroke();
 
-  c.fillStyle = palette.cream;
+  // Warm cream dial face with subtle radial vignette
+  const gFace = c.createRadialGradient(cx - 18, cy - 20, 8, cx, cy, rad);
+  gFace.addColorStop(0, '#fffdf7');
+  gFace.addColorStop(0.82, '#f5eedc');
+  gFace.addColorStop(1, '#dfd5be');
+  c.fillStyle = gFace;
   c.beginPath();
   c.arc(cx, cy, rad, 0, Math.PI * 2);
   c.fill();
 
-  // Scale ticks & numeric labels (0 to 100 kg)
-  const angleFor = (kg: number) => Math.PI * (0.78 + (1.44 * clamp01(kg / 100)));
+  const angleFor = (kg: number) => Math.PI * (0.78 + 1.44 * clamp01(kg / 100));
   for (let kg = 0; kg <= 100; kg += 5) {
     const a = angleFor(kg);
     const major = kg % 20 === 0;
@@ -733,8 +860,8 @@ function drawScale(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, reve
     strokePath(
       c,
       [[cx + Math.cos(a) * r0, cy + Math.sin(a) * r0], [cx + Math.cos(a) * (rad - 4), cy + Math.sin(a) * (rad - 4)]],
-      major ? palette.ink : 'rgba(32, 54, 49, 0.45)',
-      major ? 2.2 : 1.2,
+      major ? palette.ink : 'rgba(26, 47, 42, 0.42)',
+      major ? 2.2 : 1.15,
     );
     if (major) {
       c.fillStyle = palette.ink;
@@ -745,46 +872,46 @@ function drawScale(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, reve
     }
   }
 
-  // Earth 64 kg reference dashed needle
-  const aEarth = angleFor(64);
-  strokePath(
-    c,
-    [[cx, cy], [cx + Math.cos(aEarth) * 60, cy + Math.sin(aEarth) * 60]],
-    'rgba(32, 54, 49, 0.35)',
-    2,
-    [4, 4],
-  );
+  // Earth 64 kg phantom dashed needle
+  const aE = angleFor(64);
+  strokePath(c, [[cx, cy], [cx + Math.cos(aE) * 61, cy + Math.sin(aE) * 61]], 'rgba(26, 47, 42, 0.34)', 2, [4, 4]);
 
-  // Active coral needle
-  const aNow = angleFor(currentReading);
-  strokePath(c, [[cx, cy], [cx + Math.cos(aNow) * 64, cy + Math.sin(aNow) * 64]], palette.coralDeep, 4.5);
+  // Active coral needle with drop shadow
+  const aN = angleFor(currentReading);
+  strokePath(c, [[cx + 1.5, cy + 2], [cx + Math.cos(aN) * 64 + 1.5, cy + Math.sin(aN) * 64 + 2]], 'rgba(0,0,0,0.18)', 4.5);
+  strokePath(c, [[cx, cy], [cx + Math.cos(aN) * 65, cy + Math.sin(aN) * 65]], palette.coralDeep, 4.4);
   c.fillStyle = palette.ink;
   c.beginPath();
-  c.arc(cx, cy, 7, 0, Math.PI * 2);
+  c.arc(cx, cy, 7.5, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = palette.gold;
+  c.fillStyle = palette.goldBright;
   c.beginPath();
-  c.arc(cx, cy, 3, 0, Math.PI * 2);
+  c.arc(cx, cy, 3.2, 0, Math.PI * 2);
   c.fill();
 
-  // Digital/odometer window inside dial
+  // Digital odometer readout
   c.fillStyle = palette.ink;
   c.beginPath();
-  c.roundRect(cx - 32, cy + 32, 64, 22, 4);
+  c.roundRect(cx - 33, cy + 32, 66, 22, 4.5);
   c.fill();
   c.fillStyle = palette.creamWarm;
   c.font = '700 12.5px system-ui, sans-serif';
   const txt = `${currentReading.toFixed(1)} kg`;
   c.fillText(txt, cx - c.measureText(txt).width / 2, cy + 47.5);
+
+  // Curved glass reflection sheen across top-left of dial
+  c.fillStyle = 'rgba(255, 255, 255, 0.24)';
+  c.beginPath();
+  c.ellipse(cx - 24, cy - 32, 44, 18, -0.5, 0, Math.PI * 2);
+  c.fill();
   c.restore();
 
-  // Calibration badge
   badge(
     c,
     isTrueMass ? 'LOCAL CALIBRATION' : 'EARTH CALIBRATION',
     cx,
     cy + rad + 22,
-    isTrueMass ? palette.forest : '#8c3318',
+    isTrueMass ? palette.forest : '#8f3016',
     palette.creamWarm,
   );
 
@@ -793,9 +920,12 @@ function drawScale(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, reve
     : reading < 64
       ? 'Flattering, but same Sam.'
       : 'Same Sam, heavier morning.';
-  calloutPill(c, caption, 14, 14, easeSmooth(reveal * 1.6), isTrueMass ? 'good' : 'alert');
+  calloutPill(c, caption, 14, 14, easeSmooth(reveal * 1.8), isTrueMass ? 'good' : 'alert');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 07 · GROCERY BAG ON SPRING HOOK                                            */
+/* -------------------------------------------------------------------------- */
 function drawSpring(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, reveal: number) {
   const extCm = trial.sample(0).x;
   const stiffness = trial.sample(0).y;
@@ -804,95 +934,101 @@ function drawSpring(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, rev
   const floorY = 268;
   const restLen = 62;
   const pxPerCm = 3.1;
-  const eased = easeOutBack(reveal);
-  const hookY = beamY + restLen + extCm * pxPerCm * eased;
+  // Subtle harmonic settle bounce around the Hooke's law equilibrium!
+  const settle = reveal >= 0.99 ? 1 : dampedSpring(reveal * 1.4, 11.5, 5.2);
+  const hookY = beamY + restLen + extCm * pxPerCm * settle;
   const earthHookY = beamY + restLen + earthExt * pxPerCm;
   const bagBottom = hookY + 62;
   const clearance = Math.max(0, floorY - bagBottom);
   const lowClearance = clearance < 14;
 
-  // Overhead beam & bracket
-  c.fillStyle = palette.ink;
-  c.fillRect(156, beamY - 10, 168, 12);
-  c.fillStyle = palette.gold;
+  // Overhead steel beam & brass eye hook
+  const gBeam = c.createLinearGradient(0, beamY - 12, 0, beamY + 2);
+  gBeam.addColorStop(0, '#2c4c44');
+  gBeam.addColorStop(1, '#142622');
+  c.fillStyle = gBeam;
+  c.fillRect(154, beamY - 11, 172, 13);
+  c.fillStyle = palette.goldBright;
   c.beginPath();
-  c.arc(240, beamY + 2, 5, 0, Math.PI * 2);
+  c.arc(240, beamY + 2, 5.5, 0, Math.PI * 2);
   c.fill();
 
-  // Floor line & shadow
-  strokePath(c, [[48, floorY], [432, floorY]], palette.ink, 3);
-  contactShadow(c, 240, floorY + 2, 34 * (1 - clamp01(clearance / 140) * 0.45), 5, 0.3);
+  // Floor line & clearance-responsive shadow
+  strokePath(c, [[46, floorY], [434, floorY]], palette.ink, 3);
+  const prox = 1 - clamp01(clearance / 140);
+  contactShadow(c, 240, floorY + 2, 24 + prox * 24, 5, 0.16 + prox * 0.28);
 
   // Earth equilibrium reference line
   strokePath(c, [[118, earthHookY + 62], [362, earthHookY + 62]], 'rgba(255, 247, 223, 0.65)', 1.8, [5, 5]);
-  badge(c, 'Earth level', 112, earthHookY + 62, 'rgba(32, 54, 49, 0.8)', palette.creamWarm);
+  badge(c, 'Earth level', 112, earthHookY + 62, 'rgba(24, 48, 42, 0.84)', palette.creamWarm);
 
-  // Helical coil spring — wire thickness visually encodes stiffness k!
-  const coils = 12;
-  const wireW = 1.8 + clamp01((stiffness - 60) / 160) * 3.4;
-  const pts: Pair[] = [[240, beamY + 3]];
-  for (let i = 1; i < coils * 2; i++) {
-    const t = i / (coils * 2);
-    const sx = 240 + (i % 2 === 1 ? 13 : -13);
-    const sy = beamY + 6 + (hookY - beamY - 10) * t;
-    pts.push([sx, sy]);
+  // 3D metallic helical coil spring (back loops darker bronze, front loops sunlit gold!)
+  // Wire thickness directly visualizes stiffness k!
+  const coils = 11;
+  const wireW = 1.9 + clamp01((stiffness - 60) / 160) * 3.6;
+  const span = Math.max(20, hookY - beamY - 8);
+  for (let i = 0; i < coils; i++) {
+    const y0 = beamY + 5 + (span * i) / coils;
+    const yMid = beamY + 5 + (span * (i + 0.5)) / coils;
+    const y1 = beamY + 5 + (span * (i + 1)) / coils;
+    // Back loop (shadowed bronze)
+    strokePath(c, [[226, y0], [254, yMid]], '#6b4c24', wireW);
+    // Front loop (sunlit brass + specular glint)
+    strokePath(c, [[254, yMid], [226, y1]], '#e8b95b', wireW);
+    strokePath(c, [[252, yMid - 0.5], [228, y1 - 0.5]], '#fff3c9', Math.max(0.8, wireW * 0.3));
   }
-  pts.push([240, hookY]);
-  strokePath(c, pts, 'rgba(24, 53, 47, 0.45)', wireW + 2.2);
-  strokePath(c, pts, palette.goldBright, wireW);
+  strokePath(c, [[240, beamY + 2], [226, beamY + 5]], '#e8b95b', wireW);
+  strokePath(c, [[226, beamY + 5 + span], [240, hookY]], '#e8b95b', wireW);
 
-  // Grocery bag with produce peeking out
+  // Richly shaded kraft grocery bag with produce
   c.save();
-  // Handles
-  strokePath(c, [[222, hookY + 14], [240, hookY], [258, hookY + 14]], '#7c4c2a', 3);
-  // Baguette & greens & oranges peeking out
-  c.fillStyle = '#e5a44b';
+  strokePath(c, [[222, hookY + 14], [240, hookY], [258, hookY + 14]], '#6b3f20', 3.2);
+  // Baguette, leafy greens, and sunlit oranges
+  const gBaguette = c.createLinearGradient(215, hookY - 4, 229, hookY + 14);
+  gBaguette.addColorStop(0, '#f7c56e');
+  gBaguette.addColorStop(1, '#b87228');
+  c.fillStyle = gBaguette;
   c.beginPath();
-  c.ellipse(222, hookY + 6, 7, 13, -0.3, 0, Math.PI * 2);
+  c.ellipse(222, hookY + 6, 7.2, 13.5, -0.28, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = '#5da363';
+  c.fillStyle = '#4e9655';
   c.beginPath();
-  c.arc(254, hookY + 8, 10, 0, Math.PI * 2);
+  c.arc(254, hookY + 8, 10.5, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = '#eb8434';
+  c.fillStyle = '#79bf72';
   c.beginPath();
-  c.arc(239, hookY + 11, 8, 0, Math.PI * 2);
+  c.arc(251, hookY + 5, 5.5, 0, Math.PI * 2);
   c.fill();
-  // Kraft paper bag
-  fillPath(
-    c,
-    `M210 ${hookY + 13} H270 L266 ${bagBottom} H214 Z`,
-    '#cf9458',
-  );
-  fillPath(
-    c,
-    `M210 ${hookY + 13} H270 L268 ${hookY + 22} H212 Z`,
-    '#e3b178',
-  );
-  strokePath(
-    c,
-    [[210, hookY + 13], [270, hookY + 13], [266, bagBottom], [214, bagBottom], [210, hookY + 13]],
-    palette.ink,
-    2,
-  );
-  // Bag label
-  c.fillStyle = '#754624';
+  const gOrange = c.createRadialGradient(237, hookY + 8, 1, 239, hookY + 11, 8.5);
+  gOrange.addColorStop(0, '#ffb45c');
+  gOrange.addColorStop(1, '#d6681c');
+  c.fillStyle = gOrange;
+  c.beginPath();
+  c.arc(239, hookY + 11, 8.2, 0, Math.PI * 2);
+  c.fill();
+  // Shaded kraft paper bag
+  const gBag = c.createLinearGradient(210, hookY + 13, 270, hookY + 13);
+  gBag.addColorStop(0, '#b57b42');
+  gBag.addColorStop(0.45, '#dfa466');
+  gBag.addColorStop(1, '#a66d37');
+  fillPath(c, `M210 ${hookY + 13} H270 L266 ${bagBottom} H214 Z`, gBag);
+  fillPath(c, `M210 ${hookY + 13} H270 L268 ${hookY + 23} H212 Z`, '#ecc08a');
+  strokePath(c, [[210, hookY + 13], [270, hookY + 13], [266, bagBottom], [214, bagBottom], [210, hookY + 13]], palette.ink, 1.9);
+  c.fillStyle = '#633719';
   c.font = '700 10px system-ui, sans-serif';
-  c.fillText('3.0 kg', 226, hookY + 42);
+  c.fillText('3.0 kg', 226, hookY + 43);
   c.restore();
 
-  // Extension dimension bracket on the right
-  measureBracketV(
-    c,
-    316,
-    beamY + restLen,
-    hookY,
-    `+${extCm.toFixed(1)} cm`,
-    38,
-    lowClearance ? '#ffb68a' : palette.goldBright,
-  );
-  // Stiffness pill near spring
-  badge(c, `k = ${stiffness.toFixed(0)} N/m`, 156, (beamY + hookY) / 2);
+  // Floor-clearance warning glow if bag gets close to floor
+  if (lowClearance) {
+    c.save();
+    c.fillStyle = 'rgba(217, 102, 54, 0.35)';
+    c.fillRect(204, bagBottom, 72, Math.max(2, floorY - bagBottom));
+    c.restore();
+  }
+
+  measureBracketV(c, 316, beamY + restLen, hookY, `+${extCm.toFixed(1)} cm`, 38, lowClearance ? '#ffb68a' : palette.goldBright);
+  badge(c, `k = ${stiffness.toFixed(0)} N/m`, 154, (beamY + hookY) / 2);
 
   const isMatched = Math.abs(extCm - earthExt) < 0.3;
   const caption = isMatched
@@ -902,9 +1038,12 @@ function drawSpring(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, rev
       : extCm < earthExt
         ? 'Riding high on a light morning.'
         : 'Stretching toward the floor.';
-  calloutPill(c, caption, 16, 14, easeSmooth(reveal * 1.6), isMatched ? 'good' : lowClearance ? 'alert' : 'neutral');
+  calloutPill(c, caption, 14, 14, easeSmooth(reveal * 1.8), isMatched ? 'good' : lowClearance ? 'alert' : 'neutral');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 08 · LONG JUMP                                                             */
+/* -------------------------------------------------------------------------- */
 function drawJump(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seconds: number) {
   const map = (x: number, y: number): Pair => [76 + x * 106, 256 - y * 106];
   const [earthMarkX] = map(earth.measure, 0);
@@ -916,50 +1055,68 @@ function drawJump(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   const p = trial.sample(tClamped);
   const [sx, sy] = map(p.x, p.y);
 
-  // Takeoff board & sand pit strip
+  // Takeoff board & shaded sand pit
   c.fillStyle = palette.creamWarm;
   c.fillRect(58, 255, 22, 7);
-  c.fillStyle = 'rgba(218, 186, 128, 0.85)';
+  const gSand = c.createLinearGradient(0, 255, 0, 278);
+  gSand.addColorStop(0, 'rgba(232, 200, 142, 0.92)');
+  gSand.addColorStop(1, 'rgba(186, 149, 92, 0.92)');
+  c.fillStyle = gSand;
   c.fillRect(82, 255, 366, 22);
   strokePath(c, [[52, 255], [452, 255]], palette.ink, 2.2);
 
-  // Earth chalk target flag
-  strokePath(c, [[earthMarkX, 150], [earthMarkX, 275]], palette.creamWarm, 2, [5, 4]);
-  fillPath(c, `M${earthMarkX} 150 L${earthMarkX + 18} 156 L${earthMarkX} 162 Z`, palette.coral);
-  badge(c, 'Earth mark', earthMarkX, 134, 'rgba(32, 54, 49, 0.82)', palette.creamWarm);
+  // Earth chalk target flag cleanly above Sam's head
+  strokePath(c, [[earthMarkX, 150], [earthMarkX, 276]], palette.creamWarm, 2, [5, 4]);
+  const wave = Math.sin(seconds * 5) * 1.8;
+  fillPath(c, `M${earthMarkX} 150 L${earthMarkX + 19} ${156 + wave} L${earthMarkX} 162 Z`, palette.coral);
+  badge(c, 'Earth mark', earthMarkX, 134, 'rgba(24, 48, 42, 0.86)', palette.creamWarm);
 
-  // Earth reference arc (dashed)
-  drawArc(c, earth, map, { color: 'rgba(255, 247, 223, 0.5)', width: 1.8, dash: [5, 5] });
+  // Earth reference dashed ribbon
+  strokePath(c, sampleArc(earth, map), 'rgba(255, 247, 223, 0.48)', 1.8, [5, 5]);
 
-  // Progressive active flight arc + equal-time stroboscopic dots
-  drawArc(c, trial, map, { color: palette.goldBright, width: 2.6, upto: tClamped });
-  for (let t = 0.1; t < tClamped; t += 0.1) {
+  // Luminous progressive flight ribbon
+  const activePts = sampleArc(trial, map, tClamped, 44);
+  glowRibbon(c, activePts, palette.goldBright, palette.goldGlow, 2.6);
+
+  // Edgerton-style stroboscopic ghost silhouettes of Sam in flight!
+  const stepDt = 0.14;
+  for (let t = stepDt; t < tClamped - 0.04; t += stepDt) {
+    const gp = clamp01(t / Math.max(0.01, trial.duration));
     const m = trial.sample(t);
-    const [mx, my] = map(m.x, m.y);
-    c.fillStyle = palette.creamWarm;
-    c.beginPath();
-    c.arc(mx, my, 2.2, 0, Math.PI * 2);
-    c.fill();
+    const [gx, gy] = map(m.x, m.y);
+    drawSam(c, gx, gy, {
+      airborne: Math.sin(gp * Math.PI),
+      lean: 0.16 * (1 - gp),
+      showShadow: false,
+      alpha: 0.16 + 0.12 * gp,
+      tint: '#fff1cc',
+    });
   }
 
-  // Ground shadow tracking Sam horizontally
+  // Altitude-responsive ground shadow
   const airFrac = clamp01(p.y / 0.6);
-  contactShadow(c, sx, 260, 22 * (1 - airFrac * 0.45), 4.2, 0.3 * (1 - airFrac * 0.55));
+  contactShadow(c, sx, 260, 23 * (1 - airFrac * 0.45), 4.5, 0.32 * (1 - airFrac * 0.55));
 
-  // Sand splash particles on touchdown!
-  if (landed && afterLand < 0.75) {
-    const sp = easeOutCubic(afterLand / 0.6);
+  // Landing crater & explosive golden sand spray on touchdown!
+  if (landed) {
     c.save();
-    c.globalAlpha = clamp01(1 - afterLand / 0.75);
-    c.fillStyle = '#e8c98e';
-    for (let i = 0; i < 7; i++) {
-      const a = -Math.PI * (0.12 + (i / 6) * 0.76);
-      const d = 10 + sp * 28;
-      const px = landX + Math.cos(a) * d;
-      const py = 256 + Math.sin(a) * d + sp * sp * 14;
-      c.beginPath();
-      c.arc(px, py, 2.6, 0, Math.PI * 2);
-      c.fill();
+    c.fillStyle = 'rgba(130, 96, 48, 0.55)';
+    c.beginPath();
+    c.ellipse(landX, 259, 18, 4, 0, 0, Math.PI * 2);
+    c.fill();
+    if (afterLand < 0.85) {
+      const sp = easeOutCubic(afterLand / 0.65);
+      c.globalAlpha = clamp01(1 - afterLand / 0.82);
+      for (let i = 0; i < 11; i++) {
+        const a = -Math.PI * (0.08 + (i / 10) * 0.84);
+        const d = 10 + sp * (24 + (i % 3) * 10);
+        const px = landX + Math.cos(a) * d;
+        const py = 256 + Math.sin(a) * d + sp * sp * 18;
+        c.fillStyle = i % 2 === 0 ? '#f5dca4' : '#d6ae69';
+        c.beginPath();
+        c.arc(px, py, 2.4 * (1 - sp * 0.35), 0, Math.PI * 2);
+        c.fill();
+      }
     }
     c.restore();
   }
@@ -969,34 +1126,29 @@ function drawJump(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   drawSam(c, sx, sy, {
     mood: landed ? (isOnMark ? 'happy' : 'surprised') : 'neutral',
     airborne: landed ? 0 : Math.sin(progress * Math.PI),
-    crouch: landed ? Math.exp(-afterLand * 6) * 0.6 : 0,
-    lean: landed ? 0.08 : 0.16 * (1 - progress),
+    crouch: landed ? Math.exp(-afterLand * 5.5) * 0.65 : 0,
+    lean: landed ? 0.08 : 0.18 * (1 - progress),
     showShadow: false,
   });
 
-  // Distance offset bracket at landing
   if (landed && !isOnMark) {
-    measureBracketH(
-      c,
-      earthMarkX,
-      landX,
-      284,
-      `${diff > 0 ? '+' : ''}${diff.toFixed(2)} m`,
-      palette.goldBright,
-    );
+    measureBracketH(c, earthMarkX, landX, 284, `${diff > 0 ? '+' : ''}${diff.toFixed(2)} m`);
   }
   const caption = isOnMark
     ? 'Landed right on the chalk.'
     : diff > 0
       ? 'Way past the practice mark.'
       : 'Came up short in the sand.';
-  calloutPill(c, caption, 16, 14, landed ? easeSmooth(afterLand * 3 + 0.4) : 0.35, isOnMark ? 'good' : 'alert');
+  calloutPill(c, caption, 14, 14, landed ? easeSmooth(afterLand * 3 + 0.45) : 0.4, isOnMark ? 'good' : 'alert');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 09 · GRAVITY-FED WATER TAP                                                 */
+/* -------------------------------------------------------------------------- */
 function drawTap(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seconds: number) {
   const head = trial.sample(0).x;
   const earthHead = earth.sample(0).x;
-  const fill = trial.sample(seconds).y; // 0..1
+  const fill = trial.sample(seconds).y;
   const earthFill = clamp01(seconds / earth.duration);
   const outletY = 166;
   const pxPerMeter = 86;
@@ -1004,84 +1156,117 @@ function drawTap(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, second
   const earthSurfY = outletY - earthHead * pxPerMeter;
   const counterY = 254;
   const glassX = 266;
-  const glassW = 48;
-  const glassH = 54;
+  const glassW = 50;
+  const glassH = 56;
   const glassTop = counterY - glassH;
   const full = fill >= 0.999;
-  const paceRatio = earth.duration / trial.duration; // >1 faster than Earth, <1 slower
+  const paceRatio = earth.duration / trial.duration;
 
-  // Counter & wall shelf shadow
-  strokePath(c, [[200, counterY], [456, counterY]], palette.ink, 3);
+  // Counter line & glass shadow
+  strokePath(c, [[198, counterY], [456, counterY]], palette.ink, 3);
+  contactShadow(c, glassX, counterY + 2, 24, 4, 0.3);
 
-  // Earth head reference dashed line
-  strokePath(c, [[52, earthSurfY], [186, earthSurfY]], 'rgba(255, 247, 223, 0.68)', 1.8, [5, 5]);
+  // Brass wall rails behind the tank so hoisting up/down feels mechanical & grounded!
+  for (const rx of [84, 154]) {
+    strokePath(c, [[rx, 24], [rx, 152]], 'rgba(26, 47, 42, 0.42)', 4.5);
+    strokePath(c, [[rx - 0.8, 24], [rx - 0.8, 152]], 'rgba(232, 198, 134, 0.5)', 1.2);
+  }
 
-  // Elevated water tank (moves up/down with head!)
+  // Earth head dashed reference
+  strokePath(c, [[52, earthSurfY], [188, earthSurfY]], 'rgba(255, 247, 223, 0.65)', 1.8, [5, 5]);
+
+  // Riveted glass-front elevated tank with sloshing aqua water!
   const tankW = 94;
   const tankH = 44;
   const tankLeft = 72;
   const tankTop = waterSurfY - 14;
   c.save();
-  // Support bracket
-  strokePath(c, [[tankLeft + 10, tankTop + tankH], [tankLeft + 10, tankTop + tankH + 16]], palette.ink, 4);
-  strokePath(c, [[tankLeft + tankW - 10, tankTop + tankH], [tankLeft + tankW - 10, tankTop + tankH + 16]], palette.ink, 4);
-  // Tank shell
-  c.fillStyle = '#25423d';
+  const gTank = c.createLinearGradient(tankLeft, tankTop, tankLeft + tankW, tankTop);
+  gTank.addColorStop(0, '#18332e');
+  gTank.addColorStop(0.5, '#2b554c');
+  gTank.addColorStop(1, '#18332e');
+  c.fillStyle = gTank;
   c.beginPath();
-  c.roundRect(tankLeft, tankTop, tankW, tankH, 5);
+  c.roundRect(tankLeft, tankTop, tankW, tankH, 6);
   c.fill();
-  // Sight-glass water inside tank
-  c.fillStyle = palette.water;
+  c.strokeStyle = palette.gold;
+  c.lineWidth = 1.4;
+  c.stroke();
+
+  // Refracting aqua water inside sight-glass
+  const gWater = c.createLinearGradient(0, waterSurfY, 0, tankTop + tankH - 4);
+  gWater.addColorStop(0, '#55c6d4');
+  gWater.addColorStop(1, palette.waterDeep);
+  c.fillStyle = gWater;
   c.fillRect(tankLeft + 6, waterSurfY, tankW - 12, tankTop + tankH - waterSurfY - 5);
-  strokePath(c, [[tankLeft + 6, waterSurfY], [tankLeft + tankW - 6, waterSurfY]], palette.waterLight, 2);
+  // Subtle surface glint
+  strokePath(c, [[tankLeft + 6, waterSurfY], [tankLeft + tankW - 6, waterSurfY]], palette.waterLight, 2.2);
+  // Glass specular streak
+  c.fillStyle = 'rgba(255, 255, 255, 0.16)';
+  c.fillRect(tankLeft + 11, tankTop + 4, 8, tankH - 8);
   c.restore();
-  badge(c, 'Earth 0.65 m', 214, earthSurfY, 'rgba(32, 54, 49, 0.84)', palette.creamWarm);
 
-  // Head measurement bracket
-  measureBracketV(c, 52, waterSurfY, outletY, `${head.toFixed(2)} m`, 32, palette.goldBright);
+  badge(c, 'Earth 0.65 m', 216, earthSurfY, 'rgba(24, 48, 42, 0.86)', palette.creamWarm);
+  measureBracketV(c, 52, waterSurfY, outletY, `${head.toFixed(2)} m`, 32);
 
-  // Copper feed pipe & brass tap
-  strokePath(c, [[132, tankTop + tankH], [132, outletY - 12], [glassX, outletY - 12], [glassX, outletY]], '#c78a47', 9);
-  strokePath(c, [[132, tankTop + tankH], [132, outletY - 12], [glassX, outletY - 12], [glassX, outletY]], '#e8bc7d', 2.5);
-  // Tap handle
-  strokePath(c, [[glassX - 10, outletY - 19], [glassX + 10, outletY - 19]], palette.coral, 4);
+  // 3D cylindrical-shaded copper feed pipe & brass valve
+  strokePath(c, [[132, tankTop + tankH], [132, outletY - 12], [glassX, outletY - 12], [glassX, outletY]], '#7c4c22', 11);
+  strokePath(c, [[132, tankTop + tankH], [132, outletY - 12], [glassX, outletY - 12], [glassX, outletY]], '#cf8d4a', 7.5);
+  strokePath(c, [[131, tankTop + tankH], [131, outletY - 13.5], [glassX - 1, outletY - 13.5], [glassX - 1, outletY - 1]], '#f5cfa0', 2);
+  strokePath(c, [[glassX - 11, outletY - 20], [glassX + 11, outletY - 20]], palette.coral, 4.2);
 
-  // Flowing water stream (thickness & droplet speed respond to paceRatio!)
+  // Luminous refracting water jet + splash crown + effervescent bubbles!
   const waterTopY = counterY - 3 - fill * (glassH - 6);
   if (!full) {
-    const streamW = 2.6 + clamp01(paceRatio) * 2.8;
+    const streamW = 2.6 + clamp01(paceRatio) * 3.2;
+    strokePath(c, [[glassX, outletY + 2], [glassX, waterTopY]], 'rgba(169, 235, 240, 0.35)', streamW * 2.4);
     strokePath(c, [[glassX, outletY + 2], [glassX, waterTopY]], palette.water, streamW);
-    strokePath(c, [[glassX - 0.8, outletY + 2], [glassX - 0.8, waterTopY]], palette.waterLight, 1.2);
-    // Animated flow pulses
-    const dropSpeed = 75 * paceRatio;
-    for (let i = 0; i < 4; i++) {
+    strokePath(c, [[glassX - 0.8, outletY + 2], [glassX - 0.8, waterTopY]], palette.waterLight, 1.3);
+    const dropSpeed = 80 * paceRatio;
+    for (let i = 0; i < 5; i++) {
       const span = Math.max(8, waterTopY - outletY - 4);
-      const dy = outletY + 3 + ((seconds * dropSpeed + (i * span) / 4) % span);
-      c.fillStyle = palette.creamWarm;
+      const dy = outletY + 3 + ((seconds * dropSpeed + (i * span) / 5) % span);
+      c.fillStyle = '#fff';
       c.beginPath();
-      c.arc(glassX, dy, 1.4, 0, Math.PI * 2);
+      c.arc(glassX, dy, 1.35, 0, Math.PI * 2);
       c.fill();
     }
   }
 
-  // Clear glass tumbler + water column + Earth-pace ghost level
+  // Crystal-clear shaded glass tumbler + rising animated meniscus + Earth-pace ghost level!
   c.save();
-  // Water fill
   const fillPx = fill * (glassH - 6);
-  c.fillStyle = 'rgba(61, 153, 168, 0.88)';
+  const gFill = c.createLinearGradient(glassX - 20, counterY - fillPx, glassX + 20, counterY);
+  gFill.addColorStop(0, 'rgba(85, 198, 212, 0.9)');
+  gFill.addColorStop(1, 'rgba(29, 100, 117, 0.92)');
+  c.fillStyle = gFill;
   c.fillRect(glassX - glassW / 2 + 4, counterY - 3 - fillPx, glassW - 8, fillPx);
   if (fillPx > 2) {
     c.fillStyle = palette.waterLight;
     c.beginPath();
-    c.ellipse(glassX, counterY - 3 - fillPx, glassW / 2 - 4, 3, 0, 0, Math.PI * 2);
+    c.ellipse(glassX, counterY - 3 - fillPx, glassW / 2 - 4, 3.2, 0, 0, Math.PI * 2);
     c.fill();
+    // Rising effervescent bubbles when filling!
+    if (!full) {
+      for (let i = 0; i < 4; i++) {
+        const bp = (seconds * (1.8 + paceRatio) + i * 0.29) % 1;
+        const bx = glassX + Math.sin(i * 2.7 + seconds * 5) * 11;
+        const by = counterY - 5 - bp * Math.max(4, fillPx - 4);
+        c.fillStyle = `rgba(255, 255, 255, ${(1 - bp) * 0.65})`;
+        c.beginPath();
+        c.arc(bx, by, 1.4, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
   }
-  // Earth-pace ghost level line inside glass!
+  // Glowing golden Earth-pace ghost water level inside the glass!
   if (Math.abs(paceRatio - 1) > 0.03 && !full) {
     const earthY = counterY - 3 - earthFill * (glassH - 6);
-    strokePath(c, [[glassX - glassW / 2 + 2, earthY], [glassX + glassW / 2 - 2, earthY]], palette.goldBright, 2, [4, 3]);
+    strokePath(c, [[glassX - glassW / 2 + 2, earthY], [glassX + glassW / 2 - 2, earthY]], palette.goldBright, 2.2, [4, 3]);
   }
-  // Glass outline
+  // Glass reflections & rim
+  c.fillStyle = 'rgba(255, 255, 255, 0.22)';
+  c.fillRect(glassX - glassW / 2 + 6, glassTop + 4, 5, glassH - 8);
   strokePath(
     c,
     [
@@ -1100,17 +1285,16 @@ function drawTap(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, second
   }
   c.restore();
 
-  // Maya waiting beside the tap — checking her watch when slow!
+  // Shaded Maya waiting beside the tap
   const isMatched = Math.abs(paceRatio - 1) < 0.03;
   const mood: Mood = full ? 'happy' : paceRatio < 0.92 ? 'impatient' : 'happy';
-  drawMaya(c, 374, 266, {
+  drawMaya(c, 376, 266, {
     mood,
     facing: -1,
     armMode: !full && paceRatio < 0.92 ? 'watch' : 'relaxed',
   });
-  contactShadow(c, 374, 268, 22, 4.5);
+  contactShadow(c, 376, 268, 22, 4.5);
 
-  // Elapsed timer badge
   const elapsed = Math.min(seconds, trial.duration);
   badge(c, `${elapsed.toFixed(1)} s / ${trial.duration.toFixed(1)} s`, glassX, counterY + 18);
 
@@ -1122,93 +1306,100 @@ function drawTap(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, second
   calloutPill(c, caption, 212, 14, 1, isMatched ? 'good' : paceRatio < 1 ? 'alert' : 'neutral');
 }
 
+/* -------------------------------------------------------------------------- */
+/* 10 · COUNTERWEIGHT CABINET DOOR                                            */
+/* -------------------------------------------------------------------------- */
 function drawDoor(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, reveal: number) {
-  const netTorque = trial.sample(0).x; // positive = closes, negative = spring opens
+  const netTorque = trial.sample(0).x;
   const massKg = trial.sample(0).y;
   const closes = netTorque >= -0.0001;
   const eased = easeOutCubic(reveal);
 
-  // Door swings from half-open (0.55) to shut (0.0) if closes, or wide open (1.0) if spring wins
   const targetOpen = Math.abs(netTorque) < 0.0001 ? 0.55 : closes ? 0 : 1;
   const openFrac = 0.55 + (targetOpen - 0.55) * eased;
   const angle = openFrac * 1.25;
 
-  // Wall cabinet body
-  const cabX = 96;
-  const cabY = 66;
-  const cabW = 152;
-  const cabH = 142;
-  contactShadow(c, cabX + cabW / 2, cabY + cabH + 12, 76, 5, 0.22);
+  const cabX = 94;
+  const cabY = 64;
+  const cabW = 154;
+  const cabH = 144;
+  contactShadow(c, cabX + cabW / 2, cabY + cabH + 10, 78, 5, 0.25);
 
+  // Shaded wall cabinet frame & warm interior
   c.save();
-  // Outer cabinet box
-  c.fillStyle = '#25423d';
+  const gFrame = c.createLinearGradient(cabX, cabY, cabX + cabW, cabY + cabH);
+  gFrame.addColorStop(0, '#2c544b');
+  gFrame.addColorStop(1, '#18302b');
+  c.fillStyle = gFrame;
   c.fillRect(cabX, cabY, cabW, cabH);
-  // Warm interior recess
-  c.fillStyle = '#6e5644';
+  const gIn = c.createLinearGradient(cabX, cabY, cabX, cabY + cabH);
+  gIn.addColorStop(0, '#4f3b2e');
+  gIn.addColorStop(1, '#785e49');
+  c.fillStyle = gIn;
   c.fillRect(cabX + 10, cabY + 10, cabW - 20, cabH - 20);
-  // Interior shelf & jars
-  c.fillStyle = '#dec3a0';
-  c.fillRect(cabX + 10, cabY + 66, cabW - 20, 5);
-  // Bowl & jar inside
+  // Shelf & shaded ceramic bowls/jars
+  c.fillStyle = '#e3c7a2';
+  c.fillRect(cabX + 10, cabY + 67, cabW - 20, 5.5);
   c.fillStyle = palette.gold;
   c.beginPath();
-  c.arc(cabX + 54, cabY + 57, 10, 0, Math.PI, false);
+  c.arc(cabX + 56, cabY + 58, 10.5, 0, Math.PI, false);
   c.fill();
-  c.fillStyle = palette.creamWarm;
+  c.fillStyle = '#fcf3dc';
   c.beginPath();
-  c.roundRect(cabX + 90, cabY + 34, 18, 32, 4);
+  c.roundRect(cabX + 92, cabY + 34, 19, 33, 4.5);
   c.fill();
   c.fillStyle = palette.aqua;
   c.beginPath();
-  c.roundRect(cabX + 46, cabY + 88, 22, 30, 5);
+  c.roundRect(cabX + 46, cabY + 89, 23, 31, 5.5);
   c.fill();
   c.restore();
 
-  // Opening spring on the left side (visibly stretches/contracts with door!)
+  // Glowing coiled opening spring on left (glows coral when winning!)
   const edgeX = cabX + 8 + (cabW - 16) * Math.cos(angle);
   const springEndX = cabX + 12 + (edgeX - cabX - 12) * 0.45;
-  const springPts: Pair[] = [[cabX + 8, cabY + 114]];
+  const springPts: Pair[] = [[cabX + 8, cabY + 115]];
   for (let i = 1; i < 8; i++) {
-    springPts.push([
-      cabX + 8 + ((springEndX - cabX - 8) * i) / 8,
-      cabY + 114 + (i % 2 ? -5 : 5),
-    ]);
+    springPts.push([cabX + 8 + ((springEndX - cabX - 8) * i) / 8, cabY + 115 + (i % 2 ? -5.5 : 5.5)]);
   }
-  springPts.push([springEndX, cabY + 114]);
-  strokePath(c, springPts, '#f09c67', 2.4);
+  springPts.push([springEndX, cabY + 115]);
+  if (!closes) strokePath(c, springPts, palette.coralGlow, 7);
+  strokePath(c, springPts, !closes ? '#ff9f6e' : '#e08b5a', 2.4);
 
-  // Swinging wooden cabinet door (foreshortened cleanly)
+  // 3D sunlit paneled wooden cabinet door
   const doorW = Math.max(10, edgeX - (cabX + 8));
   c.save();
-  c.fillStyle = '#b98258';
+  const gDoor = c.createLinearGradient(cabX + 8, cabY, edgeX, cabY);
+  gDoor.addColorStop(0, '#9c6741');
+  gDoor.addColorStop(0.55, '#c99063');
+  gDoor.addColorStop(1, '#a9724a');
+  c.fillStyle = gDoor;
   c.fillRect(cabX + 8, cabY + 6, doorW, cabH - 12);
-  // Inner panel bevel
   if (doorW > 26) {
-    c.strokeStyle = '#925e39';
+    c.strokeStyle = '#7d4d2c';
     c.lineWidth = 2;
     c.strokeRect(cabX + 16, cabY + 16, doorW - 16, cabH - 32);
   }
   c.strokeStyle = palette.creamWarm;
   c.lineWidth = 2;
   c.strokeRect(cabX + 8, cabY + 6, doorW, cabH - 12);
-  // Brass knob
+  // Brass knob with glint
   c.fillStyle = palette.goldBright;
   c.beginPath();
-  c.arc(edgeX - 7, cabY + cabH / 2, 4, 0, Math.PI * 2);
+  c.arc(edgeX - 7, cabY + cabH / 2, 4.2, 0, Math.PI * 2);
   c.fill();
   c.restore();
 
-  // Latch click flash when closed!
+  // Golden latch-click sparkle burst when door closes!
   if (closes && openFrac < 0.04) {
     c.save();
-    c.strokeStyle = palette.goldBright;
-    c.lineWidth = 2.2;
-    for (let i = -1; i <= 1; i++) {
-      const a = i * 0.45;
+    for (let i = -2; i <= 2; i++) {
+      const a = i * 0.38;
       strokePath(
         c,
-        [[cabX + cabW + 4, cabY + cabH / 2 + i * 6], [cabX + cabW + 14, cabY + cabH / 2 + i * 10 + Math.sin(a) * 2]],
+        [
+          [cabX + cabW + 3, cabY + cabH / 2 + i * 5],
+          [cabX + cabW + 15, cabY + cabH / 2 + i * 9 + Math.sin(a) * 2],
+        ],
         palette.goldBright,
         2,
       );
@@ -1216,38 +1407,44 @@ function drawDoor(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, revea
     c.restore();
   }
 
-  // Pulley wheel & cord & cast-iron counterweight
-  const pulleyX = 318;
+  // Machined brass pulley wheel & braided cord
+  const pulleyX = 322;
   const pulleyY = 86;
-  const weightY = 152 + (1 - openFrac) * 44; // drops down as door closes, pulled up as door opens!
+  const weightY = 148 + (1 - openFrac) * 44;
   strokePath(c, [[edgeX, pulleyY], [pulleyX, pulleyY], [pulleyX, weightY]], palette.goldBright, 2.8);
-  // Pulley wheel
   c.save();
-  c.fillStyle = palette.ink;
+  const gPulley = c.createRadialGradient(pulleyX - 3, pulleyY - 3, 1, pulleyX, pulleyY, 11);
+  gPulley.addColorStop(0, '#3a665a');
+  gPulley.addColorStop(1, '#162b26');
+  c.fillStyle = gPulley;
   c.beginPath();
-  c.arc(pulleyX, pulleyY, 10, 0, Math.PI * 2);
+  c.arc(pulleyX, pulleyY, 11, 0, Math.PI * 2);
   c.fill();
   c.strokeStyle = palette.gold;
-  c.lineWidth = 2;
+  c.lineWidth = 2.2;
   c.stroke();
-  const spokeA = openFrac * 4;
+  const spokeA = openFrac * 4.5;
   strokePath(
     c,
     [
-      [pulleyX - Math.cos(spokeA) * 7, pulleyY - Math.sin(spokeA) * 7],
-      [pulleyX + Math.cos(spokeA) * 7, pulleyY + Math.sin(spokeA) * 7],
+      [pulleyX - Math.cos(spokeA) * 7.5, pulleyY - Math.sin(spokeA) * 7.5],
+      [pulleyX + Math.cos(spokeA) * 7.5, pulleyY + Math.sin(spokeA) * 7.5],
     ],
     palette.creamWarm,
-    1.5,
+    1.6,
   );
   c.restore();
 
-  // Counterweight block scaled with mass!
-  const wSize = 26 * Math.sqrt(massKg / 1.2);
+  // Beveled cast-iron counterweight scaled with mass
+  const wSize = 27 * Math.sqrt(massKg / 1.2);
   c.save();
-  c.fillStyle = '#203631';
+  const gWeight = c.createLinearGradient(pulleyX - wSize / 2, weightY, pulleyX + wSize / 2, weightY + wSize);
+  gWeight.addColorStop(0, '#3a5750');
+  gWeight.addColorStop(0.5, '#1e332e');
+  gWeight.addColorStop(1, '#12201d');
+  c.fillStyle = gWeight;
   c.beginPath();
-  c.roundRect(pulleyX - wSize / 2, weightY, wSize, wSize, 4);
+  c.roundRect(pulleyX - wSize / 2, weightY, wSize, wSize, 4.5);
   c.fill();
   c.strokeStyle = palette.goldBright;
   c.lineWidth = 1.6;
@@ -1258,10 +1455,27 @@ function drawDoor(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, revea
   c.fillText(mLabel, pulleyX - c.measureText(mLabel).width / 2, weightY + wSize / 2 + 3.5);
   c.restore();
 
-  // Torque tug-of-war readout bar at bottom
+  // Visual Torque Tug-of-War Balance Bar at bottom!
   const closeTorque = netTorque + 0.85;
-  badge(c, `Spring opens: 0.85 N·m`, 116, 250, 'rgba(140, 51, 24, 0.88)', palette.creamWarm);
-  badge(c, `Weight closes: ${closeTorque.toFixed(2)} N·m`, 316, 250, 'rgba(36, 76, 64, 0.92)', palette.creamWarm);
+  const barX = 96;
+  const barY = 258;
+  const barW = 288;
+  const share = clamp01(0.85 / (0.85 + Math.max(0.01, closeTorque)));
+  c.save();
+  c.fillStyle = '#9e381b';
+  c.beginPath();
+  c.roundRect(barX, barY, barW * share, 10, [5, 0, 0, 5]);
+  c.fill();
+  c.fillStyle = palette.forest;
+  c.beginPath();
+  c.roundRect(barX + barW * share, barY, barW * (1 - share), 10, [0, 5, 5, 0]);
+  c.fill();
+  // Center 50% threshold notch
+  strokePath(c, [[barX + barW / 2, barY - 4], [barX + barW / 2, barY + 14]], palette.creamWarm, 2);
+  c.restore();
+
+  badge(c, `Spring: 0.85 N·m`, 144, 242, 'rgba(148, 50, 22, 0.92)', palette.creamWarm);
+  badge(c, `Weight: ${closeTorque.toFixed(2)} N·m`, 334, 242, 'rgba(32, 74, 62, 0.94)', palette.creamWarm);
 
   const isEarthMargin = Math.abs(netTorque - earth.measure) < 0.02;
   const caption = !closes
@@ -1269,7 +1483,7 @@ function drawDoor(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, revea
     : isEarthMargin
       ? 'Closes with its usual margin.'
       : 'Slams shut with extra torque.';
-  calloutPill(c, caption, 16, 14, easeSmooth(reveal * 1.6), !closes ? 'alert' : isEarthMargin ? 'good' : 'neutral');
+  calloutPill(c, caption, 14, 14, easeSmooth(reveal * 1.8), !closes ? 'alert' : isEarthMargin ? 'good' : 'neutral');
 }
 
 export function illustrate(
