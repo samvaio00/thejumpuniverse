@@ -66,6 +66,40 @@ a generated article. Use its actual run history and publication evidence.
 
 ## Renderer contract
 
+### Animation quality floor
+
+The owner selected Antigravity's December 8 gravity enhancement, commit
+`8cfb476dbb2071df61998682984381b135ed97fd`, as the higher minimum standard on
+December 9. Its reference implementation is src/gravity/drawing.ts,
+src/gravity/basketballAnimation.ts and src/gravity/illustrate.ts. Review current
+main as well as that reference before creating an article; later owner-led
+improvements can raise the bar again. The existing Sites-led editorial identity
+continues to govern page layout, color, typography and storytelling.
+
+Every new article must meet these criteria across all ten comparisons:
+
+- Give objects convincing volume and material character through coherent
+  lighting, highlights, contact shadows and careful integration with the scene.
+- Make human actions and reactions specific to the consequence: readable poses,
+  anticipation, follow-through, effort and contact should tell the story.
+- Make the parameter's effect easy to follow. Use topic-appropriate references,
+  motion trails, ghost positions or other cues when they clarify the comparison.
+  Place any measured positions and trajectory samples at their actual model times.
+- Preserve the scientific distinction between calculated motion and illustrative
+  staging. Decorative settling, steam, splashes and reaction poses must not change
+  measured flight times, paths, forces or thresholds, or imply an unsupported model.
+- Give every scenario the same care in visual finish and motion. Select each
+  article's settings, cast and techniques to suit its science and everyday experience.
+- Inspect moving output at baseline, intermediate values and both slider bounds.
+  Confirm clarity on mobile, in the paired views and when expanded full screen;
+  retain meaningful reduced-motion frames, offscreen pausing and readable controls.
+
+Use this gate during visual inspection in step 7 above. Automated model and
+browser checks remain necessary; visual inspection establishes whether the
+experience meets the owner's craft standard before publication.
+
+### Interaction hooks
+
 The browser gate traverses the homepage and every registered article. Each
 experience exposes ten .story-scene sections, two data-experiment-view figures
 per scene, one input[data-master-parameter] and one [data-reset-parameter].

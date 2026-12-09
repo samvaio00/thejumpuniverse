@@ -8,6 +8,15 @@ surfaces, serif editorial headings, and forest-green controls. Build future
 design changes from this baseline while preserving model-driven animation,
 Earth multiples, accessibility, and the responsive comparison views.
 
+On December 9, 2026 the owner raised the animation quality floor to the
+Antigravity update in `8cfb476dbb2071df61998682984381b135ed97fd`. Review the
+current gravity drawing, basketball animation and scene illustration modules
+before producing new scenes. Match their material depth, coherent lighting,
+expressive human performances, readable motion and contact detail. Choose
+visual techniques and scenarios for each topic while meeting this craft level.
+Follow the animation quality gate in docs/editorial-pipeline.md. Keep all
+measured trajectories, timings and outcomes faithful to the scientific model.
+
 On December 7, 2026 the owner revoked the explicit release approval rule and
 authorized end-to-end autonomous project operation, including production.
 Develop directly on protected main. Test and identify each public build by
