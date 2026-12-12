@@ -747,3 +747,36 @@
   cursor: progress;
   opacity: .62;
 }
+
+#daily .week {
+  border-top: 1px solid #ffffff55;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 3rem;
+  font-size: .9rem;
+}
+#daily .week ol {
+  display: flex;
+  gap: clamp(3px, 1vw, 14px);
+  margin: .7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+#daily .week li { text-align: center; font-size: .75rem }
+#daily .week b {
+  display: block;
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+  font-size: 1rem;
+  width: clamp(24px, 7vw, 32px);
+  aspect-ratio: 1;
+  line-height: clamp(22px, calc(7vw - 2px), 30px);
+  margin-top: .25rem;
+}
+#daily [aria-current="date"] b { border-color: #ffcf8b }
+#daily [data-solved="true"] b { background: #ffcf8b; color: #153e35 }
+#daily .tomorrow { flex: 1 1 235px; color: #ffcf8b }
+#daily .tomorrow strong { color: #faf7ef }

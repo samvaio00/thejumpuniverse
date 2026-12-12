@@ -35,3 +35,20 @@ test('every experiment has a cited answer linked to reproducible inputs', () => 
     expect(a.text).not.toMatch(/NaN|undefined|Infinity/);
   }
 });
+
+import { jumpPose, jumpPreparation, board, hipHeight, scale } from './longJump';
+test('the chalk mark is reachable on every dial step and modeled flight begins and ends at hip height', () => {
+  for (let i = 490; i <= 1471; i++) {
+    const g = i / 100;
+    const speed = Math.round(400 * Math.sqrt(g / 9.81)) / 100;
+    const { trial, success } = attempt('jump', g, speed);
+    const { min, max } = apparatus('jump', g);
+    if (!success || speed < min || speed > max || attempt('jump', g, max).trial.measure > 3.48)
+      throw Error('Jump control range at ' + g);
+    const land = jumpPose(trial, jumpPreparation + trial.duration);
+    expect(land.y).toBeCloseTo(hipHeight, 7);
+    expect(land.x).toBeCloseTo(board + (scale * speed ** 2 * Math.sin((70 * Math.PI) / 180)) / g, 7);
+    const peak = jumpPose(trial, jumpPreparation + trial.duration / 2);
+    expect(peak.y).toBeCloseTo(hipHeight - (scale * g * trial.duration ** 2) / 8);
+  }
+});

@@ -1,3 +1,4 @@
+import { longJump } from './longJump';
 import { earthGravity, gravityBounds, shot } from '../science/basketball';
 
 export { earthGravity, gravityBounds };
@@ -127,16 +128,10 @@ export const scenes = [
     intro: 'Sam has a favorite practice mark in the long-jump pit. The usual takeoff may miss it.',
     usual: 'Use the usual takeoff speed.', adapted: 'Scale takeoff speed while keeping the same angle.',
     metric: 'Distance to landing', unit: 'm',
-    science: 'The launch and landing reference points have equal height. At 35°, range is v² sin(2θ)/g. The Earth launch speed is 4 m/s. Scaling speed by √(g/g₀) restores the Earth range. The model tracks a point representing the jumper and excludes body rotation, drag and foot reach.',
+    science: 'The launch and landing reference points have equal height. At 35°, range is v² sin(2θ)/g. The Earth launch speed is 4 m/s. Scaling speed by √(g/g₀) restores the Earth range. The gold path tracks a point at the hip from takeoff to first contact. The crouch and recovery illustrate movement outside that flight. The model uses the same horizontal and vertical scale and excludes body rotation, drag and foot reach.',
     source: openstax + '4-3-projectile-motion',
     trial(g, adapted) {
-      const angle = 35 * Math.PI / 180;
-      const speed = 4 * Math.sqrt(adapted ? ratio(g) : 1);
-      const duration = 2 * speed * Math.sin(angle) / g;
-      return { duration, measure: speed * Math.cos(angle) * duration, setup: `${speed.toFixed(2)} m/s takeoff`, sample(t) {
-        const time = clamp(t, duration);
-        return point(speed * Math.cos(angle) * time, speed * Math.sin(angle) * time - .5 * g * time ** 2);
-      } };
+      return longJump(g, 4 * Math.sqrt(adapted ? ratio(g) : 1));
     },
   },
   {

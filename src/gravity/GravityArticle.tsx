@@ -1,3 +1,4 @@
+import { jumpPreparation, jumpRate } from './longJump';
 import Practice from './Practice';
 import DailyChallenge from './DailyChallenge';
 import { observeReading } from '../content/engagement';
@@ -11,7 +12,7 @@ import './gravity-article.css';
 const timeScale: Partial<Record<GravityScene['id'], number>> = {
   coffee: 0.3,
   step: 0.34,
-  jump: 0.62,
+  jump: jumpRate,
   tap: 1.7,
 };
 
@@ -137,12 +138,13 @@ const SceneComparison = memo(function SceneComparison({
     const duration = Math.max(trials[0].duration, trials[1].duration);
     const continuous = scene.id === 'swing';
     const steadyState = duration === 0;
+    const preparation = scene.id === 'jump' ? jumpPreparation : scene.id === 'shot' ? shotPreparation : 0;
     const cycle =
       scene.id === 'shot'
         ? shotPreparation + duration + shotReaction
         : steadyState
           ? 2.8
-          : Math.max(2.0, duration / speed + 1.15);
+          : Math.max(2.0, (duration + preparation) / speed + 1.15);
     const state = clock.current;
     if (state.gravity !== gravity || state.revision !== revision) {
       Object.assign(state, { gravity, revision, time: 0, manual: false });
@@ -173,7 +175,7 @@ const SceneComparison = memo(function SceneComparison({
           ? 'Illustrative motion'
           : Math.min(
               duration,
-              Math.max(0, (continuous ? at % loop : at) * speed - (scene.id === 'shot' ? shotPreparation : 0)),
+              Math.max(0, (continuous ? at % loop : at) * speed - preparation),
             ).toFixed(2) + ' s';
 
       if (needsResize) {
@@ -426,9 +428,9 @@ const SceneComparison = memo(function SceneComparison({
         >
           Full screen
         </button>
-        {(scene.id === 'coffee' || scene.id === 'shot') && (
+        {(scene.id === 'coffee' || scene.id === 'shot' || scene.id === 'jump') && (
           <button disabled={!ready} className="try-it" onClick={() => setPractice(true)}>
-            {scene.id === 'coffee' ? 'Catch the coffee' : 'Take the shot'}
+            {scene.id === 'coffee' ? 'Catch the coffee' : scene.id === 'jump' ? 'Try the jump' : 'Take the shot'}
           </button>
         )}
         <button disabled={!ready} onClick={share}>Copy link</button>
@@ -448,7 +450,7 @@ const SceneComparison = memo(function SceneComparison({
           {saved ? 'Saved ✓' : 'Save'}
         </button>
       </div>
-      {practice && (scene.id === 'coffee' || scene.id === 'shot') && (
+      {practice && (scene.id === 'coffee' || scene.id === 'shot' || scene.id === 'jump') && (
         <Practice initial={scene.id} gravity={gravity} onClose={() => setPractice(false)} />
       )}
       {copied && (
@@ -657,7 +659,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
           />
           {index === 0 && (
             <>
-              <DailyChallenge gravity={gravity} />
+              <DailyChallenge gravity={gravity} onGravity={change} />
               <section className="scene-directory" aria-label="All ten experiments">
                 <h2>All ten experiments</h2>
 

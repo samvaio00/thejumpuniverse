@@ -1,3 +1,4 @@
+import { board, hipHeight, scale, jumpPreparation, jumpRate } from './longJump';
 import { useRef, useEffect, useState } from 'react';
 import { apparatus, attempt, type Attempt } from './practice';
 import { earthGravity, scenes } from './scenes';
@@ -33,7 +34,12 @@ export default function Practice({
           Close
         </button>
       </header>
-      <Round key={id} id={id} gravity={gravity} next={() => choose(id === 'coffee' ? 'shot' : 'coffee')} />
+      <Round
+        key={id}
+        id={id}
+        gravity={gravity}
+        next={() => choose(id === 'coffee' ? 'shot' : id === 'shot' ? 'jump' : 'coffee')}
+      />
     </dialog>
   );
 }
@@ -50,6 +56,7 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [id]);
+  const jump = id === 'jump';
   const coffee = id === 'coffee';
   const result = attempt(id, gravity, value);
   const busy = phase === 'moving';
@@ -63,8 +70,12 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
     const el = canvas.current!;
     const ctx = el.getContext('2d')!;
     const trial = attempt(id, gravity, value).trial;
-    const stop = coffee ? trial.duration + 0.28 : shotPreparation + trial.duration + 0.46;
-    const rate = coffee ? 0.3 : 1;
+    const stop = coffee
+      ? trial.duration + 0.28
+      : jump
+        ? jumpPreparation + trial.duration + 0.6
+        : shotPreparation + trial.duration + 0.46;
+    const rate = coffee ? 0.3 : jump ? jumpRate : 1;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame: number | undefined;
     let time = phase === 'finished' ? stop : 0;
@@ -85,7 +96,8 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
           const old = attempt(id, gravity, last).trial;
           for (let i = 0; i <= 48; i++) {
             const { x, y } = old.sample((old.duration * i) / 48);
-            ctx.lineTo(90 + x * 51, 268 - y * 51);
+            if (jump) ctx.lineTo(board + x * scale, hipHeight - y * scale);
+            else ctx.lineTo(90 + x * 51, 268 - y * 51);
           }
         }
         ctx.stroke();
@@ -136,7 +148,13 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
           width={1200}
           height={750}
           role="img"
-          aria-label={coffee ? 'Jo’s coffee cup and dispenser' : 'Sam facing the basket'}
+          aria-label={
+            coffee
+              ? 'Jo’s coffee cup and dispenser'
+              : jump
+                ? 'Sam jumping toward the Earth mark'
+                : 'Sam facing the basket'
+          }
           onPointerDown={(e) => {
             if (coffee) {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -150,15 +168,18 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
       </div>
       <section>
         <h2 ref={heading} tabIndex={-1} id="practice-name">
-          {coffee ? 'Catch the coffee' : 'Take the shot'}
+          {coffee ? 'Catch the coffee' : jump ? 'Land on the mark' : 'Take the shot'}
         </h2>
         <p>
           {coffee
             ? 'Drag the cup or adjust its position. Aim within 2.2 cm of center.'
-            : 'Choose Sam’s speed at 50°. Cross the hoop plane within 5 cm of rim height on the way down.'}
+            : jump
+              ? 'Set Sam’s takeoff speed at 35°. Land within 3 cm of his Earth mark, 1.53 m away.'
+              : 'Choose Sam’s speed at 50°. Cross the hoop plane within 5 cm of rim height on the way down.'}
         </p>
         <p className="conditions">
-          {gravity.toFixed(2)} m/s²　·　{coffee ? '0.30× playback' : '4 m from the basket'}
+          {gravity.toFixed(2)} m/s²　·　
+          {coffee ? '0.30× playback' : jump ? '0.62× playback' : '4 m from the basket'}
         </p>
         <label htmlFor="practice-value">
           {setup.label}
@@ -196,9 +217,11 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
               }
             }}
           >
-            {coffee ? 'Pour' : 'Shoot'}
+            {coffee ? 'Pour' : jump ? 'Jump' : 'Shoot'}
           </button>
-          <button onClick={next}>{coffee ? 'Try basketball' : 'Try coffee'} →</button>
+          <button onClick={next}>
+            {coffee ? 'Try basketball' : jump ? 'Try coffee' : 'Try long jump'} →
+          </button>
         </div>
         <p role="status">
           {phase === 'finished'

@@ -139,8 +139,10 @@ try {
     await expect(staticPage.locator('img.still')).toHaveCount(20);
     await expect(staticPage.locator('.master')).toBeHidden();
     await staticPage.close();
-    // Check both practice modes, with an immediate result for reduced motion.
+    // Check all three practice modes, with an immediate result for reduced motion.
     const hands=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    // Fix the puzzle so neither endpoint solves it, even during a midnight CI run.
+    await hands.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await hands.goto(base+'/');
     await hands.getByRole('button',{name:'Try the pour',exact:false}).click();
     const round=hands.getByRole('dialog');
@@ -153,8 +155,27 @@ try {
     await round.getByRole('slider').fill('5.74');
     await round.getByRole('button',{name:'Shoot',exact:true}).click();
     await expect(round.getByRole('status')).toContainText('On target');
+    await round.getByText('Try long jump',{exact:false}).click();
+    const jump = round.getByRole('button',{name:'Jump',exact:true});
+    await jump.click();
+    await expect(round.getByRole('status')).toContainText('past the mark');
+    await round.getByRole('slider').fill('3.26');
+    await jump.click();
+    await expect(round.getByRole('status')).toContainText('On the mark');
     await hands.keyboard.press('Escape');
     await expect(round).toHaveCount(0);
+    const today = Math.floor(await hands.evaluate(() => Date.now()) / 86400000);
+    await hands.evaluate(day => localStorage.setItem('jump:daily:gravity',String(day)),today);
+    await hands.reload();
+    await expect(hands.locator('#daily .week')).toContainText('1 of 7');
+    const dial = hands.locator('[data-master-parameter]');
+    for (const value of ['4.9', '14.71']) {
+      await dial.fill(value);
+      await hands.getByText('Show a matching setting').click();
+      await expect(hands.locator('#daily [role=status]')).toContainText('Solved today');
+    }
+    await hands.getByText('Clear challenge history').click();
+    await expect(hands.locator('#daily .week')).toContainText('0 of 7');
     await hands.close();
     console.log('Practice, static comparisons and ten cited gravity answers verified.');
     // Check the smallest touch layout with both animation tracks and individual zoom.

@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
-import { daily, today } from './daily';
+import { daily, today, solvedWeek } from './daily';
 
 const key = 'jump:daily:gravity';
-export default function DailyChallenge({ gravity }: { gravity: number }) {
+export default function DailyChallenge({
+  gravity,
+  onGravity,
+}: {
+  gravity: number;
+  onGravity: (g: number) => void;
+}) {
   const [day, setDay] = useState<number>();
-  const [complete, setComplete] = useState(false);
+  const [days, setDays] = useState<number[]>([]);
   const [feedback, setFeedback] = useState('');
-  const [stored, setStored] = useState(false);
+
   useEffect(() => {
     const refresh = () => setDay(today());
     refresh();
@@ -19,20 +25,24 @@ export default function DailyChallenge({ gravity }: { gravity: number }) {
   }, []);
   useEffect(() => {
     setFeedback('');
-    setComplete(false);
-    setStored(false);
     if (!day) return;
-    try {
-      if (localStorage.getItem(key) === String(day)) {
-        setComplete(true);
-        setStored(true);
+    function refreshHistory(event?: StorageEvent) {
+      if (event && event.key !== null && event.key !== key) return;
+      try {
+        setDays(solvedWeek(localStorage.getItem(key), day!));
+      } catch {
+        setDays((previous) => solvedWeek(previous.join(','), day!));
       }
-    } catch {}
+    }
+    refreshHistory();
+    window.addEventListener('storage', refreshHistory);
     if (location.hash === '#daily')
       requestAnimationFrame(() => document.getElementById('daily')?.scrollIntoView());
+    return () => window.removeEventListener('storage', refreshHistory);
   }, [day]);
   useEffect(() => setFeedback(''), [gravity]);
   if (!day) return <section id="daily" aria-label="Daily experiment" />;
+  const complete = days.includes(day);
   const puzzle = daily(day);
   const result = puzzle.evaluate(gravity);
   function check() {
@@ -41,17 +51,21 @@ export default function DailyChallenge({ gravity }: { gravity: number }) {
       return;
     }
     setFeedback('You found it at ' + gravity.toFixed(2) + ' m/s²!');
-    setComplete(true);
+    const updated = solvedWeek([...days, day].join(','), day!);
+    setDays(updated);
     try {
-      localStorage.setItem(key, String(day));
-      setStored(true);
+      localStorage.setItem(key, updated.join(','));
     } catch {}
   }
   return (
     <section id="daily" aria-labelledby="daily-heading">
       <div className="issue">
         Daily challenge　/　
-        {new Date(day * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
+        {new Date(day * 86400000).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          timeZone: 'UTC',
+        })}
       </div>
       <h2 id="daily-heading">{puzzle.title}</h2>
       <p>
@@ -72,27 +86,56 @@ export default function DailyChallenge({ gravity }: { gravity: number }) {
         <a href={'#' + puzzle.scene.id}>Watch the scene</a>
       </div>
       <p role="status">
-        {feedback} {complete && 'Solved today. A new question arrives at midnight UTC.'}
+        {feedback ||
+          (complete && (result.close ? 'Solved today!' : 'You solved this earlier. The dial has moved.'))}
       </p>
+      {complete && !result.close && (
+        <button className="forget" onClick={() => onGravity(puzzle.solution)}>
+          Show a matching setting
+        </button>
+      )}
       <details>
         <summary>Give me a hint</summary>
         {puzzle.hint}{' '}
         {['coffee', 'shot', 'bike'].includes(puzzle.scene.id) &&
           'A negative offset means short of the target or below it.'}
       </details>
-      {stored && (
+      <div className="week">
+        <div>
+          <span>{days.length} of 7 days solved</span>
+          <ol aria-label="Last seven days in UTC">
+            {Array.from({ length: 7 }, (_, i) => {
+              const date = day - 6 + i;
+              const solved = days.includes(date);
+              const label = new Date(date * 86400000).toLocaleDateString('en-US', {
+                weekday: 'short',
+                timeZone: 'UTC',
+              });
+              return (
+                <li key={date} data-solved={solved} aria-current={i === 6 ? 'date' : undefined}>
+                  <span>{label}</span>
+                  <b aria-label={solved ? 'Solved' : 'Unsolved'}>{solved ? '✓' : '·'}</b>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <div className="tomorrow">
+          Tomorrow at 00:00 UTC<strong>{daily(day + 1).title}</strong>
+        </div>
+      </div>
+      {days.length > 0 && (
         <button
           className="forget"
           onClick={() => {
             try {
               localStorage.removeItem(key);
             } catch {}
-            setComplete(false);
-            setStored(false);
+            setDays([]);
             setFeedback('');
           }}
         >
-          Clear today’s result
+          Clear challenge history
         </button>
       )}
     </section>

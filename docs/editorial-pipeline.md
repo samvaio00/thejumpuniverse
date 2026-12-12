@@ -163,3 +163,9 @@ with `python3 -m http.server 3142 --bind 127.0.0.1 -d dist-public` and run
 `node scripts/capture-gravity-stills.mjs`. Inspect the ten paired JPEGs
 for framing and accuracy, stop the server, then rebuild and test. These
 frames supply the directory and the comparisons without JavaScript.
+
+The long jump uses the same speed and angle model in the comparison,
+practice, and worked answer. Measure flight from release to contact, keeping
+the wind-up and recovery outside that clock. The daily puzzle records up to
+seven solved UTC dates in the browser. Keep previous single-date results
+readable and allow readers to clear them or revisit a matching dial setting.

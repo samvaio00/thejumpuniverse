@@ -1,3 +1,4 @@
+import { longJump } from './longJump';
 import { scenes, earthGravity, type SceneId } from './scenes';
 
 type Entry = {
@@ -6,6 +7,15 @@ type Entry = {
   gravity: number;
   answer: (usual: string, earth: string) => string;
 };
+function flight(g: number) {
+  const trial = longJump(g, 4);
+  return (
+    trial.sample(trial.duration / 2).y.toFixed(2) +
+    ' m above takeoff in a flight lasting ' +
+    trial.duration.toFixed(2) +
+    ' s'
+  );
+}
 const entries: Entry[] = [
   {
     id: 'scale',
@@ -19,7 +29,7 @@ const entries: Entry[] = [
     question: 'Would you jump twice as high in half gravity?',
     gravity: 4.9,
     answer: (a, b) =>
-      `Yes, if you leave the ground at the same vertical speed and ignore air resistance. Half the gravity doubles peak height above takeoff and time in the air. With a 4 m/s launch at 35° and a level landing, the horizontal range rises from ${b} m on Earth to about ${a} m at 4.90 m/s².`,
+      `Yes, if you leave the ground at the same vertical speed and ignore air resistance. Half the gravity doubles peak height above takeoff and time in the air. At 4 m/s and 35°, Sam reaches ${flight(earthGravity)} on Earth. At 4.90 m/s² he reaches ${flight(4.9)}. For a level landing, the range rises from ${b} m to ${a} m. Try adjusting his takeoff speed to land on the Earth mark.`,
   },
   {
     id: 'coffee',

@@ -12,9 +12,19 @@ const goals = [
   ['bike', 'Where does Jo stop?', 'm from the line', 'With more grip available, Jo can stop sooner.'],
   ['tap', 'Can you time the glass?', 's to fill 250 mL', 'A stronger pull drives water out faster.'],
   ['jump', 'Can Sam reach the mark?', 'm to landing', 'Leave Sam in the air longer to carry him farther.'],
-  ['door', 'Can you tune the cupboard?', 'N·m of net torque', 'Increasing gravity strengthens the counterweight.'],
+  [
+    'door',
+    'Can you tune the cupboard?',
+    'N·m of net torque',
+    'Increasing gravity strengthens the counterweight.',
+  ],
   ['shot', 'Can you place the ball?', 'm from rim height', 'A stronger pull bends the path downward.'],
-  ['step', 'How fast does Maya land?', 'm/s at contact', 'Landing speed scales with the square root of gravity.'],
+  [
+    'step',
+    'How fast does Maya land?',
+    'm/s at contact',
+    'Landing speed scales with the square root of gravity.',
+  ],
   [
     'spring',
     'How far does the bag drop?',
@@ -50,4 +60,16 @@ export function daily(day: number) {
     };
   }
   return { scene, title, hint, solution, target: describe(target), tolerance, evaluate };
+}
+
+// The previous one-day format is a single number and remains readable.
+export function solvedWeek(raw: string | null, day: number) {
+  return [
+    ...new Set(
+      (raw ?? '')
+        .split(',')
+        .map(Number)
+        .filter((value) => Number.isInteger(value) && value > day - 7 && value <= day),
+    ),
+  ].sort((a, b) => a - b);
 }

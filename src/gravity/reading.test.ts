@@ -43,3 +43,10 @@ test('daily challenges rotate, fit dial steps and give the correct feedback', ()
   }
   expect(ids.size).toBe(10);
 });
+
+import { solvedWeek } from './daily';
+test('last seven UTC days migrate, drop stale results and count repeat solves once', () => {
+  expect(solvedWeek('21000',21001)).toEqual([21000]);
+  expect(solvedWeek('20993,20994,21000,21000,21001,invalid',21000)).toEqual([20994,21000]);
+  expect(solvedWeek(null,21000)).toEqual([]);
+});

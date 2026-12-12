@@ -1,10 +1,17 @@
+import { longJump } from './longJump';
 import { launch, speedForRim, earthGravity } from '../science/basketball';
 import { scenes, type Trial } from './scenes';
-export type Attempt = 'coffee' | 'shot';
+export type Attempt = 'coffee' | 'shot' | 'jump';
 
 export function apparatus(id: Attempt, g: number) {
   if (id === 'coffee')
     return { min: 7, max: 25, step: 0.1, start: 13.8, unit: 'cm', label: 'Cup position', precision: 1 };
+  if (id === 'jump') {
+    // Keep the farthest possible landing inside the pit at every gravity.
+    const max = Math.min(6, Math.floor(100 * Math.sqrt((3.48 * g) / Math.sin((70 * Math.PI) / 180))) / 100);
+    const min = Math.max(2.5, Math.ceil(100 * Math.sqrt((0.65 * g) / Math.sin((70 * Math.PI) / 180))) / 100);
+    return { min, max, step: 0.01, start: 4, unit: 'm/s', label: 'Takeoff speed', precision: 2 };
+  }
   const v = speedForRim(g);
   // Keep the ball above ground at the rim plane, even for the weakest launch.
   const min = Math.ceil(0.8 * v * 10) / 10,
@@ -38,6 +45,20 @@ export function attempt(id: Attempt, g: number, value: number) {
             (measure > 0 ? 'past' : 'short of') +
             ' center. ' +
             (success ? '' : measure > 0 ? 'Slide right.' : 'Slide left.'),
+    };
+  }
+  if (id === 'jump') {
+    const trial = longJump(g, value);
+    const error = 100 * (trial.measure - longJump(earthGravity, 4).measure);
+    const success = Math.abs(error) <= 3;
+    const distance = Math.abs(error).toFixed(1) + ' cm ' + (error > 0 ? 'past' : 'short of') + ' the mark.';
+    return {
+      trial,
+      success,
+      message:
+        (success ? 'On the mark! ' : '') +
+        (Math.abs(error) < 0.05 ? 'Dead center.' : distance) +
+        (success ? '' : error > 0 ? ' Ease off.' : ' Add speed.'),
     };
   }
   const ball = launch(g, value);

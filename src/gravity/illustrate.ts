@@ -1,3 +1,4 @@
+import { paintJump } from './jumpAnimation';
 import { drawCoffee } from './pour';
 import { paintBasketball } from './basketballAnimation';
 import {
@@ -727,89 +728,6 @@ function drawSpring(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, rev
 /* -------------------------------------------------------------------------- */
 /* 08 · LONG JUMP                                                             */
 /* -------------------------------------------------------------------------- */
-function drawJump(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, seconds: number) {
-  const map = (x: number, y: number): Pair => [76 + x * 106, 256 - y * 106];
-  const [earthMarkX] = map(earth.measure, 0);
-  const [landX] = map(trial.measure, 0);
-  const tClamped = Math.min(seconds, trial.duration);
-  const landed = seconds >= trial.duration;
-  const afterLand = Math.max(0, seconds - trial.duration);
-  const progress = clamp01(seconds / Math.max(0.01, trial.duration));
-  const p = trial.sample(tClamped);
-  const [sx, sy] = map(p.x, p.y);
-
-  // Takeoff board & shaded sand pit
-  c.fillStyle = palette.creamWarm;
-  c.fillRect(58, 255, 22, 7);
-  const gSand = c.createLinearGradient(0, 255, 0, 278);
-  gSand.addColorStop(0, 'rgba(232, 200, 142, 0.92)');
-  gSand.addColorStop(1, 'rgba(186, 149, 92, 0.92)');
-  c.fillStyle = gSand;
-  c.fillRect(82, 255, 366, 22);
-  strokePath(c, [[52, 255], [452, 255]], palette.ink, 2.2);
-
-  // Earth chalk target flag cleanly above Sam's head
-  strokePath(c, [[earthMarkX, 150], [earthMarkX, 276]], palette.creamWarm, 2, [5, 4]);
-  const wave = Math.sin(seconds * 5) * 1.8;
-  fillPath(c, `M${earthMarkX} 150 L${earthMarkX + 19} ${156 + wave} L${earthMarkX} 162 Z`, palette.coral);
-  badge(c, 'Earth mark', earthMarkX, 134, 'rgba(24, 48, 42, 0.86)', palette.creamWarm);
-
-  // Earth reference dashed ribbon
-  strokePath(c, sampleArc(earth, map), 'rgba(255, 247, 223, 0.48)', 1.8, [5, 5]);
-
-  // Luminous progressive flight ribbon
-  const activePts = sampleArc(trial, map, tClamped, 44);
-  glowRibbon(c, activePts, palette.goldBright, palette.goldGlow, 2.6);
-
-  for(let t=.1;t<tClamped;t+=.1){
-    const pos=trial.sample(t), [x,y]=map(pos.x,pos.y);
-    c.fillStyle='#fff5cf';
-    c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();
-  }
-  // Altitude-responsive ground shadow
-  const airFrac = clamp01(p.y / 0.6);
-  contactShadow(c, sx, 260, 23 * (1 - airFrac * 0.45), 4.5, 0.32 * (1 - airFrac * 0.55));
-
-  // Landing crater & explosive golden sand spray on touchdown!
-  if (landed) {
-    c.save();
-    c.fillStyle = 'rgba(130, 96, 48, 0.55)';
-    c.beginPath();
-    c.ellipse(landX, 259, 18, 4, 0, 0, Math.PI * 2);
-    c.fill();
-    if (afterLand < 0.85) {
-      const sp = easeOutCubic(afterLand / 0.65);
-      c.globalAlpha = clamp01(1 - afterLand / 0.82);
-      for (let i = 0; i < 11; i++) {
-        const a = -Math.PI * (0.08 + (i / 10) * 0.84);
-        const d = 10 + sp * (24 + (i % 3) * 10);
-        const px = landX + Math.cos(a) * d;
-        const py = 256 + Math.sin(a) * d + sp * sp * 18;
-        c.fillStyle = i % 2 === 0 ? '#f5dca4' : '#d6ae69';
-        c.beginPath();
-        c.arc(px, py, 2.4 * (1 - sp * 0.35), 0, Math.PI * 2);
-        c.fill();
-      }
-    }
-    c.restore();
-  }
-
-  const diff = trial.measure - earth.measure;
-  const isOnMark = Math.abs(diff) < 0.03;
-  drawSam(c, sx, sy, {
-    mood: landed ? (isOnMark ? 'happy' : 'surprised') : 'neutral',
-    airborne: landed ? 0 : Math.sin(progress * Math.PI),
-    crouch: landed ? Math.sin(Math.PI*clamp01(afterLand/.38)) * .85 : 0,
-    lean: landed ? .32*Math.sin(Math.PI*clamp01(afterLand/.38)) : .18*Math.cos(progress*Math.PI/2),
-    showShadow: false,
-  });
-
-  if (landed && !isOnMark) {
-    measureBracketH(c, earthMarkX, landX, 284, `${diff > 0 ? '+' : ''}${diff.toFixed(2)} m`);
-  }
-
-}
-
 /* -------------------------------------------------------------------------- */
 /* 09 · GRAVITY-FED WATER TAP                                                 */
 /* -------------------------------------------------------------------------- */
@@ -1138,7 +1056,7 @@ export function illustrate(
   const earth = scene.trial(earthGravity, false);
   c.save();
   // Fill the frame with the apparatus while keeping the same scale in both views.
-  const zoom = {swing:1.07, jump:1.06, step:1.08, scale:1.09, spring:1.05, door:1.06, coffee:1.04, tap:1.03, bike:1, shot:1}[scene.id];
+  const zoom = {swing:1.07, jump:1, step:1.08, scale:1.09, spring:1.05, door:1.06, coffee:1.04, tap:1.03, bike:1, shot:1}[scene.id];
   c.translate(240, 155);
   c.scale(zoom, zoom);
   c.translate(-240, -155);
@@ -1165,7 +1083,7 @@ export function illustrate(
       drawSpring(c, trial, earth, reveal);
       break;
     case 'jump':
-      drawJump(c, trial, earth, seconds);
+      paintJump(c, trial, earth, seconds);
       break;
     case 'tap':
       drawTap(c, trial, earth, seconds);
