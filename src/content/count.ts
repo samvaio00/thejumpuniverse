@@ -1,3 +1,4 @@
+import { topics } from './poll';
 import type { Database } from '../newsletter/service';
 import catalog from '../../config/articles.json';
 
@@ -12,7 +13,16 @@ export async function recordReading(request: Request, db?: Database) {
     rest.length ||
     url.search ||
     !catalog.articles.some((a) => a.slug === slug) ||
-    !['opened', 'dial', 'explored', 'expanded', 'prediction', 'attempted', 'daily'].includes(action)
+    ![
+      'opened',
+      'dial',
+      'explored',
+      'expanded',
+      'prediction',
+      'attempted',
+      'daily',
+      ...Object.keys(topics).map((k) => 'vote-' + k),
+    ].includes(action)
   )
     return new Response(null, { status: 404 });
   if (!db) return new Response(null, { status: 503 });

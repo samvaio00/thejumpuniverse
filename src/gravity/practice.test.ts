@@ -52,3 +52,17 @@ test('the chalk mark is reachable on every dial step and modeled flight begins a
     expect(peak.y).toBeCloseTo(hipHeight - (scale * g * trial.duration ** 2) / 8);
   }
 });
+
+import {readBook,stamp} from './stamps';
+import {cyclingPose} from './cyclist';
+test('the passport preserves a personal best and ignores invalid browser records',()=>{
+  const first = stamp({},'jump',{tries:2,g:6.5,value:3.26});
+  expect(stamp(first,'jump',{tries:3,g:6.5,value:3.26})).toBe(first);
+  expect(readBook(JSON.stringify(first))).toEqual(first);
+  expect(readBook('{"jump":{"g":0,"value":4,"tries":1}}')).toEqual({});
+  expect(readBook('malformed')).toEqual({});
+});
+test('a braking rider keeps the shoe on the pedal then plants it at the road surface',()=>{
+  expect(cyclingPose(.3,1).foot).toEqual([-10,-5]);
+  expect(cyclingPose(1.3,1).foot[1]+3).toBe(18);
+});

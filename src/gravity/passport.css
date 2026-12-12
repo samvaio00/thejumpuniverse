@@ -1,0 +1,113 @@
+.passport {
+  padding: clamp(16px, 3vw, 34px);
+  border: 1px solid #bcb6a4;
+  background: #f3eddd;
+  margin: 1.2rem 0;
+  color: #193a32;
+  scroll-margin-top: 145px;
+}
+.passport-head,
+.stamps a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.passport-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.gravity-experience .passport h2,
+.worksheet h3 {
+  font: 400 clamp(1.9rem, 4vw, 3rem) / 1 Georgia;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.passport-head span {
+  font-weight: 650;
+  color: #923c21;
+}
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.stamps a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 650;
+  border-block: 1px solid #b9b098;
+  padding: 14px 0;
+}
+.stamps a:hover {
+  color: #94351e;
+}
+.stamps small {
+  display: block;
+  font-weight: 450;
+  font-size: 0.88rem;
+  margin-top: 4px;
+}
+.stamps span {
+  font: italic 1.32rem Georgia;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px dashed #996142;
+  border-radius: 50%;
+  color: #874223;
+}
+.stamps [data-won='true'] span {
+  background: #215444;
+  color: #fff4ce;
+  border: 4px double #eee4c9;
+}
+.worksheet {
+  margin-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.worksheet article {
+  border-top: 1px solid #afa992;
+  margin: 1rem 0;
+}
+.worksheet button,
+.practice .card-download {
+  font: 600 0.9rem system-ui;
+  color: #244c40;
+  border: 1px solid #244c4077;
+  background: transparent;
+  padding: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+@media (max-width: 850px) {
+  .stamps {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .stamps a + a {
+    border-top: 0;
+  }
+}
+@media print {
+  body:not(.worksheet-mode) .passport,
+  .worksheet-mode *:not(:has(.worksheet), .worksheet, .worksheet *) {
+    display: none !important;
+  }
+  .worksheet-mode :has(.worksheet) {
+    display: contents !important;
+  }
+  .worksheet-mode .worksheet {
+    display: block !important;
+    color: #111;
+    font: 12pt/1.25 Georgia;
+  }
+  .worksheet-mode .worksheet :is(button, details) {
+    display: none !important;
+  }
+  .worksheet-mode .worksheet article {
+    break-inside: avoid;
+  }
+}

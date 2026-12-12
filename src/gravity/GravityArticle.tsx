@@ -1,3 +1,5 @@
+import { NextWorld, Predict } from './NextWorld';
+import Passport from './Passport';
 import { jumpPreparation, jumpRate } from './longJump';
 import Practice from './Practice';
 import DailyChallenge from './DailyChallenge';
@@ -594,7 +596,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
         <p>These readings show 6.50 m/s². Enable JavaScript to change gravity or play the scenes.</p>
         <style>
           {
-            '.gravity-experience :is(.master,.picture .stage,.expand-animation,.tools,.challenge,.invite){display:none}'
+            '.gravity-experience :is(.master,.picture .stage,.expand-animation,.tools,.challenge,.invite,.passport){display:none}'
           }
         </style>
       </noscript>
@@ -659,7 +661,6 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
           />
           {index === 0 && (
             <>
-              <DailyChallenge gravity={gravity} onGravity={change} />
               <section className="scene-directory" aria-label="All ten experiments">
                 <h2>All ten experiments</h2>
 
@@ -673,6 +674,8 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
                   ))}
                 </nav>
               </section>
+              <Passport gravity={gravity} />
+              <DailyChallenge gravity={gravity} onGravity={change} />
               <aside className="challenge">
                 <h2>Before Sam jumps…</h2>
                 <p>At half gravity, with the same takeoff, how far will he go?</p>
@@ -705,6 +708,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
               </a>
             </>
           )}
+          {index === 1 && <Predict change={change}/> }
           {index === 8 && (
             <aside className="challenge">
               <h2>Can you balance the door?</h2>
@@ -720,6 +724,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
           )}
         </Fragment>
       ))}
+      <NextWorld />
       <section id="world" className="recap">
         <h2>Your world at {(gravity / earthGravity).toFixed(2)}× Earth</h2>
         {orderedScenes

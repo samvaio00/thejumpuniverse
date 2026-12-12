@@ -1,3 +1,4 @@
+import { downloadCard } from './stamps';
 import { board, hipHeight, scale, jumpPreparation, jumpRate } from './longJump';
 import { useRef, useEffect, useState } from 'react';
 import { apparatus, attempt, type Attempt } from './practice';
@@ -59,6 +60,10 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
   const jump = id === 'jump';
   const coffee = id === 'coffee';
   const result = attempt(id, gravity, value);
+  const won = phase === 'finished' && result.success;
+  useEffect(()=>{
+    if(won) window.dispatchEvent(new CustomEvent('jump-stamp',{detail:{id,result:{g:gravity,value,tries}}}));
+  },[won,id,gravity,value,tries]);
   const busy = phase === 'moving';
   const change = (n: number) => {
     if (busy) return;
@@ -234,6 +239,7 @@ function Round({ id, gravity, next }: { id: Attempt; gravity: number; next: () =
                   : `Last try at ${last.toFixed(setup.precision)} ${setup.unit} · ${attempt(id, gravity, last).message}`
                 : 'You can try as often as you like.'}
         </p>
+        {won && <button className="card-download" onClick={()=>downloadCard(canvas.current!,id,{g:gravity,value,tries})}>Stamp earned · Download card</button>}
       </section>
     </div>
   );

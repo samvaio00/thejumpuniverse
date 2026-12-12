@@ -174,3 +174,11 @@
 .gravity-experience #practice-name:focus {
   outline: none;
 }
+
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 700px) {
+  .practice .card-download {
+    position: absolute;
+    top: clamp(12px, 2vw, 26px);
+    right: 106px;
+  }
+}

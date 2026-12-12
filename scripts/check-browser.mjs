@@ -143,8 +143,8 @@ try {
     const hands=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
     // Fix the puzzle so neither endpoint solves it, even during a midnight CI run.
     await hands.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
-    await hands.goto(base+'/');
-    await hands.getByRole('button',{name:'Try the pour',exact:false}).click();
+    await hands.goto(base+'/articles/gravity/');
+    await hands.getByRole('button',{name:'Catch the coffee',exact:true}).click();
     const round=hands.getByRole('dialog');
     await round.getByRole('button',{name:'Pour',exact:true}).click();
     await expect(round.getByRole('status')).toContainText('Missed');
@@ -162,7 +162,23 @@ try {
     await round.getByRole('slider').fill('3.26');
     await jump.click();
     await expect(round.getByRole('status')).toContainText('On the mark');
+    const earned = hands.waitForEvent('download');
+    await round.getByText('Download card',{exact:false}).click();
+    assert.equal((await earned).suggestedFilename(),'jump-jump.png');
     await hands.keyboard.press('Escape');
+    const passport=hands.locator('#passport');
+    await expect(passport).toContainText('3 / 3');
+    await hands.reload();
+    await expect(passport).toContainText('3 / 3');
+    await hands.getByText('Classroom worksheet').click();
+    await expect(passport.locator('.worksheet article')).toHaveCount(3);
+    await hands.getByText('Surprise me').click();
+    assert.ok(catalog.articles.find(a=>a.slug==='gravity').sceneIds.includes(new URL(hands.url()).hash.slice(1)));
+    await hands.getByText('Clear stamps').click();
+    await expect(passport).toContainText('0 / 3');
+    await hands.getByText('Past the line',{exact:true}).click();
+    await hands.getByText('Next prediction').click();
+    await expect(hands.getByText('About 1.41× as long')).toBeVisible();
     await expect(round).toHaveCount(0);
     const today = Math.floor(await hands.evaluate(() => Date.now()) / 86400000);
     await hands.evaluate(day => localStorage.setItem('jump:daily:gravity',String(day)),today);

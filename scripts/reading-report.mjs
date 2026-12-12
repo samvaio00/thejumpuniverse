@@ -1,6 +1,8 @@
+import { setGlobalProxyFromEnv } from 'node:http';
 import { sign } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
+setGlobalProxyFromEnv();
 const key = await readFile('/workspace/shared/jump-report.pem');
 const time = String(Date.now());
 const signature = sign(null, Buffer.from('jump-report-v1:' + time), key).toString('base64');

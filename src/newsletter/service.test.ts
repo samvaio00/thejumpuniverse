@@ -149,3 +149,12 @@ it('protects aggregate reports, rejects expired proof and excludes identities an
   expect(data.events).toEqual([{day:expect.any(String),article:'gravity',action:'opened',total:3}]);
   expect(data.campaigns).toEqual([{slug:'gravity',created_at:100,state:null,total:0}]);
 });
+
+it('accepts only defined topic choices and respects privacy signals',async()=>{
+  const {env,sql}=fixture();
+  const vote=(topic:string,extra={})=>recordReading(new Request('https://thejumpuniverse.com/api/reading/gravity/vote-'+topic,{method:'POST',headers:{Origin:'https://thejumpuniverse.com',...extra}}),env.NEWSLETTER_DB);
+  expect((await vote('air',{'Sec-GPC':'1'})).status).toBe(404);
+  expect((await vote('unknown')).status).toBe(404);
+  expect((await vote('sound')).status).toBe(204);
+  expect(sql.prepare('SELECT action,total FROM reading_totals').all()).toEqual([{action:'vote-sound',total:1}]);
+});

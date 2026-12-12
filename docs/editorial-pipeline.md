@@ -169,3 +169,15 @@ practice, and worked answer. Measure flight from release to contact, keeping
 the wind-up and recovery outside that clock. The daily puzzle records up to
 seven solved UTC dates in the browser. Keep previous single-date results
 readable and allow readers to clear them or revisit a matching dial setting.
+
+## Return visits and operations
+
+The Monday publication task checks demand and the last private readership
+report. The Tuesday growth review runs at 9 a.m. Chicago time. A separate
+4 p.m. Chicago health check watches production, pending campaigns, releases
+and scheduled work. Verify actual run outcomes before reporting success.
+Keep a working daily challenge and visible directory on each new homepage.
+Scope passport records, challenge links and worksheets to their own models.
+When an issue ships, retire its choice from future polls and keep past vote
+totals distinct. Votes are approximate signals, not authenticated ballots.
+Never share a visitor's card automatically.

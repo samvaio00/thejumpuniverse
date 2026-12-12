@@ -1,3 +1,4 @@
+import { cyclist } from './cyclist';
 import { paintJump } from './jumpAnimation';
 import { drawCoffee } from './pour';
 import { paintBasketball } from './basketballAnimation';
@@ -245,15 +246,16 @@ function drawStep(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   // Samples every 65 ms at constant horizontal speed.
   for (let t=.065;t<tClamped;t+=.065) {
     c.fillStyle='#ffdf94';
-    c.beginPath();c.arc(212+155*t,groundY-trial.sample(t).y*pxPerMeter,3,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(224+155*t,groundY-trial.sample(t).y*pxPerMeter,3,0,Math.PI*2);c.fill();
   }
   const p = trial.sample(tClamped);
-  const mayaX = 212 + 155 * tClamped;
+  const mayaX = 224 + 155 * tClamped;
   const mayaFeetY = groundY - p.y * pxPerMeter;
   const airFrac = clamp01(p.y / 0.5);
   contactShadow(c, mayaX, groundY + 2, 23 * (1 - airFrac * 0.45), 4.5, 0.34 * (1 - airFrac * 0.5));
 
-  const landingSquash = landed ? Math.sin(Math.PI * clamp01(afterLanding/.24)) * clamp01(impactRatio * 0.72) : 0;
+  const landingSquash = easeSmooth(afterLanding/.065)*(1-easeSmooth((afterLanding-.065)/.21))*clamp01(impactRatio*.8);
+  const balance = easeSmooth(progress/.6)*(1-easeSmooth(afterLanding/.25));
   const mood: Mood = !landed
     ? 'neutral'
     : Math.abs(impactRatio - 1) < 0.03
@@ -266,8 +268,9 @@ function drawStep(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
     mood,
     facing: 1,
     crouch: landingSquash,
-    stride: landed ? 0.1 : Math.sin(progress * Math.PI) * 0.65,
-    ponytailAngle: landed ? -0.15 : -0.68 * progress,
+    stride: landed ? 0 : .32*Math.sin(progress*Math.PI),
+    ponytailAngle: landed ? -.68*Math.cos(afterLanding*29)*Math.exp(-afterLanding*12) : -.68 * progress,
+    balance,
     armMode: landed ? 'relaxed' : 'balance',
   });
 
@@ -296,7 +299,7 @@ function drawStep(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   c.fill();
   const earthTickY = gTop + gH - 4 - (earth.measure / maxV) * (gH - 8);
   strokePath(c, [[gx - 15, earthTickY], [gx + 15, earthTickY]], palette.creamWarm, 2.2);
-  badge(c, `${trial.measure.toFixed(2)} m/s`, gx - 4, gTop - 13);
+  badge(c, `${curV.toFixed(2)} m/s`, gx - 4, gTop - 13);
   c.restore();
 
 
@@ -317,7 +320,7 @@ function drawBike(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   const startX = stopX + startPos * pxPerMeter;
   const endX = stopX + endPos * pxPerMeter;
   const stopped = seconds >= trial.duration;
-  const afterStop = Math.max(0, seconds - trial.duration);
+
   const speedRatio = clamp01(1 - tClamped / Math.max(0.01, trial.duration));
   const currentSpeed = 5 * speedRatio;
   const overshoot = trial.measure;
@@ -410,40 +413,7 @@ function drawBike(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, secon
   strokePath(c, [[bikeX - 9, wheelY - 34], [bikeX - 3, wheelY - 34], [bikeX - 6, wheelY - 25]], '#d6dbd2', 3);
   strokePath(c, [[bikeX - 35, wheelY - 29], [bikeX - 22, wheelY - 29]], palette.ink, 4.5);
 
-  // Shaded Jo riding & leaning back under braking
-  const leanBack = .19*easeSmooth(seconds/.13)*(1-easeSmooth(afterStop/.26));
-  c.save();
-  c.translate(bikeX - 28, wheelY - 29);
-  c.rotate(-leanBack);
-  // Far leg, pedal and shoe. The rider coasts under braking.
-  strokePath(c, [[-2,0], [14,10], [3,24]], '#293e46',6);
-  strokePath(c, [[3,24],[10,25]],'#eadebe',3);
-  strokePath(c, [[10,28],[17,28]],'#fff3d2',4);
-  strokePath(c, [[0, 2], [9, 14], [10, 28]], '#183338', 6.8);
-  strokePath(c, [[-1, 0], [11, -24]], palette.teal, 13.5);
-  strokePath(c, [[1, -2], [12, -23]], palette.tealLight, 3);
-  // Fluttering sunlit scarf
-  if (speedRatio > 0.06) {
-    const fl = Math.sin(seconds * 20) * 3.5;
-    strokePath(c, [[7, -22], [-7 - speedRatio * 15, -22 + fl], [-16 - speedRatio * 20, -17 - fl]], palette.goldBright, 4.2);
-  }
-  c.fillStyle = palette.skinLight;
-  c.beginPath();
-  c.arc(16, -34, 8, 0, Math.PI * 2);
-  c.fill();
-  const gHelm = c.createRadialGradient(14, -40, 1, 15, -37, 10);
-  gHelm.addColorStop(0, '#ffd478');
-  gHelm.addColorStop(1, '#cf8827');
-  c.fillStyle = gHelm;
-  c.beginPath();
-  c.arc(15, -37, 9.4, Math.PI, Math.PI * 2.05);
-  c.fill();
-  c.fillStyle = palette.ink;
-  c.beginPath();
-  c.arc(20, -34, overshoot > 0.1 && stopped ? 2.1 : 1.35, 0, Math.PI * 2);
-  c.fill();
-  strokePath(c, [[10, -21], [17, -11], [22*Math.cos(leanBack)+5*Math.sin(leanBack),22*Math.sin(leanBack)-5*Math.cos(leanBack)]], palette.teal, 5.2);
-  c.restore();
+  cyclist(c,bikeX,wheelY,seconds,trial.duration,overshoot);
 
   // Live speed telemetry pill in top-right
   badge(c, `${currentSpeed.toFixed(1)} m/s`, 432, 24, stopped ? 'rgba(36, 76, 64, 0.92)' : 'rgba(140, 51, 24, 0.9)');
@@ -832,6 +802,13 @@ function drawTap(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, second
     c.beginPath();
     c.ellipse(glassX, counterY - 3 - fillPx, glassW / 2 - 4, 3.2, 0, 0, Math.PI * 2);
     c.fill();
+    // The impact dimple ripples outward without changing the mean fill height.
+    const energy = 1 - easeSmooth((seconds-trial.duration)/.35);
+    for(let i=0;i<3;i++){
+      const u=(seconds*3*paceRatio+i/3)%1;
+      c.beginPath();c.ellipse(glassX,counterY-3-fillPx,2+18*u,.45+2.4*u,0,0,2*Math.PI);
+      c.strokeStyle='rgba(255,255,240,'+(.82*(1-u)*energy)+')';c.lineWidth=1;c.stroke();
+    }
     // Rising effervescent bubbles when filling!
     if (!full) {
       for (let i = 0; i < 4; i++) {
@@ -876,6 +853,8 @@ function drawTap(c: CanvasRenderingContext2D, trial: Trial, earth: Trial, second
   drawMaya(c, 376, 266, {
     mood,
     facing: -1,
+    crouch: full ? .18*Math.sin(Math.PI*clamp01((seconds-trial.duration)/.48)) : .04*(1-Math.cos(seconds*4)),
+    ponytailAngle: .13*Math.sin(seconds*4.3)*(1-easeSmooth((seconds-trial.duration)/.5)),
     armMode: !full && paceRatio < 0.92 ? 'watch' : 'relaxed',
   });
   contactShadow(c, 376, 268, 22, 4.5);

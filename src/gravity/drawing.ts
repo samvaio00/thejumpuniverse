@@ -307,6 +307,7 @@ export function drawMaya(
     facing?: 1 | -1;
     crouch?: number;
     stride?: number;
+    balance?: number;
     ponytailAngle?: number;
     armMode?: 'balance' | 'watch' | 'relaxed';
     scale?: number;
@@ -381,9 +382,14 @@ export function drawMaya(
 
   // Arms
   const armColor = tint ?? '#d95f44';
-  if (armMode === 'balance') {
-    strokePath(c, [[-6, shoulderY + 5], [-18, shoulderY + 10], [-25, shoulderY + 2]], armColor, 5.5);
-    strokePath(c, [[6, shoulderY + 5], [18, shoulderY + 2], [26, shoulderY - 6]], armColor, 5.5);
+  if (opts.balance !== undefined || armMode === 'balance') {
+    const a=opts.balance??1;
+    for(const side of [-1,1]){
+      const elbow:Pair=[side*(10+8*a),shoulderY+18-11*a];
+      const hand:Pair=[side*(13+15*a),shoulderY+30-(31+side*4)*a];
+      strokePath(c,[[side*6,shoulderY+5],elbow,hand],side===1?armColor:'#ab422c',6);
+      strokePath(c,[hand,[hand[0]+side*2,hand[1]+2]],palette.skinLight,4.5);
+    }
   } else if (armMode === 'watch') {
     strokePath(c, [[4 * facing, shoulderY + 6], [14 * facing, shoulderY + 16], [19 * facing, shoulderY + 8]], armColor, 5.5);
     if (!tint) {
