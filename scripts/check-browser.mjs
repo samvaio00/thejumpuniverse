@@ -55,6 +55,7 @@ try {
       assert.ok(box && box.y + box.height <= 844, 'The opening experiment must fit on the first screen');
       assert.equal(await page.locator('.story-scene').first().getAttribute('id'), 'coffee');
     }
+    await expect(slider).toBeEnabled();
     await slider.focus();
     await page.keyboard.press('End');
     await expect(slider).toHaveValue(String(article.parameter.max));
@@ -132,6 +133,9 @@ try {
     await articlePage.close();
     const staticPage=await browser.newPage({javaScriptEnabled:false});
     await staticPage.goto(base+'/articles/gravity/');
+    // Early clicks before hydration must never disappear into a static control.
+    await expect(staticPage.locator('[data-master-parameter]')).toBeDisabled();
+    await expect(staticPage.locator('.try-it').first()).toBeDisabled();
     await expect(staticPage.locator('img.still')).toHaveCount(20);
     await expect(staticPage.locator('.master')).toBeHidden();
     await staticPage.close();

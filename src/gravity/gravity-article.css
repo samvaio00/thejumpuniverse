@@ -742,3 +742,8 @@
  .gravity-experience .scene-nav img{grid-area:1/1/2/3}
  .gravity-experience .scene-nav span{grid-area:2/1}
 }
+
+.gravity-experience :is(button, input):disabled {
+  cursor: progress;
+  opacity: .62;
+}

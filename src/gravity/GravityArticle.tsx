@@ -23,6 +23,7 @@ function format(value: number, unit: string) {
 
 const SceneComparison = memo(function SceneComparison({
   scene,
+  ready,
   index,
   gravity,
   playing,
@@ -31,6 +32,7 @@ const SceneComparison = memo(function SceneComparison({
   onPlaying,
 }: {
   scene: GravityScene;
+  ready: boolean;
   index: number;
   gravity: number;
   playing: boolean;
@@ -302,7 +304,7 @@ const SceneComparison = memo(function SceneComparison({
               />
             </div>
             {!expanded && (
-              <button
+              <button disabled={!ready}
                 type="button"
                 className="expand-animation"
                 aria-label={`View full screen: ${scene.title} · ${title}`}
@@ -346,13 +348,13 @@ const SceneComparison = memo(function SceneComparison({
         <dialog ref={dialog} className="theater" aria-label={scene.title} onClose={close}>
           <header>
             <strong>{scene.title}</strong>
-            <button autoFocus onClick={() => dialog.current?.close()}>
+            <button disabled={!ready} autoFocus onClick={() => dialog.current?.close()}>
               Close
             </button>
           </header>
           <div className="switches">
             {['both', 'usual', 'adapted'].map((mode, i) => (
-              <button key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
+              <button disabled={!ready} key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
                 {['Compare', 'Usual', 'Adjusted'][i]}
               </button>
             ))}
@@ -376,8 +378,8 @@ const SceneComparison = memo(function SceneComparison({
               <span ref={timer} />
             </div>
             <div className="switches">
-              <button onClick={() => onGravity(earthGravity)}>Earth</button>
-              <button
+              <button disabled={!ready} onClick={() => onGravity(earthGravity)}>Earth</button>
+              <button disabled={!ready}
                 onClick={() => {
                   if (once) setOnce(false);
                   else onPlaying();
@@ -385,7 +387,7 @@ const SceneComparison = memo(function SceneComparison({
               >
                 {playing || once ? 'Pause' : 'Play'}
               </button>
-              <button
+              <button disabled={!ready}
                 onClick={() => {
                   seek.current(0);
                   setOnce(true);
@@ -393,13 +395,13 @@ const SceneComparison = memo(function SceneComparison({
               >
                 Replay once
               </button>
-              <button aria-label="Previous frame" onClick={() => seek.current(-1 / 30)}>
+              <button disabled={!ready} aria-label="Previous frame" onClick={() => seek.current(-1 / 30)}>
                 −
               </button>
-              <button aria-label="Next frame" onClick={() => seek.current(1 / 30)}>
+              <button disabled={!ready} aria-label="Next frame" onClick={() => seek.current(1 / 30)}>
                 +
               </button>
-              <button aria-pressed={slow} onClick={() => setSlow(!slow)}>
+              <button disabled={!ready} aria-pressed={slow} onClick={() => setSlow(!slow)}>
                 ¼ speed
               </button>
             </div>
@@ -416,7 +418,7 @@ const SceneComparison = memo(function SceneComparison({
         {speed !== 1 && <span>{speed + '× playback'}</span>}
       </div>
       <div className="tools">
-        <button
+        <button disabled={!ready}
           onClick={() => {
             opener.current = 0;
             expand(true);
@@ -425,12 +427,12 @@ const SceneComparison = memo(function SceneComparison({
           Full screen
         </button>
         {(scene.id === 'coffee' || scene.id === 'shot') && (
-          <button className="try-it" onClick={() => setPractice(true)}>
+          <button disabled={!ready} className="try-it" onClick={() => setPractice(true)}>
             {scene.id === 'coffee' ? 'Catch the coffee' : 'Take the shot'}
           </button>
         )}
-        <button onClick={share}>Copy link</button>
-        <button
+        <button disabled={!ready} onClick={share}>Copy link</button>
+        <button disabled={!ready}
           aria-pressed={saved}
           onClick={() => {
             try {
@@ -484,6 +486,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
   const orderedScenes = leadScene
     ? [...scenes.filter((scene) => scene.id === leadScene), ...scenes.filter((scene) => scene.id !== leadScene)]
     : scenes;
+  const [ready, setReady] = useState(false);
   const [gravity, setGravity] = useState(6.5);
   useEffect(() => observeReading('gravity'), []);
   const [playing, setPlaying] = useState(false);
@@ -510,6 +513,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
     };
     restore();
     update();
+    setReady(true);
     const retain = (event: MouseEvent) => {
       const a = (event.target as Element).closest('a');
       if (a?.getAttribute('href')?.startsWith('#') && historyTimer.current) {
@@ -602,6 +606,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
             </output>
           </div>
           <input
+            disabled={!ready}
             id="article-gravity"
             data-master-parameter="gravity"
             type="range"
@@ -619,15 +624,15 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
           </div>
         </div>
         <div className="master-actions">
-          <button onClick={() => change(gravityBounds.min)}>½×</button>
-          <button type="button" data-reset-parameter onClick={() => change(earthGravity)}>
+          <button disabled={!ready} onClick={() => change(gravityBounds.min)}>½×</button>
+          <button disabled={!ready} type="button" data-reset-parameter onClick={() => change(earthGravity)}>
             Earth
           </button>
-          <button onClick={() => change(gravityBounds.max)}>1½×</button>
-          <button type="button" onClick={toggle}>
+          <button disabled={!ready} onClick={() => change(gravityBounds.max)}>1½×</button>
+          <button disabled={!ready} type="button" onClick={toggle}>
             {playing ? 'Pause' : 'Play'}
           </button>
-          <button
+          <button disabled={!ready}
             type="button"
             onClick={() => {
               setRevision((value) => value + 1);
@@ -642,6 +647,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
         <Fragment key={scene.id}>
           <SceneComparison
             scene={scene}
+            ready={ready}
             index={index}
             gravity={gravity}
             playing={playing}
@@ -670,7 +676,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
                 <p>At half gravity, with the same takeoff, how far will he go?</p>
                 <div className="tools">
                   {['Half as far', 'Just as far', 'Twice as far'].map((a) => (
-                    <button
+                    <button disabled={!ready}
                       key={a}
                       aria-pressed={prediction === a}
                       onClick={() => {
@@ -722,8 +728,8 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
             </p>
           ))}
         <div className="tools">
-          <button onClick={shareWorld}>Share my world</button>
-          <button onClick={() => window.print()}>Print experiment sheet</button>
+          <button disabled={!ready} onClick={shareWorld}>Share my world</button>
+          <button disabled={!ready} onClick={() => window.print()}>Print experiment sheet</button>
         </div>
         {shared && (
           <p role="status" className="copy">
