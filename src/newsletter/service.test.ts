@@ -130,3 +130,22 @@ it('only counts predefined reading events in aggregate', async()=>{
   await post('dial');
   expect(sql.prepare('SELECT article,action,total FROM reading_totals').all()).toEqual([{article:'gravity',action:'dial',total:2}]);
 });
+
+import { report } from '../content/report';
+import { generateKeyPairSync, sign } from 'node:crypto';
+it('protects aggregate reports, rejects expired proof and excludes identities and incomplete days',async()=>{
+  const {env,sql}=fixture();
+  sql.exec(schema);
+  await recordReading(new Request('https://thejumpuniverse.com/api/reading/gravity/dial',{method:'POST',headers:{Origin:'https://thejumpuniverse.com'}}),env.NEWSLETTER_DB);
+  sql.exec("INSERT INTO reading_totals VALUES(date('now','-1 day'),'gravity','opened',3); INSERT INTO newsletter_campaigns VALUES('gravity','source',100)");
+  const pair=generateKeyPairSync('ed25519');
+  const pub=pair.publicKey.export({format:'der',type:'spki'}).toString('base64');
+  const query=(time:number,proof=true)=>report(new Request('https://thejumpuniverse.com/api/reading/report',{headers:{'X-Report-Time':String(time),'X-Report-Signature':proof?sign(null,Buffer.from('jump-report-v1:'+time),pair.privateKey).toString('base64'):''}}),env.NEWSLETTER_DB,pub);
+  expect((await query(Date.now(),false)).status).toBe(404);
+  expect((await query(Date.now()-70000)).status).toBe(404);
+  const res=await query(Date.now());
+  expect(res.headers.get('Cache-Control')).toContain('no-store');
+  const data=await res.json();
+  expect(data.events).toEqual([{day:expect.any(String),article:'gravity',action:'opened',total:3}]);
+  expect(data.campaigns).toEqual([{slug:'gravity',created_at:100,state:null,total:0}]);
+});

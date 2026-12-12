@@ -61,3 +61,27 @@ Keep secrets out of Git, logs and chat. Check native Google Search Console
 independently if a third-party connector fails. An expired GSC Wizard plan
 does not establish the state of the Google property. Report the data source
 and date range, and distinguish unavailable reports from zero traffic.
+
+## Weekly evidence
+
+Before choosing a topic, compare a small US English keyword batch spanning
+the editorial queue using DataForSEO through OpenSEO or the official connector.
+Keep search estimates separate from actual Google impressions. Include a
+reader suggestion when it can support ten independent experiments. The first
+sample on December 12, 2026 suggested researching sound propagation and friction
+first. The final decision depends on the models and scene quality.
+
+Read Search Console through OpenSEO Private for sc-domain:thejumpuniverse.com.
+Use comparable complete weeks, disclose data lag and report missing rows as
+unavailable. Inspect each published URL, including its latest crawl and canonical.
+A crawl before a change cannot demonstrate discovery of that change.
+
+Run `node scripts/reading-report.mjs` in the trusted Cloud workspace for the last
+two complete UTC weeks and campaign queue states. Report only in the private task.
+These counters are events, capped once per action per page load. They cannot
+measure unique people or prove retention. Sent means provider acceptance. A
+campaign without recipients is not an inbox test. Never print the signing key,
+send the report to CI logs or commit private metrics. A dedicated Ed25519
+verifier in src/content/report.ts accepts proofs for one minute and allows
+only aggregate reads. If the workspace key is lost, generate a replacement
+in the private shared workspace and deploy only its public verifier.
