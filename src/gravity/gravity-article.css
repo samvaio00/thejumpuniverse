@@ -467,7 +467,7 @@
 }
 .theater .paired:not([data-view='both']) {
   grid-template-columns: 1fr;
-  width: min(100%, max(260px, (100dvh - 340px) * 1.6));
+  width: min(100%, max(260px, (100dvh - 420px) * 1.6));
 }
 [data-view='usual'] [data-experiment-view='adapted'],
 [data-view='adapted'] [data-experiment-view='usual'] {
@@ -710,4 +710,24 @@
   #daily {
     display: none;
   }
+}
+
+/* Short phones retain both contact points and the transport in one viewport.
+   The Usual and Adjusted controls still zoom either picture individually. */
+@media (max-height: 745px) and (orientation: portrait) {
+  .gravity-experience .theater[open] {
+    gap: 4px;
+    padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+  }
+  .theater .paired[data-view='both'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .theater .paired:not([data-view='both']) {
+    width: min(100%, max(160px, (100dvh - 410px) * 1.6));
+  }
+  .theater header strong { font-size: 1.02rem; }
+  .theater .result-value { align-content: start; }
+  .theater .result span { font-size: .75rem; }
+  .transport { font-size: .82rem; }
 }

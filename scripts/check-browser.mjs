@@ -113,6 +113,17 @@ try {
    }
   }
   if (!process.argv.includes('--live')) {
+    // Check the smallest touch layout with both animation tracks and individual zoom.
+    const phone = await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    await phone.goto(base+'/articles/gravity/');
+    await phone.locator('#coffee .expand-animation').first().tap();
+    const viewer=phone.getByRole('dialog');
+    await viewer.waitFor();
+    for(const mode of ['Compare','Adjusted']){
+      await viewer.getByRole('button',{name:mode,exact:true}).tap();
+      await expect.poll(()=>viewer.evaluate(el=>el.scrollHeight-el.clientHeight)).toBe(0);
+    }
+    await phone.close();
     // Exercise the visitor flow without sending real mail or exposing a key.
     for (const width of [390, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });
