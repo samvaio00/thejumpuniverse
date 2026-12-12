@@ -14,7 +14,10 @@ export function speedForRim(gravity: number) {
 }
 
 export function shot(gravity: number, adapted: boolean) {
-  const speed = speedForRim(adapted ? gravity : earthGravity);
+  return launch(gravity,speedForRim(adapted ? gravity : earthGravity));
+}
+
+export function launch(gravity:number, speed:number) {
   const horizontal = speed * Math.cos(court.angle);
   const vertical = speed * Math.sin(court.angle);
   const groundTime = (vertical + Math.sqrt(vertical ** 2 + 2 * gravity * court.releaseHeight)) / gravity;

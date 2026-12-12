@@ -10,16 +10,17 @@ import ArticleArchive from '../components/ArticleArchive.astro';
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<Seo publicRelease={publicRelease} title={`The Jump Universe · ${featured.title}`} preloadImage={featured.leadImage} description={featured.description} />
+<Seo publicRelease={publicRelease} title="The Jump Universe | Interactive science experiments" preloadImage={featured.leadImage} description="Change one law of physics and see ten everyday consequences. Play with the gravity simulator, take a daily challenge and explore a new experiment each week." />
 </head><body><div class="page"><Masthead publicRelease={publicRelease}/>
 <main id="experiments">
 <section class="lead" aria-labelledby="headline">
 <p class="kicker">{featured.parameter.label}　·　Ten everyday experiments</p>
-<h1 id="headline">Will it land <em>in the cup?</em></h1>
-<p class="dek">Change gravity for the whole neighborhood. Jo keeps her usual aim on the left and moves the cup on the right.</p>
+<h1 id="headline">Where will the <em>coffee land?</em></h1>
+<p class="dek">Change gravity. Jo keeps the cup still on the left and moves it on the right. <button type="button" class="play-lead" hidden>Try the pour →</button></p>
 
 </section>
 <GravityArticle client:load />
+<p class="article-permalink"><a href="/articles/gravity/#quick-answers">What changes in weaker gravity? Read all ten answers →</a></p>
 <ArticleArchive />
 <Newsletter />
 </main></div></body></html>
@@ -29,4 +30,5 @@ import ArticleArchive from '../components/ArticleArchive.astro';
 h1{font-family:Georgia,serif;font-size:clamp(3rem,7vw,6.5rem);letter-spacing:-.065em;font-weight:normal;line-height:.97;margin:0;text-wrap:balance}h1 em{color:#994025}.dek{max-width:60ch;font-size:clamp(1.05rem,1.6vw,1.3rem);margin:1rem 0 .6rem;text-wrap:pretty}.intro-note{margin:0;max-width:65ch}.article-permalink{padding:1.5rem 0;border-top:1px solid #a2a699}.article-permalink a{color:#244c40}
 .lead{padding:clamp(16px,2.3vw,32px) 0;max-width:none}.dek{margin:.65rem 0 0;line-height:1.35}.kicker{margin-bottom:.6rem}
 @media(min-width:880px){.lead{display:grid;grid-template-columns:1.9fr 1fr;align-items:center;gap:0 2rem}.kicker{grid-column:1/-1}h1{font-size:clamp(3rem,5.55vw,4.6rem)}.dek{font-size:1.06rem;margin:0}}
+.play-lead{background:none;border:none;padding:0;min-height:44px;font:650 1rem system-ui;text-decoration:underline;text-underline-offset:4px;color:#943d1e;cursor:pointer}
 </style>

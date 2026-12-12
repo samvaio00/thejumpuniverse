@@ -12,7 +12,7 @@ export async function recordReading(request: Request, db?: Database) {
     rest.length ||
     url.search ||
     !catalog.articles.some((a) => a.slug === slug) ||
-    !['opened', 'dial', 'explored', 'expanded', 'prediction'].includes(action)
+    !['opened', 'dial', 'explored', 'expanded', 'prediction', 'attempted', 'daily'].includes(action)
   )
     return new Response(null, { status: 404 });
   if (!db) return new Response(null, { status: 503 });

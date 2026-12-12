@@ -1,3 +1,4 @@
+import Practice from './Practice';
 import DailyChallenge from './DailyChallenge';
 import { observeReading } from '../content/engagement';
 import { readGravity, explain, calculation } from './reading';
@@ -37,6 +38,16 @@ const SceneComparison = memo(function SceneComparison({
   onGravity: (value: number) => void;
   onPlaying: () => void;
 }) {
+  const [practice, setPractice] = useState(false);
+  useEffect(() => {
+    if (scene.id !== 'coffee') return;
+    const trigger = document.querySelector<HTMLButtonElement>('.play-lead');
+    if (!trigger) return;
+    const start = () => setPractice(true);
+    trigger.hidden = false;
+    trigger.addEventListener('click', start);
+    return () => trigger.removeEventListener('click', start);
+  }, [scene.id]);
   const [expanded, expand] = useState(false);
   const [view, setView] = useState('both');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -199,7 +210,7 @@ const SceneComparison = memo(function SceneComparison({
     }
 
     function sync() {
-      if ((playing || once) && visible && !document.hidden) {
+      if (!practice && (playing || once) && visible && !document.hidden) {
         frame ??= requestAnimationFrame(tick);
       } else {
         if (frame !== undefined) cancelAnimationFrame(frame);
@@ -234,7 +245,7 @@ const SceneComparison = memo(function SceneComparison({
       document.removeEventListener('visibilitychange', sync);
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [scene, gravity, playing, revision, speed, expanded, once, slow, onPlaying]);
+  }, [scene, gravity, playing, revision, speed, expanded, once, slow, onPlaying, practice]);
 
   useEffect(() => {
     const renderPrint = () => {
@@ -264,6 +275,16 @@ const SceneComparison = memo(function SceneComparison({
             <p>{copy}</p>
           </figcaption>
           <div className="picture">
+            <noscript>
+              <img
+                className="still"
+                width="864"
+                height="271"
+                loading="lazy"
+                src={`/gravity/${scene.id}-pair.jpg`}
+                alt={title + ' · ' + scene.metric + ' ' + format(trial.measure, scene.unit)}
+              />
+            </noscript>
             <div
               className={`stage stage-${scene.id}`}
               style={
@@ -403,6 +424,11 @@ const SceneComparison = memo(function SceneComparison({
         >
           Full screen
         </button>
+        {(scene.id === 'coffee' || scene.id === 'shot') && (
+          <button className="try-it" onClick={() => setPractice(true)}>
+            {scene.id === 'coffee' ? 'Catch the coffee' : 'Take the shot'}
+          </button>
+        )}
         <button onClick={share}>Copy link</button>
         <button
           aria-pressed={saved}
@@ -420,6 +446,9 @@ const SceneComparison = memo(function SceneComparison({
           {saved ? 'Saved ✓' : 'Save'}
         </button>
       </div>
+      {practice && (scene.id === 'coffee' || scene.id === 'shot') && (
+        <Practice initial={scene.id} gravity={gravity} onClose={() => setPractice(false)} />
+      )}
       {copied && (
         <p role="status" className="copy">
           {copied}
@@ -442,6 +471,9 @@ const SceneComparison = memo(function SceneComparison({
         {scene.id === 'jump' && <p>Dots mark equal intervals of flight time.</p>}
         <p>
           <a href={scene.source}>Source · OpenStax University Physics</a>
+        </p>
+        <p>
+          <a href={'/articles/gravity/#answer-' + scene.id}>Read the worked example for this scene</a>
         </p>
       </details>
     </section>
@@ -489,6 +521,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
       if (
         !a ||
         a.getAttribute('href')?.startsWith('#') ||
+        a.closest('.quick-answers') ||
         a.origin !== location.origin ||
         !['/', '/articles/gravity/'].includes(a.pathname) ||
         a.hasAttribute('download')
@@ -553,7 +586,11 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
     <div className="gravity-experience" data-article="gravity">
       <noscript>
         <p>These readings show 6.50 m/s². Enable JavaScript to change gravity or play the scenes.</p>
-        <style>{'.gravity-experience :is(.master,.picture,.tools,.challenge,.invite){display:none}'}</style>
+        <style>
+          {
+            '.gravity-experience :is(.master,.picture .stage,.expand-animation,.tools,.challenge,.invite){display:none}'
+          }
+        </style>
       </noscript>
       <section className="master" aria-label="Shared gravity controls">
         <div className="master-range">
@@ -622,7 +659,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
                   {orderedScenes.map((scene, index) => (
                     <a href={`#${scene.id}`} key={scene.id}>
                       <span>{String(index + 1).padStart(2, '0')}</span>
-                      <img loading="lazy" alt="" width="52" height="44" src={`/gravity/${scene.id}.webp`} />
+                      <img loading="lazy" alt="" width="172" height="54" src={`/gravity/${scene.id}-pair.jpg`} />
                       {scene.title}
                     </a>
                   ))}

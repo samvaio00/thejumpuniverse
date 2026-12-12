@@ -148,3 +148,18 @@ after using the range, at least two different pairs seen), expanded / opened
 and prediction / opened. Each event is counted at most once per document load.
 Ignore test traffic, honor privacy signals and never join with subscriber data.
 No conclusions about retention can be drawn from those counters alone.
+
+## Hands-on experiments and stills
+
+Choose actions that teach the new law. For gravity, readers position a cup
+and set a release speed. Reuse the article model and shared dial, show
+the measured error after each attempt, and test that the available controls
+can reach the target throughout the dial range. Keep keyboard access,
+reduced motion and small-screen layouts in the browser checks.
+
+After changing the gravity artwork or default conditions, run
+`npm run build:public` in Cloud. Serve dist-public in a second Cloud shell
+with `python3 -m http.server 3142 --bind 127.0.0.1 -d dist-public` and run
+`node scripts/capture-gravity-stills.mjs`. Inspect the ten paired JPEGs
+for framing and accuracy, stop the server, then rebuild and test. These
+frames supply the directory and the comparisons without JavaScript.

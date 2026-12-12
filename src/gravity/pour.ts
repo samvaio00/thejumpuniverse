@@ -74,10 +74,10 @@ export function drawCoffee(c: CanvasRenderingContext2D, trial: Trial, seconds: n
   ellipse(139, 32, 2.3, 8, '#55250f');
   contactShadow(c, x - 10, table, 44, 6, 0.61);
   path(`M${x - 15} 264l-68 24 35 2 63-26Z`, '#421d164a');
-  // The cup has a 44 mm opening. Keep the handle away from the falling jet.
+  // The cup has a 44 mm opening. The handle faces the same way at every setting.
   c.save();
   c.translate(x, rim);
-  c.scale(trial.measure < 0 ? 1 : -1, 1);
+  c.scale(-1, 1);
   const handle = new Path2D('M16 10C48 -3 43 32 13 34');
   c.strokeStyle = '#896b51';
   c.lineWidth = 7;

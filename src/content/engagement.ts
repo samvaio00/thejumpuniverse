@@ -33,6 +33,8 @@ export function observeReading(slug: string) {
   document.querySelectorAll('.story-scene .paired').forEach((el) => observer.observe(el));
   const onClick = (e: Event) => {
     const el = e.target as HTMLElement;
+    if (el.closest('.practice .go')) count('attempted');
+    if (el.closest('#daily .tools button')) count('daily');
     if (el.closest('.challenge button')) count('prediction');
     if (el.closest('.expand-animation,.story-scene .tools button:first-child')) count('expanded');
   };

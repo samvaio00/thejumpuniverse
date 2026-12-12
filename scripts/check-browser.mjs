@@ -11,7 +11,7 @@ const server = createServer(async (request, response) => {
     const file = resolve(root, '.' + path + (path.endsWith('/') ? 'index.html' : ''));
     assert.ok(file.startsWith(root + sep));
     const bytes = await readFile(file);
-    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
     response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
     response.end(bytes);
   } catch {
@@ -113,6 +113,46 @@ try {
    }
   }
   if (!process.argv.includes('--live')) {
+    const articlePage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    await articlePage.goto(base+'/articles/gravity/');
+    const entries=articlePage.locator('.quick-answers .entry');
+    await expect(entries).toHaveCount(10);
+    const data=JSON.parse(await articlePage.locator('script[type="application/ld+json"]').textContent());
+    assert.equal(data.hasPart.length,10);
+    assert.equal(data.url,'https://thejumpuniverse.com/articles/gravity/');
+    for(const part of data.hasPart){
+      const entry=articlePage.locator(new URL(part.url).hash);
+      await expect(entry.locator('h3')).toHaveText(part.name);
+      await expect(entry.locator('p')).toHaveText(part.text);
+      await expect(entry.locator('.links a').last()).toHaveAttribute('href',part.citation);
+    }
+    await articlePage.locator('#answer-door .links a').first().click();
+    await expect(articlePage.locator('[data-master-parameter]')).toHaveValue('7.87');
+    await expect(articlePage.locator('#door details')).toHaveAttribute('open','');
+    await articlePage.close();
+    const staticPage=await browser.newPage({javaScriptEnabled:false});
+    await staticPage.goto(base+'/articles/gravity/');
+    await expect(staticPage.locator('img.still')).toHaveCount(20);
+    await expect(staticPage.locator('.master')).toBeHidden();
+    await staticPage.close();
+    // Check both practice modes, with an immediate result for reduced motion.
+    const hands=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    await hands.goto(base+'/');
+    await hands.getByRole('button',{name:'Try the pour',exact:false}).click();
+    const round=hands.getByRole('dialog');
+    await round.getByRole('button',{name:'Pour',exact:true}).click();
+    await expect(round.getByRole('status')).toContainText('Missed');
+    await round.getByRole('slider').fill('16.9');
+    await round.getByRole('button',{name:'Pour',exact:true}).click();
+    await expect(round.getByRole('status')).toContainText('Dead center');
+    await round.getByText('Try basketball',{exact:false}).click();
+    await round.getByRole('slider').fill('5.74');
+    await round.getByRole('button',{name:'Shoot',exact:true}).click();
+    await expect(round.getByRole('status')).toContainText('On target');
+    await hands.keyboard.press('Escape');
+    await expect(round).toHaveCount(0);
+    await hands.close();
+    console.log('Practice, static comparisons and ten cited gravity answers verified.');
     // Check the smallest touch layout with both animation tracks and individual zoom.
     const phone = await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     await phone.goto(base+'/articles/gravity/');

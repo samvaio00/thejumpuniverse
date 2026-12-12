@@ -731,3 +731,14 @@
   .theater .result span { font-size: .75rem; }
   .transport { font-size: .82rem; }
 }
+
+.picture .still {width:100%;height:auto;aspect-ratio:432/271;object-fit:cover;object-position:left center;display:block}
+[data-experiment-view=adapted] .still {object-position:right center}
+.gravity-experience .scene-nav a{display:grid;grid-template-columns:1.45rem minmax(100px,36%) 1fr;gap:10px}
+.gravity-experience .scene-nav img{width:100%;height:auto;aspect-ratio:864/271}
+.gravity-experience .scene-nav a:hover img{outline:2px solid #974325;outline-offset:2px}
+@media(max-width:700px){
+ .gravity-experience .scene-nav a{grid-template-columns:1.25rem 1fr;gap:6px;align-items:center}
+ .gravity-experience .scene-nav img{grid-area:1/1/2/3}
+ .gravity-experience .scene-nav span{grid-area:2/1}
+}

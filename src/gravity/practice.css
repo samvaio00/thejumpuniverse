@@ -1,0 +1,176 @@
+.practice {
+  border: 0;
+  background: #faf7ef;
+  color: #183d35;
+  width: min(1100px, 96vw);
+  max-width: none;
+  max-height: 96dvh;
+  padding: clamp(12px, 2vw, 26px);
+  border-radius: 8px;
+}
+.practice::backdrop {
+  background: #0c1c19dc;
+}
+.practice header,
+.practice label,
+.attempts,
+.tune {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.practice header {
+  font-weight: 650;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+.practice .workbench {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: clamp(16px, 3vw, 38px);
+  align-items: center;
+}
+.gravity-experience .practice h2 {
+  font: 400 clamp(1.8rem, 3vw, 2.8rem) / 1 Georgia;
+  letter-spacing: -0.045em;
+}
+.practice p {
+  font-size: 0.97rem;
+  line-height: 1.35;
+  margin: 0.65rem 0;
+}
+.practice .stage-coffee canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.practice .stage-coffee canvas:active {
+  cursor: grabbing;
+}
+.practice label {
+  font-weight: 600;
+  border-top: 1px solid #244c4055;
+  padding-top: 1rem;
+}
+.practice b,
+.practice .conditions {
+  color: #913c22;
+  font-variant-numeric: tabular-nums;
+}
+.practice input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  accent-color: #984221;
+  cursor: pointer;
+}
+.practice button,
+.gravity-experience .tools .try-it {
+  font: 650 0.88rem system-ui;
+  background: transparent;
+  border: 1px solid #244c4055;
+  border-radius: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  color: #244c40;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.practice button:hover {
+  background: #e5e9de;
+}
+.practice .go,
+.gravity-experience .tools .try-it {
+  background: #1b493c;
+  color: white;
+  flex: 1;
+}
+.practice .go:hover,
+.gravity-experience .tools .try-it:hover {
+  background: #913c22;
+}
+.gravity-experience .tools .try-it {
+  flex: 0 1 auto;
+}
+.practice .tune {
+  margin: 0.5rem 0 1rem;
+}
+.practice [role='status'] {
+  min-height: 2.8em;
+  font-weight: 600;
+  margin-bottom: 0;
+}
+@media (max-width: 790px) and (orientation: portrait) {
+  .practice .workbench {
+    grid-template-columns: 1fr;
+  }
+  .practice .stage {
+    max-width: min(100%, max(260px, 54dvh));
+    margin: auto;
+    width: 100%;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .practice .workbench {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .practice header {
+    margin: 0 0 5px;
+  }
+  .practice .stage {
+    position: sticky;
+    top: 0;
+  }
+  .practice p {
+    font-size: 0.84rem;
+    margin: 0.4rem 0;
+  }
+  .practice label {
+    padding-top: 0.3rem;
+  }
+  .practice .tune {
+    margin: 0.25rem 0;
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  .practice {
+    padding: 8px;
+    max-height: 99dvh;
+  }
+  .practice header {
+    margin-bottom: 4px;
+  }
+  .practice .workbench {
+    gap: 6px;
+  }
+  .practice .stage {
+    max-width: min(100%, max(160px, (100dvh - 420px) * 1.6));
+  }
+  .gravity-experience .practice h2 {
+    font-size: 1.48rem;
+  }
+  .practice .tune {
+    margin: 3px 0;
+  }
+  .practice label {
+    padding-top: 4px;
+  }
+  .practice p {
+    font-size: 0.85rem;
+    margin: 0.35rem 0;
+  }
+}
+
+.gravity-experience .tools .try-it {
+  order: -1;
+}
+@media (max-width: 420px) {
+  .gravity-experience .tools:has(.try-it) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.gravity-experience #practice-name:focus {
+  outline: none;
+}

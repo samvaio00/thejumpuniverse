@@ -40,3 +40,14 @@ Google's decision to crawl/index and its timing remain separate from successful
 submission. Use available supported API credentials for coverage monitoring
 when configured. Public robots/sitemap/canonical/resource checks always run in
 the cloud; no local computer or paid connector is required for those checks.
+
+## Reproducible answers
+
+Each gravity question in `src/gravity/answers.ts` supplies visible HTML,
+Article hasPart entries and llms.txt. Include the model assumptions, units
+and a citation with each answer. Link to the permanent article with the
+specific dial value, notes and scene fragment so a reader can reproduce it.
+Keep parameterized views canonical to the article. Check the rendered result
+against the model and confirm all ten answers are readable without JavaScript.
+These checks establish consistency and crawlability. Indexing, citations
+in generated answers and search performance require separate evidence.

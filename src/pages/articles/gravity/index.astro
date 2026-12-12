@@ -4,6 +4,7 @@ const { publicRelease = false } = Astro.props;
 import Masthead from "../../../components/Masthead.astro";
 import GravityArticle from '../../../gravity/GravityArticle';
 import Seo from '../../../components/Seo.astro';
+import { answers } from '../../../gravity/answers';
 import GravityAnswers from '../../../components/GravityAnswers.astro';
 import { articles } from '../../../content/publication';
 const article = articles.find(article => article.slug === 'gravity')!;
@@ -13,16 +14,17 @@ const article = articles.find(article => article.slug === 'gravity')!;
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <Seo publicRelease={publicRelease} title={`${article.title} · The Jump Universe`} description={article.description} article={article} preloadImage={article.leadImage} />
+  <Seo publicRelease={publicRelease} title="What if gravity changed? 10 physics experiments | The Jump Universe" answers={answers} description={article.description} article={article} preloadImage={article.leadImage} />
 </head>
 <body>
   <main>
     <Masthead publicRelease={publicRelease}/>
     <div class="masthead">
       <h1>The day<br /><em>gravity changed.</em></h1>
-      <p>Move the dial. On the left, Jo keeps the cup in its usual place. On the right, she adapts to the new gravity.</p>
+      <p>Change gravity and compare the usual action with an adjustment. <a href="#quick-answers">Explore ten gravity questions</a></p>
     </div>
     <GravityArticle client:load />
+    <p class="credit">By The Jump Universe　·　Updated <time datetime={article.modified}>{new Date(article.modified+'T00:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}</time></p>
     <GravityAnswers />
     <details class="premise"><summary>What stays the same when gravity changes?</summary><p>Downward gravitational acceleration changes suddenly in a neighborhood. The Earth baseline is 9.81 m/s². The same local value applies to both views. The usual action keeps its Earth setup. The adjustment changes one explicitly named input to try to recover the familiar outcome. Air, objects, and other laws stay as specified in each model.</p></details>
   <Newsletter />

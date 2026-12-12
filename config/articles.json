@@ -4,14 +4,15 @@
     {
       "slug": "gravity",
       "title": "The day gravity changed",
-      "description": "Change local gravity in ten animated everyday experiments. Compare the usual action with an adjustment at the same gravity, with real physics and Earth references.",
+      "description": "What if gravity were weaker or stronger? Test your jump, weight, braking distance and seven more everyday effects with animations, equations and sources.",
       "published": "2026-12-07",
       "modified": "2026-12-12",
       "image": "/gravity/gravity-share.png",
       "leadImage": "/gravity/coffee.webp",
       "parameter": { "label": "Local gravity", "unit": "m/s²", "min": 4.9, "max": 14.71, "normal": 9.81 },
       "sceneIds": ["coffee", "shot", "swing", "step", "bike", "scale", "spring", "jump", "tap", "door"],
-      "assets": ["gravity/gravity-share.png", "gravity/shot.webp", "gravity/coffee.webp", "gravity/swing.webp", "gravity/step.webp", "gravity/bike.webp", "gravity/scale.webp", "gravity/spring.webp", "gravity/jump.webp", "gravity/tap.webp", "gravity/door.webp"]
+      "assets": ["gravity/gravity-share.png", "gravity/shot.webp", "gravity/coffee.webp", "gravity/swing.webp", "gravity/step.webp", "gravity/bike.webp", "gravity/scale.webp", "gravity/spring.webp", "gravity/jump.webp", "gravity/tap.webp", "gravity/door.webp",
+        "gravity/bike-pair.jpg", "gravity/coffee-pair.jpg", "gravity/door-pair.jpg", "gravity/jump-pair.jpg", "gravity/scale-pair.jpg", "gravity/shot-pair.jpg", "gravity/spring-pair.jpg", "gravity/step-pair.jpg", "gravity/swing-pair.jpg", "gravity/tap-pair.jpg"]
     }
   ]
 }

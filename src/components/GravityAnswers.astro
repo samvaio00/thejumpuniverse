@@ -1,15 +1,33 @@
-<section class="quick-answers" aria-labelledby="quick-answers">
-  <h2 id="quick-answers">A few things gravity changes</h2>
-  <dl>
-    <dt><a href="#scale">Does lower gravity change your mass?</a></dt>
-    <dd>No. Mass stays the same in this experiment. Weight is a force, mg, so a 64 kg person weighs half as much at half gravity. An Earth-calibrated spring scale would indicate 32 kg.</dd>
-    <dt><a href="#jump">Would a jump go twice as high at half gravity?</a></dt>
-    <dd>At the same vertical takeoff speed, yes: ideal ballistic jump height and flight time are inversely proportional to gravity. Drag, body motion and takeoff mechanics are outside this model.</dd>
-    <dt>Why are there two versions of every scene?</dt>
-    <dd>Both use the same altered gravity. The usual action keeps its Earth inputs; the adjustment changes one named input to recover a stated familiar result. The Earth reference stays visible.</dd>
-  </dl>
-  <p>These are bounded local experiments, not predictions of a planet’s history. Each scene explains its equations, limits and sources.</p>
+---
+import { answers } from '../gravity/answers';
+---
+<section class="quick-answers" id="quick-answers" aria-labelledby="answer-title">
+  <p class="label">Gravity　/　Field notes</p>
+  <h2 id="answer-title">What changes when gravity changes?</h2>
+  <p class="answer-lead">Your mass stays the same. Your weight, the time you spend in the air and even the rhythm of a swing can change. Each example keeps the rest of the neighborhood fixed and uses 9.81 m/s² as the Earth reference.</p>
+  <nav aria-label="Gravity questions">{answers.map(a=><a href={'#answer-'+a.id}>{a.question}</a>)}</nav>
+  {answers.map((a,i)=><section id={'answer-'+a.id} class="entry">
+    <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+    <div><h3>{a.question}</h3><p>{a.text}</p>
+    <div class="links"><a href={a.link} aria-label={'Test '+a.id+' at '+a.gravity+' meters per second squared'}>Test at {a.gravity.toFixed(2)} m/s² →</a>
+    <a href={a.source}>Source · OpenStax University Physics</a></div></div>
+    <a href="#quick-answers" class="back" aria-label="Back to gravity questions">↑</a>
+  </section>)}
+  <p>In each pair, the usual action keeps the familiar Earth inputs. The adjustment changes one input to restore a familiar result at that same new gravity. Illustrations of human reactions are interpretive.</p>
 </section>
 <style>
-.quick-answers{padding:2rem 0;border-top:1px solid #a2a699;max-width:68ch}.quick-answers h2{font:400 clamp(1.6rem,3vw,2.4rem)/1.1 Georgia,serif;letter-spacing:-.04em}dt{font-weight:750;margin-top:1rem}dd{margin:.3rem 0 1rem}p,dd{text-wrap:pretty}
+.quick-answers{padding:2rem 0;border-top:1px solid #a2a699}
+.label,.entry>span{color:#914120;font-weight:700;font-size:.87rem}
+h2,h3{font:400 clamp(2rem,4.8vw,3.7rem)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;margin:.6rem 0}
+h3{font-size:clamp(1.45rem,3vw,2rem);margin:0}
+p{max-width:66ch;line-height:1.58;text-wrap:pretty}
+.answer-lead{font-size:1.12rem}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:0 1.6rem;margin:1rem 0 2rem}
+a{display:inline-flex;align-items:center;min-height:44px;color:#244c40;font-weight:600;text-underline-offset:4px}
+nav a{font-size:.93rem;padding:.45rem 0}
+.entry{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(9px,2vw,24px);padding:1.65rem 0;border-top:1px solid #a2a699;scroll-margin-top:1rem}
+.links{display:flex;flex-wrap:wrap;gap:0 1.4rem;font-size:.91rem}
+.links a:first-child{color:#8d361f}
+.back{width:44px;justify-content:center;align-self:start;font-size:1.25rem;text-decoration:none}
+@media(max-width:520px){.entry{grid-template-columns:1fr auto}.entry>span{display:none}.entry p,.links{margin-right:-42px}}
 </style>
