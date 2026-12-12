@@ -136,6 +136,9 @@ try {
     // Early clicks before hydration must never disappear into a static control.
     await expect(staticPage.locator('[data-master-parameter]')).toBeDisabled();
     await expect(staticPage.locator('.try-it').first()).toBeDisabled();
+    for (const selector of ['.poll button', '#passport button', '.challenge button']) {
+      await expect(staticPage.locator(selector).first()).toBeDisabled();
+    }
     await expect(staticPage.locator('img.still')).toHaveCount(20);
     await expect(staticPage.locator('.master')).toBeHidden();
     await staticPage.close();
@@ -144,6 +147,8 @@ try {
     // Fix the puzzle so neither endpoint solves it, even during a midnight CI run.
     await hands.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await hands.goto(base+'/articles/gravity/');
+    await hands.locator('.poll button').first().click();
+    await expect(hands.locator('.poll [role=status]')).toContainText('Voting opens on the live site');
     await hands.getByRole('button',{name:'Catch the coffee',exact:true}).click();
     const round=hands.getByRole('dialog');
     await round.getByRole('button',{name:'Pour',exact:true}).click();

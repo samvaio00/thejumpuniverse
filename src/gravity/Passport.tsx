@@ -5,7 +5,7 @@ import { scenes, earthGravity } from './scenes';
 import { explain } from './reading';
 import './passport.css';
 
-export default function Passport({ gravity }: { gravity: number }) {
+export default function Passport({ ready, gravity }: { ready: boolean; gravity: number }) {
   const [book, setBook] = useState<Book>({});
   const [local, stored] = useState(true);
   const [last, pick] = useState('');
@@ -84,8 +84,8 @@ export default function Passport({ gravity }: { gravity: number }) {
         })}
       </div>
       <div className="tools">
-        <button onClick={surprise}>Surprise me</button>
-        <button aria-expanded={sheet} onClick={() => show(!sheet)}>
+        <button disabled={!ready} onClick={surprise}>Surprise me</button>
+        <button disabled={!ready} aria-expanded={sheet} onClick={() => show(!sheet)}>
           Classroom worksheet
         </button>
         {total > 0 && (

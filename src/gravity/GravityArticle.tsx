@@ -674,7 +674,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
                   ))}
                 </nav>
               </section>
-              <Passport gravity={gravity} />
+              <Passport ready={ready} gravity={gravity} />
               <DailyChallenge gravity={gravity} onGravity={change} />
               <aside className="challenge">
                 <h2>Before Sam jumps…</h2>
@@ -708,7 +708,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
               </a>
             </>
           )}
-          {index === 1 && <Predict change={change}/> }
+          {index === 1 && <Predict ready={ready} change={change}/> }
           {index === 8 && (
             <aside className="challenge">
               <h2>Can you balance the door?</h2>
@@ -724,7 +724,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
           )}
         </Fragment>
       ))}
-      <NextWorld />
+      <NextWorld ready={ready} />
       <section id="world" className="recap">
         <h2>Your world at {(gravity / earthGravity).toFixed(2)}× Earth</h2>
         {orderedScenes

@@ -5,7 +5,7 @@ import { explain } from './reading';
 
 const key = 'jump:gravity:vote:1';
 type Topic = keyof typeof topics;
-export function NextWorld() {
+export function NextWorld({ ready }: { ready: boolean }) {
   const [vote, set] = useState<Topic>();
   const [busy, wait] = useState(false);
   const [message, say] = useState('');
@@ -52,7 +52,7 @@ export function NextWorld() {
       {!vote && (
         <div className="tools">
           {(Object.keys(topics) as Topic[]).map((k) => (
-            <button disabled={busy} key={k} onClick={() => submit(k)}>
+            <button disabled={!ready || busy} key={k} onClick={() => submit(k)}>
               {topics[k]}
             </button>
           ))}
@@ -83,7 +83,7 @@ const predictions = [
     correct: 0,
   },
 ] as const;
-export function Predict({ change }: { change: (g: number) => void }) {
+export function Predict({ ready, change }: { ready: boolean; change: (g: number) => void }) {
   const [index, select] = useState(0);
   const [answer, choose] = useState<number>();
   const item = predictions[index];
@@ -94,7 +94,7 @@ export function Predict({ change }: { change: (g: number) => void }) {
       <h2>{item.question}</h2>
       <div className="tools">
         {item.answers.map((label, i) => (
-          <button key={label} aria-pressed={answer === i} onClick={() => choose(i)}>
+          <button disabled={!ready} key={label} aria-pressed={answer === i} onClick={() => choose(i)}>
             {label}
           </button>
         ))}
