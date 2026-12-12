@@ -1,4 +1,5 @@
 ---
+import { featured } from '../content/publication';
 const { title, description, publicRelease = false, article, preloadImage } = Astro.props;
 const canonical = new URL(Astro.url.pathname, 'https://thejumpuniverse.com').href;
 const organization = { '@type': 'Organization', name: 'The Jump Universe', url: 'https://thejumpuniverse.com/' };
@@ -16,7 +17,7 @@ const data = article ? {
 ---
 <title>{title}</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23244c40'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23faf7ef'/%3E%3Ccircle cx='23' cy='23' r='3' fill='%23d86c39'/%3E%3C/svg%3E"/>
-<link rel="preload" as="image" href={preloadImage ?? article?.image ?? "/gravity/coffee.webp"} fetchpriority="high" />
+<link rel="preload" as="image" href={preloadImage ?? article?.image ?? featured.image} fetchpriority="high" />
 <meta name="description" content={description} />
 {publicRelease ? <>
   <link rel="canonical" href={canonical} />
@@ -25,7 +26,7 @@ const data = article ? {
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={new URL(article?.image ?? '/gravity/coffee.webp', 'https://thejumpuniverse.com').href} />
+  <meta property="og:image" content={new URL(article?.image ?? featured.image, 'https://thejumpuniverse.com').href} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="alternate" type="application/rss+xml" title="The Jump Universe" href="/feed.xml" />
   <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />

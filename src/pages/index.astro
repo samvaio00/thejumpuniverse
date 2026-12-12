@@ -10,16 +10,16 @@ import ArticleArchive from '../components/ArticleArchive.astro';
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<Seo publicRelease={publicRelease} title="The Jump Universe · Ten ways gravity changes your day" description={featured.description} />
+<Seo publicRelease={publicRelease} title={`The Jump Universe · ${featured.title}`} preloadImage={featured.leadImage} description={featured.description} />
 </head><body><div class="page"><Masthead publicRelease={publicRelease}/>
 <main id="experiments">
 <section class="lead" aria-labelledby="headline">
-<p class="kicker">One changed law. Ten everyday experiments.</p>
-<h1 id="headline">Who moved <em>my coffee?</em></h1>
-<p class="dek">Jo pours the coffee. Sam takes a shot. Maya catches the swing. Change gravity and follow the whole neighborhood—every experiment is right here.</p>
-<p class="intro-note">Turn the dial once. See the usual action and an adjustment side by side in all ten scenes.</p>
+<p class="kicker">{featured.parameter.label}　·　Ten everyday experiments</p>
+<h1 id="headline">Will it land <em>in the cup?</em></h1>
+<p class="dek">Change gravity for the whole neighborhood. Jo keeps her usual aim on the left and moves the cup on the right.</p>
+
 </section>
-<GravityArticle leadScene="coffee" compact client:load />
+<GravityArticle client:load />
 <ArticleArchive />
 <Newsletter />
 </main></div></body></html>
@@ -27,4 +27,6 @@ import ArticleArchive from '../components/ArticleArchive.astro';
 *{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.5 system-ui,sans-serif}.page{max-width:76rem;margin:auto;padding:0 clamp(1rem,4vw,3rem) 4rem}
 :focus-visible{outline:3px solid #a74422;outline-offset:4px}.lead{padding:clamp(1.5rem,4vw,3rem) 0 1.5rem;max-width:66rem}.kicker{color:#8c391f;font-size:.88rem;font-weight:700;margin:0 0 .8rem}
 h1{font-family:Georgia,serif;font-size:clamp(3rem,7vw,6.5rem);letter-spacing:-.065em;font-weight:normal;line-height:.97;margin:0;text-wrap:balance}h1 em{color:#994025}.dek{max-width:60ch;font-size:clamp(1.05rem,1.6vw,1.3rem);margin:1rem 0 .6rem;text-wrap:pretty}.intro-note{margin:0;max-width:65ch}.article-permalink{padding:1.5rem 0;border-top:1px solid #a2a699}.article-permalink a{color:#244c40}
+.lead{padding:clamp(16px,2.3vw,32px) 0;max-width:none}.dek{margin:.65rem 0 0;line-height:1.35}.kicker{margin-bottom:.6rem}
+@media(min-width:880px){.lead{display:grid;grid-template-columns:1.9fr 1fr;align-items:center;gap:0 2rem}.kicker{grid-column:1/-1}h1{font-size:clamp(3rem,5.55vw,4.6rem)}.dek{font-size:1.06rem;margin:0}}
 </style>

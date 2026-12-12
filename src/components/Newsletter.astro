@@ -1,8 +1,8 @@
 ---
 ---
-<footer class="newsletter">
+<footer class="newsletter" id="newsletter">
   <div><p class="eyebrow">The next small change</p><h2>More laws. More consequences.</h2>
-  <p>Follow new experiments in <a href="/feed.xml">our RSS feed</a>. <a href="/privacy/">Privacy</a>.</p></div>
+  <p>Follow new experiments in <a href="/feed.xml">our RSS feed</a>. <a href="/privacy/">Privacy</a>.</p><button hidden data-retry>Retry email signup</button></div>
   <section data-newsletter-signup hidden aria-labelledby="newsletter-title">
     <h3 id="newsletter-title">One experiment a week, by email.</h3>
     <form data-newsletter-form>
@@ -20,7 +20,13 @@
   const section = document.querySelector<HTMLElement>('[data-newsletter-signup]');
   const form = document.querySelector<HTMLFormElement>('[data-newsletter-form]');
   const status = form?.querySelector<HTMLElement>('[data-newsletter-result]');
-  fetch(api + 'status', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(response => response.ok ? response.json() : null).then(data => { if (section && data?.enabled === true) section.hidden = false; }).catch(() => {});
+  const retry=document.querySelector<HTMLButtonElement>('[data-retry]')!;
+  async function check(){
+    retry.hidden=true;
+    await fetch(api + 'status', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(response => {if(!response.ok)throw Error();return response.json()}).then(data => { if (section && data?.enabled === true) section.hidden = false; }).catch(() => {retry.hidden=false});
+  }
+  retry.onclick=check;
+  check();
   form?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity() || !status) return;
@@ -31,7 +37,7 @@
       const response = await fetch(api + 'subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: values.get('email'), consent: values.has('consent'), website: values.get('website') }), signal: AbortSignal.timeout(20000) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? 'Please try again later.');
-      status.textContent = 'Check your inbox for a confirmation link. You’ll receive experiments only after confirming. Already subscribed? You’re all set.';
+      status.textContent = 'Check your inbox for a confirmation link. You’ll receive experiments only after confirming. Check spam if it’s missing. Already subscribed? You’re all set.';
       form.reset();
     } catch (error) { status.textContent = error instanceof Error ? error.message : 'Please try again later.'; }
     finally { button.disabled = false; }

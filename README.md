@@ -35,3 +35,17 @@ Real Gmail inbox receipt, confirmation, suppression and deletion were verified.
 Credentials and the owner-authorized footer address remain in encrypted Worker
 secrets. W2's Resend integration was researched read-only; its subscribers,
 credentials and settings were not changed.
+
+### Exploring the gravity issue
+
+Start at the coffee comparison, choose a gravity preset or drag the dial.
+Tap either animation for synchronized full screen, individual views, frame
+steps and slow motion. Open the physics notes and copy the link to reproduce
+that experiment. For example, `/articles/gravity/?g=14.71&notes=1#coffee`.
+Saved settings stay in this browser. The closing summary offers sharing and
+a printable sheet. See docs/editorial-pipeline.md for the reader experience
+checks and aggregate measurement definitions.
+
+The Daily link opens a new model-derived target each UTC day. Readers adjust
+the shared dial and check their result. Only the most recent solved day is
+remembered locally. This rotation works independently of weekly publishing.

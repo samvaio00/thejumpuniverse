@@ -50,6 +50,11 @@ try {
     assert.equal(await page.locator('.scene-nav a').count(), 10);
     assert.equal(await page.locator('.scene-directory').evaluate(element => !!element.closest('details:not([open])')), false);
     assert.equal(await page.getByRole('button', { name: 'Play', exact: true }).count(), 1);
+    if (article.slug === 'gravity') {
+      const box = await page.locator('#coffee canvas').first().boundingBox();
+      assert.ok(box && box.y + box.height <= 844, 'The opening experiment must fit on the first screen');
+      assert.equal(await page.locator('.story-scene').first().getAttribute('id'), 'coffee');
+    }
     await slider.focus();
     await page.keyboard.press('End');
     await expect(slider).toHaveValue(String(article.parameter.max));
@@ -68,8 +73,38 @@ try {
     await enlargedSlider.focus();
     await page.keyboard.press('End');
     await expect(slider).toHaveValue(String(article.parameter.max));
+    if (article.slug === 'gravity') {
+      await expect(dialog.locator('canvas:visible')).toHaveCount(2);
+      await dialog.getByRole('button', {name:'Adjusted',exact:true}).click();
+      await expect(dialog.locator('canvas:visible')).toHaveCount(1);
+      await dialog.getByRole('button', {name:'Compare',exact:true}).click();
+      await dialog.getByRole('button', {name:'Previous frame'}).click();
+      await expect(dialog.getByRole('button', {name:'Play',exact:true})).toBeVisible();
+    }
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    if (article.slug === 'gravity' && path === '/') {
+      await page.goto(base + '/articles/gravity/?g=14.71&notes=1#coffee');
+      await expect(slider).toHaveValue('14.71');
+      await expect(page.locator('#coffee details')).toHaveAttribute('open','');
+      await expect(page.locator('#coffee .insight')).toContainText('2.52 cm short');
+      await page.locator('#coffee .tools button').last().click();
+      await expect(page.locator('.recap')).toContainText('14.71 m/s²');
+      await page.locator('#coffee .tools button').last().click();
+      if (!process.argv.includes('--live')) {
+        for (const key of ['Home','End']) {
+          await slider.press(key);
+          for (const id of article.sceneIds) {
+            const scene = page.locator('#'+id);
+            await scene.evaluate(el=>el.scrollIntoView());
+            await expect.poll(()=>scene.locator('canvas').evaluateAll(canvases=>canvases.every(c=>{
+              const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+              return pixels.some((v,i)=>i%4===3 && v>0);
+            }))).toBe(true);
+          }
+        }
+      }
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     assert.equal((await page.goto(base + '/lab/gravity/')).status(), 404);
@@ -108,6 +143,7 @@ try {
       await page.goto(base + '/newsletter/unsubscribe/#token=test-capability');
       await page.getByRole('button', { name: 'Unsubscribe me', exact: true }).click();
       await expect(page.getByRole('status')).toContainText('You’re unsubscribed');
+      page.once('dialog', prompt => prompt.accept());
       await page.getByRole('button', { name: 'Unsubscribe and delete my data' }).click();
       await expect(page.getByRole('status')).toContainText('deleted');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

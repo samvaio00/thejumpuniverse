@@ -126,3 +126,25 @@ subscriber/delivery database or blindly resending an ambiguous accepted email.
 
 Permanent owner review: https://jump-gravity-review.samvaio.workers.dev/.
 Production: https://thejumpuniverse.com/.
+
+## Reader experience gate · 12 December 2026
+
+Show a working pair before the directory on the first screen at 390 × 844 and
+1280 × 844. Keep all ten inline. Compare synchronized outcomes in full screen
+with readable units, individual zoom, frame steps, replay and reduced motion.
+Use the same chapter IDs and order on the homepage and permalink. Preserve
+the bounded parameter, scene and open notes when copying a link. Explain
+direction, differences from a zero reference, actual inputs and limitations.
+Test first contact, not just final measurements. Inspect the animated sequence
+at low, Earth and high values, including a phone in landscape. Keep labels out
+of the path. Use purposeful movement and framing over decorative particles.
+Compose a 1200 × 630 sharing image from the actual model, and specify a separate
+leadImage for playback. Create a subject-specific prediction and challenge.
+Keep saved settings on device. Cross-link genuinely related issues once present.
+
+Daily UTC totals in the independent reading_totals D1 table are directional,
+not unique readers. Compare explored / dial (a subsequent half-visible pair
+after using the range, at least two different pairs seen), expanded / opened
+and prediction / opened. Each event is counted at most once per document load.
+Ignore test traffic, honor privacy signals and never join with subscriber data.
+No conclusions about retention can be drawn from those counters alone.

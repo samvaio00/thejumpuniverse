@@ -5,14 +5,15 @@ const storyPath = `/articles/${featured.slug}/`;
 ---
 <header class="site-head">
   <a class="wordmark" href="/" aria-label="The Jump Universe home">The Jump Universe<span aria-hidden="true">.</span></a>
-  <nav aria-label="Main navigation"><a href={storyPath} aria-current={Astro.url.pathname === storyPath ? 'page' : undefined}>Latest story</a>{!publicRelease && <a href="/lab/gravity/" aria-current={Astro.url.pathname === '/lab/gravity/' ? 'page' : undefined}>Shot lab</a>}</nav>
+  <nav aria-label="Main navigation"><a href={['/',storyPath].includes(Astro.url.pathname)?'#daily':'/#daily'}>Daily</a><a href="/#article-archive">Library</a><a href={storyPath} aria-current={Astro.url.pathname === storyPath ? 'page' : undefined}>Story</a>{!publicRelease && <a href="/lab/gravity/" aria-current={Astro.url.pathname === '/lab/gravity/' ? 'page' : undefined}>Shot lab</a>}</nav>
 </header>
 <style>
   .site-head {display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #aaa899;padding:.5rem 0;color:#202d29}
   .site-head .wordmark {display:inline-flex;align-items:center;min-height:44px;font: bold clamp(1.12rem,3vw,1.75rem)/1 Georgia,serif;letter-spacing:-.055em;color:inherit;text-decoration:none}
   .wordmark span {color:#ab4024}
-  nav {display:flex;gap:clamp(.7rem,3vw,2rem)}
+  nav {display:flex;flex-wrap:wrap;gap:clamp(.7rem,3vw,2rem)}
   nav a {display:flex;align-items:center;min-height:44px;color:inherit;font:600 .9rem/1.2 system-ui,sans-serif;text-decoration:none}
   nav a:hover,nav a[aria-current] {text-decoration:underline;text-underline-offset:.32em}
+  @media(max-width:500px){nav{gap:.65rem}.site-head{flex-wrap:wrap;gap:0 .25rem}nav a{font-size:.8rem}}
   @media(max-width:360px){.site-head{flex-wrap:wrap;gap:0 .5rem}}
 </style>

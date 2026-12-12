@@ -6,11 +6,12 @@
       "title": "The day gravity changed",
       "description": "Change local gravity in ten animated everyday experiments. Compare the usual action with an adjustment at the same gravity, with real physics and Earth references.",
       "published": "2026-12-07",
-      "modified": "2026-12-07",
-      "image": "/gravity/coffee.webp",
+      "modified": "2026-12-12",
+      "image": "/gravity/gravity-share.png",
+      "leadImage": "/gravity/coffee.webp",
       "parameter": { "label": "Local gravity", "unit": "m/s²", "min": 4.9, "max": 14.71, "normal": 9.81 },
-      "sceneIds": ["shot", "coffee", "swing", "step", "bike", "scale", "spring", "jump", "tap", "door"],
-      "assets": ["gravity/shot.webp", "gravity/coffee.webp", "gravity/swing.webp", "gravity/step.webp", "gravity/bike.webp", "gravity/scale.webp", "gravity/spring.webp", "gravity/jump.webp", "gravity/tap.webp", "gravity/door.webp"]
+      "sceneIds": ["coffee", "shot", "swing", "step", "bike", "scale", "spring", "jump", "tap", "door"],
+      "assets": ["gravity/gravity-share.png", "gravity/shot.webp", "gravity/coffee.webp", "gravity/swing.webp", "gravity/step.webp", "gravity/bike.webp", "gravity/scale.webp", "gravity/spring.webp", "gravity/jump.webp", "gravity/tap.webp", "gravity/door.webp"]
     }
   ]
 }

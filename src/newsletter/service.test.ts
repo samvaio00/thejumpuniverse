@@ -1,3 +1,4 @@
+import { recordReading } from "../content/count";
 import { afterEach, describe, expect, it } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
@@ -118,4 +119,14 @@ describe('newsletter consent and durable delivery', () => {
     expect(f.sql.prepare('SELECT unsubscribed_at FROM newsletter_members').get()!.unsubscribed_at).not.toBeNull();
     await f.service.scheduled(); expect(f.calls).toHaveLength(2);
   });
+});
+
+it('only counts predefined reading events in aggregate', async()=>{
+  const {env,sql}=fixture();
+  const post=(event:string,origin='https://thejumpuniverse.com')=>recordReading(new Request('https://thejumpuniverse.com/api/reading/gravity/'+event,{method:'POST',headers:{Origin:origin}}),env.NEWSLETTER_DB);
+  expect((await post('dial','https://example.org')).status).toBe(404);
+  expect((await post('unknown')).status).toBe(404);
+  expect((await post('dial')).status).toBe(204);
+  await post('dial');
+  expect(sql.prepare('SELECT article,action,total FROM reading_totals').all()).toEqual([{article:'gravity',action:'dial',total:2}]);
 });

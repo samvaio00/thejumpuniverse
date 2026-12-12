@@ -1,12 +1,17 @@
-import AnimationViewer from '../components/AnimationViewer';
+import DailyChallenge from './DailyChallenge';
+import { observeReading } from '../content/engagement';
+import { readGravity, explain, calculation } from './reading';
 import { shotPreparation, shotReaction } from './basketballAnimation';
-import { memo, useEffect, useRef, useState } from 'react';
+import { Fragment, memo, useCallback, useEffect, useRef, useState } from 'react';
 import { illustrate } from './illustrate';
 import { earthGravity, gravityBounds, scenes, type GravityScene } from './scenes';
 import './gravity-article.css';
 
 const timeScale: Partial<Record<GravityScene['id'], number>> = {
-  coffee: .30, step: .34, jump: .62, tap: 1.7,
+  coffee: 0.3,
+  step: 0.34,
+  jump: 0.62,
+  tap: 1.7,
 };
 
 function format(value: number, unit: string) {
@@ -15,17 +20,80 @@ function format(value: number, unit: string) {
   return `${rounded > 0 && unit === 'N·m' ? '+' : ''}${formatted} ${unit}`;
 }
 
-const SceneComparison = memo(function SceneComparison(
-  { scene, index, gravity, playing, revision, onGravity, onPlaying, compact }: {
-    scene: GravityScene; index: number; gravity: number; playing: boolean; revision: number;
-    onGravity: (value: number) => void; onPlaying: () => void;
-    compact: boolean;
-  },
-) {
+const SceneComparison = memo(function SceneComparison({
+  scene,
+  index,
+  gravity,
+  playing,
+  revision,
+  onGravity,
+  onPlaying,
+}: {
+  scene: GravityScene;
+  index: number;
+  gravity: number;
+  playing: boolean;
+  revision: number;
+  onGravity: (value: number) => void;
+  onPlaying: () => void;
+}) {
+  const [expanded, expand] = useState(false);
+  const [view, setView] = useState('both');
+  const dialog = useRef<HTMLDialogElement>(null);
+  const timeline = useRef<HTMLProgressElement>(null);
+  const timer = useRef<HTMLSpanElement>(null);
+  const seek = useRef<(offset: number) => void>(() => {});
+  const opener = useRef<number>(0);
+  const [once, setOnce] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [copied, setCopied] = useState('');
+  const [saved, setSaved] = useState(false);
+  const key = 'jump:gravity:' + scene.id;
+  useEffect(() => {
+    try {
+      setSaved(localStorage.getItem(key) === gravity.toFixed(2));
+    } catch {}
+    setCopied('');
+  }, [gravity, key]);
+  useEffect(() => {
+    if (!expanded) return;
+    dialog.current?.showModal();
+    const old = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = old;
+    };
+  }, [expanded]);
+  const close = () => {
+    expand(false);
+    setView('both');
+    setSlow(false);
+    setOnce(false);
+    requestAnimationFrame(() =>
+      section.current
+        ?.querySelectorAll<HTMLButtonElement>('.expand-animation')
+        [opener.current]?.focus({ preventScroll: true }),
+    );
+  };
+  const url = () =>
+    location.origin +
+    '/articles/gravity/?g=' +
+    gravity.toFixed(2) +
+    (section.current?.querySelector('details')?.open ? '&notes=1' : '') +
+    '#' +
+    scene.id;
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(url());
+      setCopied('Link copied');
+    } catch {
+      setCopied(url());
+    }
+  }
   const section = useRef<HTMLElement>(null);
   const usualCanvas = useRef<HTMLCanvasElement>(null);
   const adaptedCanvas = useRef<HTMLCanvasElement>(null);
-  const clock = useRef({ time: 0, gravity, revision });
+  const clock = useRef({ time: 0, gravity, revision, manual: false });
   const usual = scene.trial(gravity, false);
   const adapted = scene.trial(gravity, true);
   const earth = scene.trial(earthGravity, false);
@@ -43,7 +111,7 @@ const SceneComparison = memo(function SceneComparison(
     function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
       const cssW = canvas.clientWidth || 480;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetW = Math.min(960, Math.max(360, Math.round(cssW * dpr)));
+      const targetW = Math.min(expanded ? 1920 : 1280, Math.max(360, Math.round(cssW * dpr)));
       const targetH = Math.round((targetW * 300) / 480);
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
@@ -56,14 +124,15 @@ const SceneComparison = memo(function SceneComparison(
     const duration = Math.max(trials[0].duration, trials[1].duration);
     const continuous = scene.id === 'swing';
     const steadyState = duration === 0;
-    const cycle = scene.id === 'shot'
-      ? shotPreparation + duration + shotReaction
-      : steadyState
-        ? 2.8
-        : Math.max(2.0, duration / speed + 1.15);
+    const cycle =
+      scene.id === 'shot'
+        ? shotPreparation + duration + shotReaction
+        : steadyState
+          ? 2.8
+          : Math.max(2.0, duration / speed + 1.15);
     const state = clock.current;
     if (state.gravity !== gravity || state.revision !== revision) {
-      Object.assign(state, { gravity, revision, time: 0 });
+      Object.assign(state, { gravity, revision, time: 0, manual: false });
     }
     let visible = false;
     let paintedOnce = false;
@@ -71,9 +140,34 @@ const SceneComparison = memo(function SceneComparison(
     let previous: number | undefined;
     let lastDraw = 0;
 
+    const loop = continuous ? duration : cycle;
+    seek.current = (offset) => {
+      if (playing) onPlaying();
+      if (!state.manual) state.time = continuous ? 0.35 : cycle;
+      setOnce(false);
+      state.manual = true;
+      state.time = offset === 0 ? 0 : Math.max(0, Math.min(loop, state.time + offset));
+      paint(state.time);
+    };
+    let needsResize = true;
     function paint(at: number) {
-      fitCanvas(leftCanvas!, left!);
-      fitCanvas(rightCanvas!, right!);
+      if (timeline.current) {
+        timeline.current.max = loop;
+        timeline.current.value = at % loop || (at ? loop : 0);
+      }
+      if (timer.current)
+        timer.current.textContent = steadyState
+          ? 'Illustrative motion'
+          : Math.min(
+              duration,
+              Math.max(0, (continuous ? at % loop : at) * speed - (scene.id === 'shot' ? shotPreparation : 0)),
+            ).toFixed(2) + ' s';
+
+      if (needsResize) {
+        fitCanvas(leftCanvas!, left!);
+        fitCanvas(rightCanvas!, right!);
+        needsResize = false;
+      }
       const reveal = steadyState ? Math.min(1, at / 0.85) : Math.min(1, at * 1.5);
       illustrate(left!, scene, trials[0], at * speed, reveal);
       illustrate(right!, scene, trials[1], at * speed, reveal);
@@ -83,12 +177,20 @@ const SceneComparison = memo(function SceneComparison(
     function tick(now: number) {
       frame = undefined;
       if (previous !== undefined) {
-        if (now - lastDraw < 32) {
+        if (now - lastDraw < (expanded ? 14 : 28)) {
           sync();
           return;
         }
         const dt = Math.min(0.1, (now - previous) / 1000);
-        state.time = continuous ? state.time + dt : (state.time + dt) % cycle;
+        state.manual = true;
+        state.time += dt * (slow ? 0.25 : 1);
+        if (once && state.time >= loop) {
+          state.time = loop;
+          paint(loop);
+          setOnce(false);
+          return;
+        }
+        if (!continuous) state.time %= cycle;
       }
       previous = now;
       lastDraw = now;
@@ -97,7 +199,7 @@ const SceneComparison = memo(function SceneComparison(
     }
 
     function sync() {
-      if (playing && visible && !document.hidden) {
+      if ((playing || once) && visible && !document.hidden) {
         frame ??= requestAnimationFrame(tick);
       } else {
         if (frame !== undefined) cancelAnimationFrame(frame);
@@ -106,17 +208,21 @@ const SceneComparison = memo(function SceneComparison(
       }
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible && !paintedOnce) {
-        paint(!playing && state.time === 0 ? (continuous ? 0.35 : cycle) : state.time);
-      }
-      sync();
-    }, { rootMargin: '160px 0px' });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = expanded || entry.isIntersecting;
+        if (visible && !paintedOnce) {
+          paint(!playing && !once && !state.manual ? (continuous ? 0.35 : cycle) : state.time);
+        }
+        sync();
+      },
+      { rootMargin: '160px 0px' },
+    );
     observer.observe(element);
 
     const resize = new ResizeObserver(() => {
-      if (visible) paint(!playing && state.time === 0 ? (continuous ? 0.35 : cycle) : state.time);
+      needsResize = true;
+      if (visible) paint(!playing && !once && !state.manual ? (continuous ? 0.35 : cycle) : state.time);
     });
     resize.observe(leftCanvas);
     resize.observe(rightCanvas);
@@ -128,59 +234,312 @@ const SceneComparison = memo(function SceneComparison(
       document.removeEventListener('visibilitychange', sync);
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [scene, gravity, playing, revision, speed]);
+  }, [scene, gravity, playing, revision, speed, expanded, once, slow, onPlaying]);
 
+  useEffect(() => {
+    const renderPrint = () => {
+      const canvases = [usualCanvas.current, adaptedCanvas.current];
+      canvases.forEach((canvas, i) => {
+        const c = canvas?.getContext('2d');
+        if (c && canvas) {
+          c.setTransform(canvas.width / 480, 0, 0, canvas.height / 300, 0, 0);
+          const trial = scene.trial(gravity, i === 1);
+          illustrate(c, scene, trial, trial.duration + 2, 1);
+        }
+      });
+    };
+    window.addEventListener('beforeprint', renderPrint);
+    return () => window.removeEventListener('beforeprint', renderPrint);
+  }, [scene, gravity]);
   const options = [
     { kind: 'usual', title: 'The usual way', copy: scene.usual, trial: usual, ref: usualCanvas },
     { kind: 'adapted', title: 'The adjustment', copy: scene.adapted, trial: adapted, ref: adaptedCanvas },
   ];
+  const comparison = (
+    <div className="paired" data-view={view}>
+      {options.map(({ kind, title, copy, trial, ref }, idx) => (
+        <figure key={title} data-experiment-view={kind}>
+          <figcaption>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </figcaption>
+          <div className="picture">
+            <div
+              className={`stage stage-${scene.id}`}
+              style={
+                {
+                  '--photo': `url(/gravity/${scene.id}.webp)`,
+                } as React.CSSProperties
+              }
+            >
+              <canvas
+                ref={ref}
+                width={960}
+                height={600}
+                role="img"
+                aria-label={`${title}. ${scene.metric}: ${format(trial.measure, scene.unit)}.`}
+              />
+            </div>
+            {!expanded && (
+              <button
+                type="button"
+                className="expand-animation"
+                aria-label={`View full screen: ${scene.title} · ${title}`}
+                onClick={() => {
+                  opener.current = idx;
+                  expand(true);
+                }}
+              />
+            )}
+          </div>
+          <div className="result">
+            <div className="result-value">
+              <strong>{format(trial.measure, scene.unit)}</strong>
+              {expanded && <span>{scene.metric}</span>}
+              {hasEarthMultiple && (
+                <span className="earth-multiple">{(trial.measure / earth.measure).toFixed(2)}× Earth</span>
+              )}
+            </div>
+            <span>
+              {scene.metric}
+              <br />
+              {trial.setup}
+            </span>
+          </div>
+        </figure>
+      ))}
+    </div>
+  );
   return (
     <section className="story-scene" id={scene.id} ref={section} aria-labelledby={`heading-${scene.id}`}>
       <div className="scene-heading">
-        <div className="chapter-mark" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
-        <div><h2 id={`heading-${scene.id}`}>{scene.title}</h2><p>{scene.intro}</p></div>
+        <div className="chapter-mark" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')}
+        </div>
+        <div>
+          <h2 id={`heading-${scene.id}`}>{scene.title}</h2>
+          <p>{scene.intro}</p>
+        </div>
       </div>
-      <div className="paired">
-        {options.map(({ kind, title, copy, trial, ref }) => (
-          <figure key={title} data-experiment-view={kind}>
-            <figcaption><h3>{title}</h3><p>{copy}</p></figcaption>
-            <AnimationViewer title={`${scene.title} · ${title}`} gravity={gravity} onGravity={onGravity} playing={playing} onPlaying={onPlaying}>
-            <div className={`stage stage-${scene.id}`} style={{
-              backgroundImage: `linear-gradient(#20383225, #20383232), url(/gravity/${scene.id}.webp)`,
-            }}>
-              <canvas ref={ref} width={960} height={600} role="img"
-                aria-label={`${title}. ${scene.metric}: ${format(trial.measure, scene.unit)}.`} />
+      {expanded ? (
+        <dialog ref={dialog} className="theater" aria-label={scene.title} onClose={close}>
+          <header>
+            <strong>{scene.title}</strong>
+            <button autoFocus onClick={() => dialog.current?.close()}>
+              Close
+            </button>
+          </header>
+          <div className="switches">
+            {['both', 'usual', 'adapted'].map((mode, i) => (
+              <button key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
+                {['Compare', 'Usual', 'Adjusted'][i]}
+              </button>
+            ))}
+          </div>
+          {comparison}
+          <div className="transport">
+            <label>
+              Gravity　{gravity.toFixed(2)} m/s² · {(gravity / earthGravity).toFixed(2)}× Earth
+              <input
+                type="range"
+                min={gravityBounds.min}
+                max={gravityBounds.max}
+                step=".01"
+                value={gravity}
+                aria-valuetext={`${gravity} meters per second squared, ${(gravity / earthGravity).toFixed(2)} times Earth`}
+                onChange={(e) => onGravity(e.currentTarget.valueAsNumber)}
+              />
+            </label>
+            <div className="playhead">
+              <progress aria-label="Playback" ref={timeline} />
+              <span ref={timer} />
             </div>
-            </AnimationViewer>
-            <div className="result">
-              <div className="result-value">
-                <strong>{format(trial.measure, scene.unit)}</strong>
-                {hasEarthMultiple && <span className="earth-multiple">{(trial.measure / earth.measure).toFixed(2)}× Earth</span>}
-              </div>
-              <span>{scene.metric}<br />{trial.setup}</span>
+            <div className="switches">
+              <button onClick={() => onGravity(earthGravity)}>Earth</button>
+              <button
+                onClick={() => {
+                  if (once) setOnce(false);
+                  else onPlaying();
+                }}
+              >
+                {playing || once ? 'Pause' : 'Play'}
+              </button>
+              <button
+                onClick={() => {
+                  seek.current(0);
+                  setOnce(true);
+                }}
+              >
+                Replay once
+              </button>
+              <button aria-label="Previous frame" onClick={() => seek.current(-1 / 30)}>
+                −
+              </button>
+              <button aria-label="Next frame" onClick={() => seek.current(1 / 30)}>
+                +
+              </button>
+              <button aria-pressed={slow} onClick={() => setSlow(!slow)}>
+                ¼ speed
+              </button>
             </div>
-          </figure>
-        ))}
-      </div>
+          </div>
+        </dialog>
+      ) : (
+        comparison
+      )}
+      <p className="insight">{explain(scene, gravity)}</p>
       <div className="scene-foot">
-        <span>Earth reference · <b>{format(earth.measure, scene.unit)}</b></span>
-        {speed !== 1 && <span>{speed < 1 ? 'Shown in slow motion' : 'Shown sped up'}</span>}
+        <span>
+          Earth reference · <b>{format(earth.measure, scene.unit)}</b>
+        </span>
+        {speed !== 1 && <span>{speed + '× playback'}</span>}
       </div>
-      {compact ? <p><a href={`/articles/gravity/#${scene.id}`}>Equations, assumptions and sources for this experiment</a></p> : <details>
-        <summary>Model and assumptions</summary>
+      <div className="tools">
+        <button
+          onClick={() => {
+            opener.current = 0;
+            expand(true);
+          }}
+        >
+          Full screen
+        </button>
+        <button onClick={share}>Copy link</button>
+        <button
+          aria-pressed={saved}
+          onClick={() => {
+            try {
+              if (saved) localStorage.removeItem(key);
+              else localStorage.setItem(key, gravity.toFixed(2));
+              setSaved(!saved);
+              window.dispatchEvent(new Event('jump-save'));
+            } catch {
+              setCopied('Storage unavailable. Copy the link instead.');
+            }
+          }}
+        >
+          {saved ? 'Saved ✓' : 'Save'}
+        </button>
+      </div>
+      {copied && (
+        <p role="status" className="copy">
+          {copied}
+        </p>
+      )}
+      <details>
+        <summary>How the physics works</summary>
+        <p>
+          <b>Usual action at {gravity.toFixed(2)} m/s²</b>
+          <br />
+          {calculation(scene, gravity)}
+        </p>
         <p>{scene.science}</p>
-        {scene.id === 'shot' && <p>Sam prepares the shot before the ball leaves the hands. The ball then follows the calculated trajectory until it reaches the hoop plane. Sam’s movements and reaction are illustrative.</p>}
+        {scene.id === 'shot' && (
+          <p>
+            Sam prepares the shot before the ball leaves the hands. The ball then follows the calculated trajectory
+            until it reaches the hoop plane. Sam’s movements and reaction are illustrative.
+          </p>
+        )}
         {scene.id === 'jump' && <p>Dots mark equal intervals of flight time.</p>}
-        <p><a href={scene.source}>Source · OpenStax University Physics</a></p>
-      </details>}
+        <p>
+          <a href={scene.source}>Source · OpenStax University Physics</a>
+        </p>
+      </details>
     </section>
   );
 });
 
-export default function GravityArticle({ leadScene, compact = false }: { leadScene?: GravityScene['id']; compact?: boolean } = {}) {
-  const orderedScenes = leadScene ? [...scenes.filter(scene => scene.id === leadScene), ...scenes.filter(scene => scene.id !== leadScene)] : scenes;
-  const [gravity, setGravity] = useState(6.50);
+export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: GravityScene['id'] } = {}) {
+  const orderedScenes = leadScene
+    ? [...scenes.filter((scene) => scene.id === leadScene), ...scenes.filter((scene) => scene.id !== leadScene)]
+    : scenes;
+  const [gravity, setGravity] = useState(6.5);
+  useEffect(() => observeReading('gravity'), []);
   const [playing, setPlaying] = useState(false);
+  const toggle = useCallback(() => setPlaying((value) => !value), []);
+  const [shared, setShared] = useState('');
+  const [favorites, refresh] = useState<string[]>([]);
+  const [prediction, guess] = useState('');
+  useEffect(() => {
+    const restore = () => {
+      clearTimeout(historyTimer.current);
+      const query = new URLSearchParams(location.search);
+      if (query.has('g')) setGravity(readGravity(query.get('g')));
+      const scene = orderedScenes.find((s) => '#' + s.id === location.hash);
+      if (scene) {
+        const el = document.getElementById(scene.id);
+        if (query.get('notes') === '1') el?.querySelector('details')?.setAttribute('open', '');
+        requestAnimationFrame(() => el?.scrollIntoView());
+      }
+    };
+    const update = () => {
+      try {
+        refresh(orderedScenes.map((s) => localStorage.getItem('jump:gravity:' + s.id) || ''));
+      } catch {}
+    };
+    restore();
+    update();
+    const retain = (event: MouseEvent) => {
+      const a = (event.target as Element).closest('a');
+      if (a?.getAttribute('href')?.startsWith('#') && historyTimer.current) {
+        clearTimeout(historyTimer.current);
+        const here = new URL(location.href);
+        here.searchParams.set('g', document.querySelector<HTMLInputElement>('[data-master-parameter]')!.value);
+        history.replaceState(null, '', here);
+      }
+      if (
+        !a ||
+        a.getAttribute('href')?.startsWith('#') ||
+        a.origin !== location.origin ||
+        !['/', '/articles/gravity/'].includes(a.pathname) ||
+        a.hasAttribute('download')
+      )
+        return;
+      const url = new URL(a.href);
+      if (!url.searchParams.has('g') || a.closest('.site-head,.article-archive')) {
+        url.searchParams.set(
+          'g',
+          document.querySelector<HTMLInputElement>('[data-master-parameter]')?.value || '6.5',
+        );
+        a.href = url.href;
+      }
+    };
+    document.addEventListener('click', retain);
+    addEventListener('jump-save', update);
+    addEventListener('popstate', restore);
+    return () => {
+      clearTimeout(historyTimer.current);
+      document.removeEventListener('click', retain);
+      removeEventListener('jump-save', update);
+      removeEventListener('popstate', restore);
+    };
+  }, []);
+  const historyTimer = useRef(0);
+  const change = useCallback((g: number) => {
+    setShared('');
+    setGravity(g);
+
+    // Coalesce drag events to stay below mobile browser history write limits.
+    if (historyTimer.current) clearTimeout(historyTimer.current);
+    const store = () => {
+      const current = new URL(location.href);
+      current.searchParams.set('g', g.toFixed(2));
+      history.replaceState(null, '', current);
+    };
+    if (g === gravityBounds.min || g === gravityBounds.max || g === earthGravity) store();
+    else historyTimer.current = window.setTimeout(store, 150);
+  }, []);
+  async function shareWorld() {
+    const url = location.origin + '/articles/gravity/?g=' + gravity.toFixed(2) + '#world';
+    try {
+      if (navigator.share) await navigator.share({ title: 'My gravity experiment', url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setShared('Link copied');
+      }
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) setShared(url);
+    }
+  }
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -192,30 +551,164 @@ export default function GravityArticle({ leadScene, compact = false }: { leadSce
 
   return (
     <div className="gravity-experience" data-article="gravity">
+      <noscript>
+        <p>These readings show 6.50 m/s². Enable JavaScript to change gravity or play the scenes.</p>
+        <style>{'.gravity-experience :is(.master,.picture,.tools,.challenge,.invite){display:none}'}</style>
+      </noscript>
       <section className="master" aria-label="Shared gravity controls">
         <div className="master-range">
-          <div className="spread"><label htmlFor="article-gravity">Local gravity</label><output htmlFor="article-gravity">{gravity.toFixed(2)} m/s² <span className="earth-multiple">· {(gravity / earthGravity).toFixed(2)}× Earth</span></output></div>
-          <input id="article-gravity" data-master-parameter="gravity" type="range" min={gravityBounds.min} max={gravityBounds.max} step=".01" value={gravity}
+          <div className="spread">
+            <label htmlFor="article-gravity">Local gravity</label>
+            <output htmlFor="article-gravity">
+              {gravity.toFixed(2)} m/s²{' '}
+              <span className="earth-multiple">· {(gravity / earthGravity).toFixed(2)}× Earth</span>
+            </output>
+          </div>
+          <input
+            id="article-gravity"
+            data-master-parameter="gravity"
+            type="range"
+            min={gravityBounds.min}
+            max={gravityBounds.max}
+            step=".01"
+            value={gravity}
             aria-valuetext={`${gravity.toFixed(2)} meters per second squared, ${(gravity / earthGravity).toFixed(2)} times Earth gravity`}
-            onChange={event => setGravity(event.currentTarget.valueAsNumber)} />
-          <div className="spread scale-labels"><span>4.90</span><span>Earth 9.81</span><span>14.71 m/s²</span></div>
+            onChange={(event) => change(event.currentTarget.valueAsNumber)}
+          />
+          <div className="spread scale-labels">
+            <span>4.90</span>
+            <span>Earth 9.81</span>
+            <span>14.71 m/s²</span>
+          </div>
         </div>
         <div className="master-actions">
-          <button type="button" data-reset-parameter onClick={() => setGravity(earthGravity)}>Reset to Earth</button>
-          <button type="button" onClick={() => setPlaying(value => !value)}>{playing ? 'Pause' : 'Play'}</button>
-          <button type="button" onClick={() => { setRevision(value => value + 1); setPlaying(true); }}>Replay</button>
+          <button onClick={() => change(gravityBounds.min)}>½×</button>
+          <button type="button" data-reset-parameter onClick={() => change(earthGravity)}>
+            Earth
+          </button>
+          <button onClick={() => change(gravityBounds.max)}>1½×</button>
+          <button type="button" onClick={toggle}>
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRevision((value) => value + 1);
+              setPlaying(true);
+            }}
+          >
+            Replay
+          </button>
         </div>
       </section>
-      <section className="scene-directory" aria-label="All ten experiments">
-        <h2>Ten everyday experiments. One gravity dial.</h2>
-        <p>All ten are below. Compare the usual action with an adjustment at the same gravity.</p>
-        <nav className="scene-nav" aria-label="Jump to a demonstration">
-          {orderedScenes.map((scene, index) => <a href={`#${scene.id}`} key={scene.id}><span>{String(index + 1).padStart(2, '0')}</span>{scene.title}</a>)}
-        </nav>
+      {orderedScenes.map((scene, index) => (
+        <Fragment key={scene.id}>
+          <SceneComparison
+            scene={scene}
+            index={index}
+            gravity={gravity}
+            playing={playing}
+            revision={revision}
+            onGravity={change}
+            onPlaying={toggle}
+          />
+          {index === 0 && (
+            <>
+              <DailyChallenge gravity={gravity} />
+              <section className="scene-directory" aria-label="All ten experiments">
+                <h2>All ten experiments</h2>
+
+                <nav className="scene-nav" aria-label="Jump to a demonstration">
+                  {orderedScenes.map((scene, index) => (
+                    <a href={`#${scene.id}`} key={scene.id}>
+                      <span>{String(index + 1).padStart(2, '0')}</span>
+                      <img loading="lazy" alt="" width="52" height="44" src={`/gravity/${scene.id}.webp`} />
+                      {scene.title}
+                    </a>
+                  ))}
+                </nav>
+              </section>
+              <aside className="challenge">
+                <h2>Before Sam jumps…</h2>
+                <p>At half gravity, with the same takeoff, how far will he go?</p>
+                <div className="tools">
+                  {['Half as far', 'Just as far', 'Twice as far'].map((a) => (
+                    <button
+                      key={a}
+                      aria-pressed={prediction === a}
+                      onClick={() => {
+                        guess(a);
+                        change(gravityBounds.min);
+                      }}
+                    >
+                      {a}
+                    </button>
+                  ))}
+                </div>
+                {prediction && (
+                  <p role="status">
+                    {prediction === 'Twice as far' ? 'Exactly.' : 'It’s about twice as far.'} His horizontal speed
+                    stays the same, but he’s airborne twice as long.{' '}
+                    <a href="#jump" onClick={() => change(gravityBounds.min)}>
+                      Watch the jump
+                    </a>
+                  </p>
+                )}
+              </aside>
+              <a className="invite" href="#newsletter">
+                Get next week’s experiment by email →
+              </a>
+            </>
+          )}
+          {index === 8 && (
+            <aside className="challenge">
+              <h2>Can you balance the door?</h2>
+              <p>Move the dial until the closing torque is as close to zero as possible.</p>
+              <strong aria-live="polite">
+                {Math.abs(1.2 * gravity * 0.09 - 0.85) < 0.00055
+                  ? 'Balanced to the nearest step!'
+                  : 1.2 * gravity * 0.09 > 0.85
+                    ? 'Try less gravity ↓'
+                    : 'Try more gravity ↑'}
+              </strong>
+            </aside>
+          )}
+        </Fragment>
+      ))}
+      <section id="world" className="recap">
+        <h2>Your world at {(gravity / earthGravity).toFixed(2)}× Earth</h2>
+        {orderedScenes
+          .filter((s) => ['coffee', 'shot', 'jump'].includes(s.id))
+          .map((s) => (
+            <p key={s.id}>
+              <a href={'#' + s.id}>{s.title}</a>　{explain(s, gravity)}
+            </p>
+          ))}
+        <div className="tools">
+          <button onClick={shareWorld}>Share my world</button>
+          <button onClick={() => window.print()}>Print experiment sheet</button>
+        </div>
+        {shared && (
+          <p role="status" className="copy">
+            {shared}
+          </p>
+        )}
+        {favorites.some(Boolean) && (
+          <>
+            <h3>Saved on this device</h3>
+            {favorites.map(
+              (g, i) =>
+                g && (
+                  <p key={i}>
+                    <a href={`?g=${g}#${orderedScenes[i].id}`} onClick={() => change(readGravity(g))}>
+                      {orderedScenes[i].title} · {g} m/s²
+                    </a>
+                  </p>
+                ),
+            )}
+          </>
+        )}
       </section>
-      {orderedScenes.map((scene, index) =>
-        <SceneComparison key={scene.id} scene={scene} index={index} gravity={gravity} playing={playing} revision={revision} compact={compact} onGravity={setGravity} onPlaying={() => setPlaying(value => !value)} />,
-      )}
     </div>
   );
 }

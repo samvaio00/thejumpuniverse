@@ -109,50 +109,6 @@ export function glowRibbon(
   strokePath(c, points, coreColor, coreWidth);
 }
 
-/** Crisp editorial reaction pill in Georgia italic with subtle drop shadow. */
-export function calloutPill(
-  c: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  alpha = 1,
-  tone: 'neutral' | 'good' | 'alert' = 'neutral',
-) {
-  if (alpha <= 0.01) return;
-  c.save();
-  c.globalAlpha = clamp01(alpha);
-  c.font = 'italic 13.5px Georgia, serif';
-  const padX = 11;
-  const width = c.measureText(text).width + padX * 2 + 8;
-  const height = 27;
-  const left = Math.min(466 - width, Math.max(12, x));
-  const top = Math.min(286 - height, Math.max(12, y));
-
-  // Soft elevation shadow
-  c.fillStyle = 'rgba(14, 34, 29, 0.22)';
-  c.beginPath();
-  c.roundRect(left, top + 2.5, width, height, 6);
-  c.fill();
-
-  c.fillStyle = 'rgba(250, 247, 239, 0.96)';
-  c.strokeStyle = tone === 'alert' ? '#b84222' : tone === 'good' ? '#244c40' : 'rgba(26, 47, 42, 0.3)';
-  c.lineWidth = 1.4;
-  c.beginPath();
-  c.roundRect(left, top, width, height, 6);
-  c.fill();
-  c.stroke();
-
-  // Accent dot on left
-  c.fillStyle = tone === 'alert' ? '#c84b28' : tone === 'good' ? '#2a7870' : palette.gold;
-  c.beginPath();
-  c.arc(left + 8, top + height / 2, 2.6, 0, Math.PI * 2);
-  c.fill();
-
-  c.fillStyle = tone === 'alert' ? '#852e15' : palette.ink;
-  c.fillText(text, left + padX + 5, top + 18);
-  c.restore();
-}
-
 export function badge(
   c: CanvasRenderingContext2D,
   text: string,
@@ -161,8 +117,9 @@ export function badge(
   bg = 'rgba(20, 44, 38, 0.9)',
   fg = palette.creamWarm,
 ) {
+  if(c.canvas.clientWidth<260)return;
   c.save();
-  c.font = '700 10.5px system-ui, -apple-system, sans-serif';
+  c.font = '600 11.5px system-ui, -apple-system, sans-serif';
   const w = c.measureText(text).width + 13;
   const h = 19;
   const left = Math.min(468 - w, Math.max(10, x - w / 2));
@@ -475,11 +432,19 @@ export function drawSam(
   if (showShadow && !tint) contactShadow(c, 0, 2, 23, 4.5, 0.34);
 
   const hipY = -36 + crouch * 11;
-  if (airborne > 0.05) {
-    strokePath(c, [[-3, hipY], [-14 * airborne - 3, hipY + 14], [-22 * airborne - 4, hipY + 24]], tint ?? palette.skinShadow, 8);
-    strokePath(c, [[4, hipY], [14 * airborne + 6, hipY + 11], [22 * airborne + 8, hipY + 22]], tint ?? palette.skin, 8);
-    strokePath(c, [[-25 * airborne - 4, hipY + 24], [-17 * airborne - 2, hipY + 24]], tint ?? '#234b43', 5);
-    strokePath(c, [[19 * airborne + 6, hipY + 22], [29 * airborne + 10, hipY + 22]], tint ?? '#234b43', 5);
+  if (airborne > 0) {
+    // Swing the thighs from the hip, then extend the shins from the knee.
+    // Each segment retains its length throughout the stride.
+    for(const side of [-1,1]){
+      const a=side*airborne*1.18+side*.11;
+      const b=side*airborne*.75-.32*airborne;
+      const hip:Pair=[5*side,hipY];
+      const knee:Pair=[hip[0]+17*Math.sin(a),hipY+17*Math.cos(a)];
+      const foot:Pair=[knee[0]+16*Math.sin(b),knee[1]+16*Math.cos(b)];
+      strokePath(c,[hip,knee,foot],tint??(side<0?palette.skinShadow:palette.skin),8);
+      strokePath(c,[[foot[0]-3,foot[1]],[foot[0]+7,foot[1]-2*airborne]],tint??'#234b43',5);
+      strokePath(c,[[foot[0]-3,foot[1]+2],[foot[0]+8,foot[1]+2-2*airborne]],tint??palette.creamWarm,1.6);
+    }
   } else {
     const kb = crouch * 10;
     strokePath(c, [[-5, hipY], [-8 + kb, hipY + 17], [-9, -3]], tint ?? palette.skinShadow, 8);
@@ -531,13 +496,12 @@ export function drawSam(
   c.restore();
 
   // Arms
-  if (airborne > 0.05) {
-    strokePath(c, [[-6, -33], [-16 * airborne - 6, -24], [-22 * airborne - 8, -32]], tint ?? palette.skinShadow, 5.5);
-    strokePath(c, [[7, -33], [17 * airborne + 8, -28], [26 * airborne + 10, -38]], tint ?? palette.skinLight, 5.5);
-  } else {
-    strokePath(c, [[7, -33], [12, -20], [11, -8]], tint ?? palette.skinLight, 5.5);
+  for(const side of [-1,1]){
+    const a=side*(.2+airborne*1.35)+crouch*.9;
+    const elbow:Pair=[side*8+14*Math.sin(a),-33+14*Math.cos(a)];
+    const hand:Pair=[elbow[0]+13*Math.sin(a+.48),elbow[1]+13*Math.cos(a+.48)];
+    strokePath(c,[[8*side,-33],elbow,hand],tint??(side<0?palette.skinShadow:palette.skinLight),5.5);
   }
-
   c.restore();
   c.restore();
 }

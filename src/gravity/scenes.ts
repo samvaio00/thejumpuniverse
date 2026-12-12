@@ -45,7 +45,7 @@ export const scenes = [
     intro: 'Jo aims a horizontal coffee stream at the center of the mug.',
     usual: 'Keep the mug in its Earth position.', adapted: 'Move the mug to catch the stream.',
     metric: 'Landing offset from mug', unit: 'cm',
-    science: 'A horizontal stream with a fixed 0.65 m/s exit speed falls 0.22 m in √(2h/g) seconds. Drop positions follow x = vt and y = h − gt²/2. Treat the jet as independent droplets and omit drag and splash.',
+    science: 'A horizontal stream with a fixed 0.65 m/s exit speed falls 0.22 m in √(2h/g) seconds. A stream within 2.2 cm of center counts as caught. Drop positions follow x = vt and y = h − gt²/2. Treat the jet as independent droplets and omit drag. Splash and steam are illustrative.',
     source: openstax + '4-3-projectile-motion',
     trial(g, adapted) {
       const duration = Math.sqrt(.44 / g);
@@ -84,7 +84,7 @@ export const scenes = [
     },
   },
   {
-    id: 'bike', title: 'Brake before the usual mark',
+    id: 'bike', title: 'Where should Jo brake?',
     intro: 'Jo approaches a chalk line at 5 m/s. Where should the braking start?',
     usual: 'Start braking at the usual mark.', adapted: 'Move the braking point to stop at the line.',
     metric: 'Stopping offset from line', unit: 'm',

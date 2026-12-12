@@ -1,5 +1,5 @@
 import { court } from '../science/basketball';
-import { badge, calloutPill, contactShadow, glowRibbon, palette, type Pair } from './drawing';
+import { badge, contactShadow, glowRibbon, palette, type Pair } from './drawing';
 import type { Trial } from './scenes';
 
 export const shotPreparation = 0.85;
@@ -68,7 +68,7 @@ function drawBall(c: CanvasRenderingContext2D, x: number, y: number, rotation: n
 
 function sam(c: CanvasRenderingContext2D, lift: number, reaction: number, miss: number) {
   const crouch = 7 * (1 - lift);
-  const hop = Math.sin(Math.min(1, lift) * Math.PI) * 5;
+  const hop = 0;
   c.save();
   c.translate(0, crouch - hop);
 
@@ -135,13 +135,19 @@ function sam(c: CanvasRenderingContext2D, lift: number, reaction: number, miss: 
 
 export function paintBasketball(c: CanvasRenderingContext2D, trial: Trial, seconds: number, earthTrial?: Trial) {
   const flightTime = Math.max(0, seconds - shotPreparation);
-  const progress = ease(seconds / shotPreparation);
+  const progress = ease((seconds / shotPreparation)**1.65);
   const finish = ease((flightTime - trial.duration) / 0.42);
   const map = (x: number, y: number): Pair => [90 + x * 51, 268 - y * 51];
   const rim = map(court.rimDistance, court.rimHeight);
   const made = Math.abs(trial.measure) < 0.005;
   c.lineCap = 'round';
 
+  // Long court shadow along the light direction.
+  c.save();
+  c.translate(67,271); c.transform(.96,0,.54,.14,0,0); c.translate(-67,-271);
+  c.globalAlpha=.24;
+  sam(c,progress,finish,trial.measure);
+  c.restore();
   // Ground contact shadows for Sam and stanchion
   contactShadow(c, 70, 273, 36, 5, 0.34);
   contactShadow(c, 341, 272, 18, 4, 0.3);
@@ -229,35 +235,10 @@ export function paintBasketball(c: CanvasRenderingContext2D, trial: Trial, secon
     const altFrac = Math.min(1, Math.max(0, p.y / 5.5));
     contactShadow(c, position[0], 271, 12 * (1 - altFrac * 0.5), 3, 0.28 * (1 - altFrac * 0.55));
   }
-  drawBall(c, position[0], position[1], flightTime * 8.5);
+  drawBall(c, position[0], position[1], Math.min(flightTime,trial.duration) * 8.5);
 
-  // Golden swish sparkle burst on a make!
-  if (made && finish > 0.05 && finish < 0.95) {
-    c.save();
-    c.globalAlpha = Math.sin(finish * Math.PI) * 0.85;
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + 0.3;
-      const r1 = 10 + finish * 12;
-      const r2 = 16 + finish * 18;
-      stroke(
-        c,
-        [[rim[0] + Math.cos(a) * r1, rim[1] + Math.sin(a) * r1], [rim[0] + Math.cos(a) * r2, rim[1] + Math.sin(a) * r2]],
-        palette.goldBright,
-        1.8,
-      );
-    }
-    c.restore();
-  }
-
-  // Editorial reaction pill + labeled rim offset bracket
+  // Stop at the measured plane. No model of a bounce or net contact.
   if (finish > 0.02) {
-    const text = made
-      ? 'Right on the mark.'
-      : trial.measure > 0
-        ? 'The hoop was down there.'
-        : 'A little more next time.';
-    calloutPill(c, text, 16, 16, finish, made ? 'good' : 'alert');
-
     if (!made) {
       c.save();
       c.globalAlpha = finish;

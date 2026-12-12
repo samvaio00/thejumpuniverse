@@ -21,19 +21,20 @@ const confirm = action === 'confirm';
   history.replaceState(null, '', location.pathname);
   const status = main.querySelector<HTMLElement>('[data-subscription-result]')!;
   const buttons = [...main.querySelectorAll<HTMLButtonElement>('button')];
-  if (!token) { status.textContent = 'Open the original link from your email to use this page.'; buttons.forEach(button => button.disabled = true); }
+  if (!token) { main.querySelector("button")?.before(status); status.textContent = 'Open the original link from your email to use this page.'; buttons.forEach(button => button.disabled = true); }
   buttons.forEach(button => button.addEventListener('click', async () => {
+    if(button.hasAttribute('data-subscription-delete')&&!window.confirm('Permanently delete your subscription, suppression and delivery records? This cannot be undone.'))return;
     buttons.forEach(button => button.disabled = true);
     status.textContent = 'Saving your choice…';
     try {
       const response = await fetch(`https://thejumpuniverse.com/api/newsletter/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, delete: button.hasAttribute('data-subscription-delete') }), signal: AbortSignal.timeout(20000) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? 'Please try again later.');
-      status.textContent = action === 'confirm' ? 'You’re confirmed. The next experiment will find you here.' : data.deleted ? 'Your subscription and delivery records have been deleted.' : 'You’re unsubscribed. You can still delete your data below.';
+      status.textContent = action === 'confirm' ? 'You’re confirmed. The next experiment will find you here.' : data.deleted ? 'Your subscription and delivery records have been deleted.' : 'You’re unsubscribed. You can still delete your data above.';
       if (action !== 'confirm' && !data.deleted) main.querySelector<HTMLButtonElement>('[data-subscription-delete]')!.disabled = false;
     } catch (error) { status.textContent = error instanceof Error ? error.message : 'Please try again later.'; buttons.forEach(button => button.disabled = false); }
   }));
 </script>
 <style is:global>
-*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.6 system-ui,sans-serif}.page{max-width:76rem;margin:auto;padding:0 clamp(1rem,4vw,3rem) 4rem}main{max-width:42rem;padding:3rem 0}h1{font:normal clamp(2.2rem,6vw,4rem)/1.05 Georgia,serif;letter-spacing:-.04em}button{display:block;margin:1rem 0;padding:.8rem 1rem;min-height:44px;background:#244c40;color:white;border:0;border-radius:.3rem;font:inherit;cursor:pointer}button:disabled{opacity:.55}a{color:#244c40}:focus-visible{outline:3px solid #a74422;outline-offset:4px}
+*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.6 system-ui,sans-serif}.page{max-width:76rem;margin:auto;padding:0 clamp(1rem,4vw,3rem) 4rem}main{max-width:42rem;padding:3rem 0}h1{font:normal clamp(2.2rem,6vw,4rem)/1.05 Georgia,serif;letter-spacing:-.04em}button{display:block;margin:1rem 0;padding:.8rem 1rem;min-height:44px;background:#244c40;color:white;border:0;border-radius:.3rem;font:inherit;cursor:pointer}[data-subscription-delete]{background:transparent;color:#873221;border:1px solid currentColor}button:disabled{opacity:.55}a{color:#244c40}:focus-visible{outline:3px solid #a74422;outline-offset:4px}
 </style>

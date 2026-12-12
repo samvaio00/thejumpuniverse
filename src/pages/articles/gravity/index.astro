@@ -13,14 +13,14 @@ const article = articles.find(article => article.slug === 'gravity')!;
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <Seo publicRelease={publicRelease} title={`${article.title} · The Jump Universe`} description={article.description} article={article} preloadImage="/gravity/shot.webp" />
+  <Seo publicRelease={publicRelease} title={`${article.title} · The Jump Universe`} description={article.description} article={article} preloadImage={article.leadImage} />
 </head>
 <body>
   <main>
     <Masthead publicRelease={publicRelease}/>
     <div class="masthead">
       <h1>The day<br /><em>gravity changed.</em></h1>
-      <p>Sam takes a shot. Jo pours the coffee. Both could use a little practice on a morning like this. Move the slider to change gravity for the whole neighborhood.</p>
+      <p>Move the dial. On the left, Jo keeps the cup in its usual place. On the right, she adapts to the new gravity.</p>
     </div>
     <GravityArticle client:load />
     <GravityAnswers />
@@ -100,4 +100,5 @@ summary{cursor:pointer;display:list-item;min-height:44px;padding:10px 0;font-wei
   .stage {overflow:hidden;border-radius:4px}
   .controls {background:#faf7ef}
   .next {padding:1.2rem 0;border-top:1px solid var(--rule)}
+@media(max-width:650px){.masthead{grid-template-columns:1fr;gap:10px}.masthead p{margin:0}}
 </style>
