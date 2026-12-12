@@ -1,3 +1,4 @@
+import { checkPassport } from "./check-passport.mjs";
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -195,6 +196,7 @@ try {
       await hands.getByText('Show a matching setting').click();
       await expect(hands.locator('#daily [role=status]')).toContainText('Solved today');
     }
+    hands.once('dialog', dialog => dialog.accept());
     await hands.getByText('Clear challenge history').click();
     await expect(hands.locator('#daily .week')).toContainText('0 of 7');
     await hands.close();
@@ -210,6 +212,7 @@ try {
       await expect.poll(()=>viewer.evaluate(el=>el.scrollHeight-el.clientHeight)).toBe(0);
     }
     await phone.close();
+    await checkPassport(browser,base);
     // Exercise the visitor flow without sending real mail or exposing a key.
     for (const width of [390, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });

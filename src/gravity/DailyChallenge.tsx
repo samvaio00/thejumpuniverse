@@ -1,3 +1,4 @@
+import { progressStore } from '../account/client';
 import { useEffect, useState } from 'react';
 import { daily, today, solvedWeek } from './daily';
 
@@ -29,16 +30,23 @@ export default function DailyChallenge({
     function refreshHistory(event?: StorageEvent) {
       if (event && event.key !== null && event.key !== key) return;
       try {
-        setDays(solvedWeek(localStorage.getItem(key), day!));
+        setDays(solvedWeek(progressStore.getItem(key), day!));
       } catch {
         setDays((previous) => solvedWeek(previous.join(','), day!));
       }
     }
     refreshHistory();
+    const reload = () => {
+      refreshHistory();
+    };
+    window.addEventListener('passport-refresh', reload);
     window.addEventListener('storage', refreshHistory);
     if (location.hash === '#daily')
       requestAnimationFrame(() => document.getElementById('daily')?.scrollIntoView());
-    return () => window.removeEventListener('storage', refreshHistory);
+    return () => {
+      window.removeEventListener('storage', refreshHistory);
+      window.removeEventListener('passport-refresh', reload);
+    };
   }, [day]);
   useEffect(() => setFeedback(''), [gravity]);
   if (!day) return <section id="daily" aria-label="Daily experiment" />;
@@ -54,7 +62,7 @@ export default function DailyChallenge({
     const updated = solvedWeek([...days, day].join(','), day!);
     setDays(updated);
     try {
-      localStorage.setItem(key, updated.join(','));
+      progressStore.setItem(key, updated.join(','));
     } catch {}
   }
   return (
@@ -129,7 +137,9 @@ export default function DailyChallenge({
           className="forget"
           onClick={() => {
             try {
-              localStorage.removeItem(key);
+              if (!window.confirm('Clear daily results and streaks, including synced history if signed in?'))
+                return;
+              progressStore.removeItem(key);
             } catch {}
             setDays([]);
             setFeedback('');

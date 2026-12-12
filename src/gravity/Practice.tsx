@@ -1,7 +1,7 @@
 import { downloadCard } from './stamps';
 import { board, hipHeight, scale, jumpPreparation, jumpRate } from './longJump';
 import { useRef, useEffect, useState } from 'react';
-import { apparatus, attempt, type Attempt } from './practice';
+import { apparatus, attempt, type Attempt } from './attempts';
 import { earthGravity, scenes } from './scenes';
 import { illustrate } from './illustrate';
 import { shotPreparation } from './basketballAnimation';

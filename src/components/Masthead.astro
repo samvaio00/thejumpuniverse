@@ -5,7 +5,7 @@ const storyPath = `/articles/${featured.slug}/`;
 ---
 <header class="site-head">
   <a class="wordmark" href="/" aria-label="The Jump Universe home">The Jump Universe<span aria-hidden="true">.</span></a>
-  <nav aria-label="Main navigation"><a href={['/',storyPath].includes(Astro.url.pathname)?'#daily':'/#daily'}>Daily</a><a href="/#article-archive">Library</a><a href={storyPath} aria-current={Astro.url.pathname === storyPath ? 'page' : undefined}>Story</a>{!publicRelease && <a href="/lab/gravity/" aria-current={Astro.url.pathname === '/lab/gravity/' ? 'page' : undefined}>Shot lab</a>}</nav>
+  <nav aria-label="Main navigation"><a href={['/',storyPath].includes(Astro.url.pathname)?'#daily':'/#daily'}>Daily</a><a href={Astro.url.pathname==='/articles/gravity/'?'#passport':'/articles/gravity/#passport'}>Passport</a><a href="/#article-archive">Library</a><a href={storyPath} aria-current={Astro.url.pathname === storyPath ? 'page' : undefined}>Story</a>{!publicRelease && <a href="/lab/gravity/" aria-current={Astro.url.pathname === '/lab/gravity/' ? 'page' : undefined}>Shot lab</a>}</nav>
 </header>
 <style>
   .site-head {display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #aaa899;padding:.5rem 0;color:#202d29}

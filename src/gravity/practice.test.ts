@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { attempt, apparatus } from './practice';
+import { attempt, apparatus } from './attempts';
 import { speedForRim, launch } from '../science/basketball';
 import { shotPose, shotPreparation } from './basketballAnimation';
 import { answers } from './answers';

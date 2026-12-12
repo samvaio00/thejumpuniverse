@@ -1,11 +1,14 @@
+import Account, { usePassport } from '../account/Account';
+import { progressStore } from '../account/client';
 import { useEffect, useState } from 'react';
 import { labels, rounds, readBook, storageKey, stamp, type Book, type Stamp } from './stamps';
-import type { Attempt } from './practice';
+import type { Attempt } from './attempts';
 import { scenes, earthGravity } from './scenes';
 import { explain } from './reading';
 import './passport.css';
 
 export default function Passport({ ready, gravity }: { ready: boolean; gravity: number }) {
+  const view = usePassport();
   const [book, setBook] = useState<Book>({});
   const [local, stored] = useState(true);
   const [last, pick] = useState('');
@@ -13,7 +16,7 @@ export default function Passport({ ready, gravity }: { ready: boolean; gravity: 
   useEffect(() => {
     const load = () => {
       try {
-        setBook(readBook(localStorage.getItem(storageKey)));
+        setBook(readBook(progressStore.getItem(storageKey)));
       } catch {
         stored(false);
       }
@@ -23,15 +26,17 @@ export default function Passport({ ready, gravity }: { ready: boolean; gravity: 
       const { id, result } = (event as CustomEvent<{ id: Attempt; result: Stamp }>).detail;
       setBook((prev) => stamp(prev, id, result));
       try {
-        const prior = readBook(localStorage.getItem(storageKey));
-        localStorage.setItem(storageKey, JSON.stringify(stamp(prior, id, result)));
+        const prior = readBook(progressStore.getItem(storageKey));
+        progressStore.setItem(storageKey, JSON.stringify(stamp(prior, id, result)));
       } catch {
         stored(false);
       }
     }
+    window.addEventListener('passport-refresh', load);
     window.addEventListener('jump-stamp', earn);
     window.addEventListener('storage', load);
     return () => {
+      window.removeEventListener('passport-refresh', load);
       window.removeEventListener('jump-stamp', earn);
       window.removeEventListener('storage', load);
     };
@@ -59,7 +64,11 @@ export default function Passport({ ready, gravity }: { ready: boolean; gravity: 
         {total === 3
           ? 'All three stamps earned. Try again at a different gravity.'
           : 'Complete a challenge to earn its stamp.'}{' '}
-        {local ? 'Your fewest tries stay on this device.' : 'Records last for this visit.'}
+        {view?.account
+          ? 'Personal bests sync to your Passport.'
+          : local
+            ? 'Your fewest tries stay on this device.'
+            : 'Records last for this visit.'}
       </p>
       <div className="stamps">
         {rounds.map((id, i) => {
@@ -84,7 +93,9 @@ export default function Passport({ ready, gravity }: { ready: boolean; gravity: 
         })}
       </div>
       <div className="tools">
-        <button disabled={!ready} onClick={surprise}>Surprise me</button>
+        <button disabled={!ready} onClick={surprise}>
+          Surprise me
+        </button>
         <button disabled={!ready} aria-expanded={sheet} onClick={() => show(!sheet)}>
           Classroom worksheet
         </button>
@@ -92,7 +103,7 @@ export default function Passport({ ready, gravity }: { ready: boolean; gravity: 
           <button
             onClick={() => {
               try {
-                localStorage.removeItem(storageKey);
+                progressStore.removeItem(storageKey);
               } catch {}
               setBook({});
             }}
@@ -101,6 +112,7 @@ export default function Passport({ ready, gravity }: { ready: boolean; gravity: 
           </button>
         )}
       </div>
+      <Account earned={total > 0} />
       {sheet && (
         <section className="worksheet">
           <h3>What changes at {(gravity / earthGravity).toFixed(2)}× Earth?</h3>

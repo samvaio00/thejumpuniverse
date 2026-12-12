@@ -1,0 +1,77 @@
+.passport-account {
+  border-top: 1px solid #b9b098;
+  margin-top: 1.2rem;
+  padding-top: 1.15rem;
+  scroll-margin-top: 165px;
+}
+.passport-account p {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin: 0.45rem 0;
+  max-width: 58ch;
+}
+.passport-account .account-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.passport-account .account-line b {
+  font: 400 1.55rem/1.1 Georgia;
+  letter-spacing: -0.035em;
+}
+.passport-account .account-line span {
+  color: #84411e;
+  font-weight: 600;
+}
+.passport-account input:not([type='checkbox']) {
+  box-sizing: border-box;
+  display: block;
+  min-height: 46px;
+  width: min(100%, 26rem);
+  background: #fffdf6;
+  border: 1px solid #777565;
+  border-radius: 4px;
+  font: 1rem system-ui;
+  padding: 8px;
+  margin: 0.6rem 0;
+  color: #1d3833;
+}
+.passport-account .merge {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+}
+.passport-account input[type='checkbox'] {
+  accent-color: #153e35;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.passport-account button {
+  background: transparent;
+  cursor: pointer;
+  border: 1px solid #74887c;
+  color: #153e35;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: 600 0.9rem system-ui;
+}
+.passport-account button.primary {
+  color: #fff;
+  background: #153e35;
+}
+.passport-account button:hover {
+  background: #903d20;
+  color: #fff;
+}
+.passport-account a {
+  color: #184937;
+  text-underline-offset: 0.2em;
+}
+.passport-account form {
+  max-width: 38rem;
+}

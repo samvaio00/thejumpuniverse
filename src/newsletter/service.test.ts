@@ -158,3 +158,94 @@ it('accepts only defined topic choices and respects privacy signals',async()=>{
   expect((await vote('sound')).status).toBe(204);
   expect(sql.prepare('SELECT action,total FROM reading_totals').all()).toEqual([{action:'vote-sound',total:1}]);
 });
+
+import {accountApi} from '../account/service';
+import {historyKey,changeProgress,stats,dayMs} from '../account/progress';
+import {storageKey} from '../gravity/stamps';
+
+function passportFixture(){
+ const {sql,env}=fixture();
+ const origin='https://thejumpuniverse.com';
+ let now=Date.UTC(2026,11,12,5);
+ let code='';
+ let reject=false;
+ const send=async(_:unknown,init:any)=>{
+   const message=JSON.parse(init.body);
+   expect(message.subject).toContain('Passport');
+   expect(message.text).not.toContain('unsubscribe');
+   code=message.text.match(/#passport-login=([a-f0-9]{20})/)[1];
+   return new Response('{}',{status:reject?500:200});
+ };
+ const call=(action:string,data:any={},cookie='',from=origin)=>accountApi(new Request(origin+'/api/passport/'+action,{
+   method:'POST',headers:{Origin:from,Cookie:cookie,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(data)
+ }),env,now,send as typeof fetch);
+ async function request(email='guest@example.test'){
+   const res=await call('request',{email});
+   expect(res.status).toBe(200);
+   expect(res.headers.get('set-cookie')).toContain('HttpOnly; Secure; SameSite=Lax');
+   return {cookie:res.headers.get('set-cookie')!.split(';')[0],code};
+ }
+ async function login(guest={},email?:string){
+   const pending=await request(email);
+   const res=await call('verify',{guest,code:pending.code},pending.cookie);
+   expect(res.status).toBe(200);
+   expect(res.headers.get('Cache-Control')).toContain('no-store');
+   return {cookie:res.headers.get('set-cookie')!.split(';')[0],...await res.json(),pending};
+ }
+ return {sql,call,login,request,tick:(ms:number)=>now+=ms,reject:()=>reject=true};
+}
+describe('optional Passport accounts',()=>{
+ it('imports guest achievements, unions days and preserves existing saves on a second device',async()=>{
+   const f=passportFixture();
+   const record=(tries:number)=>JSON.stringify({coffee:{g:6.5,tries,value:16.9}});
+   const a=await f.login({[storageKey]:record(3),[historyKey]:'20797,20798', 'jump:gravity:bike':'6.50',junk:'ignore'});
+   expect(a.progress.junk).toBeUndefined();
+   expect((await f.call('verify',{code:a.pending.code},a.pending.cookie)).status).toBe(401);
+   f.tick(61000);
+   const b=await f.login({[storageKey]:record(1),[historyKey]:'20799','jump:gravity:bike':'9.81'},'Guest@example.test');
+   expect(a.account).toBe(b.account);
+   expect(b.progress).toEqual({[storageKey]:record(1),[historyKey]:'20797,20798,20799','jump:gravity:bike':'6.50'});
+   const write=(user:any,key:string,value:string|null)=>f.call('sync',{account:user.account,edit:{key,value}},user.cookie);
+   await Promise.all([write(a,'jump:gravity:shot','8.25'),write(b,'jump:gravity:bike',null)]);
+   const refreshed=await (await f.call('session',{},a.cookie)).json();
+   expect(refreshed.progress['jump:gravity:shot']).toBe('8.25');
+   expect(refreshed.progress['jump:gravity:bike']).toBeUndefined();
+   expect(f.sql.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name='newsletter_members'").get()!.n).toBe(0);
+   expect(JSON.stringify(f.sql.prepare('SELECT * FROM passport_accounts').all())).not.toContain('example.test');
+ });
+ it('honors browser binding, wrong attempts, expiry and cooldown',async()=>{
+   const f=passportFixture();const a=await f.request();
+   expect((await f.call('request',{email:'guest@example.test'})).status).toBe(429);
+   expect((await f.call('verify',{code:a.code})).status).toBe(401);
+   for(let i=0;i<6;i++)expect((await f.call('verify',{code:'0'.repeat(20)},a.cookie)).status).toBe(401);
+   expect((await f.call('verify',{code:a.code},a.cookie)).status).toBe(401);
+   f.tick(61000);const b=await f.request();
+   f.tick(900001);expect((await f.call('verify',{code:b.code},b.cookie)).status).toBe(401);
+ });
+ it('revokes sessions, isolates accounts and deletes only Passport data',async()=>{
+   const f=passportFixture();const a=await f.login();f.tick(61000);
+   const b=await f.login();const other=await f.login({},'other@example.test');
+   expect((await f.call('delete',{account:a.account,confirm:true},other.cookie)).status).toBe(401);
+   expect((await f.call('delete',{account:a.account,confirm:true},a.cookie,'https://example.org')).status).toBe(403);
+   expect((await f.call('delete',{account:a.account},a.cookie)).status).toBe(400);
+   await f.call('logout',{account:a.account},a.cookie);
+   expect((await (await f.call('session',{},a.cookie)).json()).account).toBeNull();
+   expect((await f.call('delete',{account:b.account,confirm:true},b.cookie)).status).toBe(200);
+   expect((await (await f.call('session',{},b.cookie)).json()).account).toBeNull();
+   expect(f.sql.prepare("SELECT COUNT(*) AS n FROM passport_accounts").get()!.n).toBe(1);
+   f.tick(31*dayMs);
+   expect((await (await f.call('session',{},other.cookie)).json()).account).toBeNull();
+ });
+ it('does not report a sent link if email is unavailable',async()=>{
+   const f=passportFixture();f.reject();
+   expect((await f.call('request',{email:'reader@example.test'})).status).toBe(503);
+ });
+ it('keeps long streaks across weekly windows, rejects future dates, and respects clear',()=>{
+   let values={};
+   for(let i=0;i<14;i++)values=changeProgress(values,{key:historyKey,value:String(20794+i)},(20794+i)*dayMs);
+   values=changeProgress(values,{key:historyKey,value:'50000'},20807*dayMs);
+   expect(stats(values,20808*dayMs)).toMatchObject({current:14,best:14,total:14});
+   expect(stats(values,20809*dayMs)).toMatchObject({current:0,best:14});
+   expect(changeProgress(values,{key:historyKey,value:null},20809*dayMs)).toEqual({});
+ });
+});

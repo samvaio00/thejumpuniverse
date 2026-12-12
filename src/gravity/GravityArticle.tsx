@@ -1,3 +1,4 @@
+import {progressStore} from '../account/client';
 import { NextWorld, Predict } from './NextWorld';
 import Passport from './Passport';
 import { jumpPreparation, jumpRate } from './longJump';
@@ -66,10 +67,13 @@ const SceneComparison = memo(function SceneComparison({
   const [saved, setSaved] = useState(false);
   const key = 'jump:gravity:' + scene.id;
   useEffect(() => {
-    try {
-      setSaved(localStorage.getItem(key) === gravity.toFixed(2));
-    } catch {}
+    const refreshSaved=()=>{
+      try {setSaved(progressStore.getItem(key)===gravity.toFixed(2))}catch{setSaved(false)}
+    };
+    refreshSaved();
+    window.addEventListener('passport-refresh',refreshSaved);
     setCopied('');
+    return ()=>window.removeEventListener('passport-refresh',refreshSaved);
   }, [gravity, key]);
   useEffect(() => {
     if (!expanded) return;
@@ -440,8 +444,8 @@ const SceneComparison = memo(function SceneComparison({
           aria-pressed={saved}
           onClick={() => {
             try {
-              if (saved) localStorage.removeItem(key);
-              else localStorage.setItem(key, gravity.toFixed(2));
+              if (saved) progressStore.removeItem(key);
+              else progressStore.setItem(key, gravity.toFixed(2));
               setSaved(!saved);
               window.dispatchEvent(new Event('jump-save'));
             } catch {
@@ -512,7 +516,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
     };
     const update = () => {
       try {
-        refresh(orderedScenes.map((s) => localStorage.getItem('jump:gravity:' + s.id) || ''));
+        refresh(orderedScenes.map((s) => progressStore.getItem('jump:gravity:' + s.id) || ''));
       } catch {}
     };
     restore();
@@ -545,11 +549,13 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
       }
     };
     document.addEventListener('click', retain);
+    addEventListener('passport-refresh',update);
     addEventListener('jump-save', update);
     addEventListener('popstate', restore);
     return () => {
       clearTimeout(historyTimer.current);
       document.removeEventListener('click', retain);
+      removeEventListener('passport-refresh',update);
       removeEventListener('jump-save', update);
       removeEventListener('popstate', restore);
     };
@@ -745,7 +751,7 @@ export default function GravityArticle({ leadScene = 'coffee' }: { leadScene?: G
         )}
         {favorites.some(Boolean) && (
           <>
-            <h3>Saved on this device</h3>
+            <h3>Saved experiments</h3>
             {favorites.map(
               (g, i) =>
                 g && (

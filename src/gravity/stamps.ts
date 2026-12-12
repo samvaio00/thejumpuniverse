@@ -1,4 +1,4 @@
-import type { Attempt } from './practice';
+import type { Attempt } from './attempts';
 import { earthGravity } from './scenes';
 
 export const labels = { coffee: 'Catch the coffee', shot: 'Take the shot', jump: 'Land on the mark' };

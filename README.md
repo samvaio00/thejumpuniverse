@@ -49,3 +49,7 @@ checks and aggregate measurement definitions.
 The Daily link opens a new model-derived target each UTC day. Readers adjust
 the shared dial and check their result. Only the most recent solved day is
 remembered locally. This rotation works independently of weekly publishing.
+
+## Universe Passport
+
+Gravity visitors can keep playing as guests or opt into email sign-in to carry progress across browsers. See [Passport operations](docs/passport-operations.md) for storage, recovery and verification.
