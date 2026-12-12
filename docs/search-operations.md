@@ -51,3 +51,13 @@ Keep parameterized views canonical to the article. Check the rendered result
 against the model and confirm all ten answers are readable without JavaScript.
 These checks establish consistency and crawlability. Indexing, citations
 in generated answers and search performance require separate evidence.
+
+## Analytics access
+
+Use OpenSEO Private for DataForSEO research and connected Search Console
+reports. Confirm the project domain is thejumpuniverse.com before querying.
+Use the approved 1Password service connection for OpenSEO when available.
+Keep secrets out of Git, logs and chat. Check native Google Search Console
+independently if a third-party connector fails. An expired GSC Wizard plan
+does not establish the state of the Google property. Report the data source
+and date range, and distinguish unavailable reports from zero traffic.

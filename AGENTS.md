@@ -25,3 +25,14 @@ credentials, public checks, and rollback. Do not require a human reviewer or a
 project-to-GitHub approval integration for routine releases. Preserve the
 permanent private review address and retained Pages rollback target. Historical
 approval requirements in older documentation are superseded by this policy.
+
+## Automatic release checkpoints
+
+At every major checkpoint (a complete feature, article, or operational
+improvement), run the relevant tests and build checks, review the diff,
+commit the finished changes and push directly to protected main automatically.
+Keep unrelated work out of the commit. The push triggers Project checks and
+Release production Worker. Follow both workflows through completion, verify
+the permanent private preview and the live release, and record the source SHA,
+artifact digest and rollback version. Resolve failed gates before calling a
+checkpoint shipped. No routine owner confirmation or local computer is needed.
