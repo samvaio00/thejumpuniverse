@@ -1,3 +1,4 @@
+import {checkRoutines} from './check-routines.mjs'
 import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 export async function checkCalculators(browser, base) {
@@ -60,6 +61,7 @@ export async function checkCalculators(browser, base) {
       await expect(result).toHaveText(answer);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    await checkRoutines(page,base)
     assert.deepEqual(errors, []);
     await page.close();
     console.log(

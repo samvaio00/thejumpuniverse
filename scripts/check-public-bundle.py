@@ -16,7 +16,7 @@ PAGES = {"index.html", "404.html"} | {f"articles/{article['slug']}/index.html" f
 UTILITY_PAGES = {"privacy/index.html", "newsletter/confirm/index.html", "newsletter/unsubscribe/index.html"}
 DISCOVERY = {"robots.txt", "sitemap.xml", "feed.xml", "llms.txt"}
 CONFIG = {"_headers"}
-IMAGES = {asset for article in ARTICLES for asset in article['assets']}
+IMAGES = {t["art"].lstrip("/") for t in TOOLS} | {asset for article in ARTICLES for asset in article['assets']}
 
 
 def inventory():

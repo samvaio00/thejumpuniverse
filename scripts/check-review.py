@@ -46,7 +46,7 @@ def main():
             raise SystemExit(f"Missing review index link: {path}")
     for page in [path for path in assets if path.endswith(".html")]:
         contents = (DIST / page).read_text()
-        refs = re.findall(r'["\x27](/(?:_astro|gravity|sound)/[^"\x27\s]+)["\x27]', contents)
+        refs = re.findall(r'["\x27](/(?:_astro|gravity|sound|tools)/[^"\x27\s]+)["\x27]', contents)
         if page in ("lab/gravity/index.html", "articles/gravity/index.html") and not any(ref.startswith("/_astro/") for ref in refs):
             raise SystemExit(f"Missing compiled app reference: {page}")
         for ref in refs:

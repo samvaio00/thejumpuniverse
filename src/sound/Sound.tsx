@@ -473,6 +473,7 @@ export default function Sound() {
             <div id={'answer-' + s.id} className="answer">
               <h3>{s.question}</h3>
               <p>{s.text}</p>
+              {s.id==='parade' && <a href="/calculators/metronome/">Tap out your own marching tempo →</a>}
               {s.id==='flags' && <a href={'/calculators/wavelength/#a=343&b='+c}>Try another frequency at {c} m/s →</a>}
               {s.id==='cinema' && <a href="/calculators/speed-of-sound/#a=20&b=68.6">Calculate the delay for a real outdoor screening →</a>}
             </div>

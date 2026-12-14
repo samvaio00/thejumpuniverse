@@ -93,3 +93,13 @@ The calculator catalog in config/calculators.json drives the private and public 
 The small US English DataForSEO sample through OpenSEO pointed to demand for wavelength, frequency, free-fall and sound-speed calculations. A single reversible tool serves the two inverse wave questions. These are search estimates. The final Search Console query window from 4–10 December supplied no matching evidence for these choices. Review impressions, clicks and canonical states by calculator URL in subsequent weekly reviews. No traffic lift is assumed.
 
 Each page renders a default solution, assumptions and a worked example in HTML. Fragments restore calculator inputs without generating indexable URL variants. Pins last only until navigation or reset. These tools have WebApplication metadata and do not enter the article feed or newsletter queue. The release browser suite checks both widths, arithmetic, input validation, links, comparisons and keyboard access.
+
+## Relativity and recurring tools · 14 December 2026
+
+The second tool set responds to the owner's request for illustrated relativity and practical repeat use. Track /calculators/relativity/, /calculators/pace/ and /calculators/metronome/ separately. Daily use is a design goal. Search clicks alone cannot establish repeat visits.
+
+The comparison uses an inertial platform for speed alone and a static ground clock on a spherical, nonrotating Earth for altitude and circular orbits. With k = GM/c² and r = R + h, the static squared clock ratio minus one is 2kh/(rR(1−2k/R)). The circular result is k(2h/R−1)/(r(1−2k/R)). For each difference z, compute z/(√(1+z)+1) to avoid cancellation for small heights and everyday speeds. A 3,185.5 km orbit is the crossover in this idealization. The clock hands use the actual ratio. The labelled gap scale spans the final difference. Artwork and replay time are illustrative.
+
+Reference checks include OpenStax University Physics Volume 3 sections 5.3 and 5.4, NIST's 2010 aluminium clock experiment and Neil Ashby's Relativity in the Global Positioning System. The page links these directly. GPS corrections in real hardware include further effects.
+
+Save on device is voluntary for pace and rhythm. Neither is uploaded or synced through Passport. The metronome uses the audio clock with short lookahead, stops on document hiding and never starts automatically. The plan shows cumulative times and rounds at each marker. The browser gate tests all six clock choices, shared links, a partial-distance split, saved preferences and playback. To refresh social art, serve dist-public on Cloud loopback port 3188, run node scripts/capture-tools.mjs and rebuild.

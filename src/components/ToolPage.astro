@@ -1,13 +1,16 @@
 ---
 import Masthead from './Masthead.astro'
+import Observatory from '../calculators/Observatory'
+import {Pace,Metronome} from '../calculators/Routine'
+import '../calculators/lab.css'
 import Calculator from '../calculators/Calculator'
 import CalculatorLinks from './CalculatorLinks.astro'
 import Seo from './Seo.astro'
 import {site} from '../content/publication'
 const {tool,publicRelease=false}=Astro.props
 const url=site+'/calculators/'+tool.slug+'/'
-const source='https://openstax.org/books/university-physics-volume-1/pages/'+tool.source
-const schema={'@context':'https://schema.org','@type':'WebApplication',name:tool.name,url,description:tool.description,applicationCategory:'EducationalApplication',operatingSystem:'Any',isAccessibleForFree:true,inLanguage:'en',citation:source,dateModified:tool.modified,publisher:{'@type':'Organization',name:'The Jump Universe',url:site+'/'}}
+const source=tool.ref?tool.source:'https://openstax.org/books/university-physics-volume-1/pages/'+tool.source
+const schema={'@context':'https://schema.org','@type':'WebApplication',name:tool.name,url,description:tool.description,applicationCategory:'EducationalApplication',operatingSystem:'Any',isAccessibleForFree:true,inLanguage:'en',citation:tool.slug==='relativity'?[source,'https://www.nist.gov/news-events/news/2010/09/nist-pair-aluminum-atomic-clocks-reveal-einsteins-relativity-personal-scale','https://pmc.ncbi.nlm.nih.gov/articles/PMC5253894/']:source,dateModified:tool.modified,publisher:{'@type':'Organization',name:'The Jump Universe',url:site+'/'}}
 ---
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -15,17 +18,27 @@ const schema={'@context':'https://schema.org','@type':'WebApplication',name:tool
 </head><body>
 <Masthead publicRelease={publicRelease}/>
 <main>
-<p class="kicker"><a href="/#calculators">Physics calculators</a>　/　{tool.slug==='free-fall'?'Motion':'Waves'}</p>
+<p class="kicker"><a href="/#calculators">Physics calculators</a>　/　{tool.category??(tool.slug==='free-fall'?'Motion':'Waves')}</p>
 <h1>{tool.name}</h1>
 <p class="intro">{tool.answer}</p>
 <noscript>Enable JavaScript to change the example values.</noscript>
-<Calculator client:load slug={tool.slug}/>
+{tool.slug==='relativity'?<Observatory client:load/>:tool.slug==='pace'?<Pace client:load/>:tool.slug==='metronome'?<Metronome client:load/>:<Calculator client:load slug={tool.slug}/>}
 <section class="explain"><div><h2>How it works</h2>
 <p class="formula">{tool.formula}</p>
 <p>{tool.example}</p><p>{tool.limit}</p>
-<p>Source · <a href={source}>OpenStax, University Physics Vol. 1 §{tool.source.split('-').slice(0,2).join('.')}</a></p>
+{tool.slug==='relativity'&&<>
+<p><b>Why GPS needs both.</b> At 20,200 km up, a satellite clock gains about 46 microseconds a day from gravity and loses about 7 from motion. Left uncorrected, it would gain about 39 millionths of a second daily. At 400 km, motion wins instead.</p>
+<p>A millisecond (ms) is a thousandth of a second. A microsecond (µs) is a millionth, a nanosecond (ns) a billionth and a picosecond (ps) a trillionth.</p>
+<details><summary>Equations and limits</summary>
+<p>For motion alone, t is platform time, τ is time on board, v is the speed and c is 299,792,458 m/s. Length along the direction of motion scales by τ/t. This is a simultaneous measurement in the platform frame, not a photograph.</p>
+<p>For the Earth examples let R = 6,371 km, r = R + height and k = GM/c² with GM = 3.986004418 × 10¹⁴ m³/s². Use consistent units. Against a stationary ground clock, a static clock at r ticks at √[(1 − 2k/r)/(1 − 2k/R)]. For a circular orbit replace 2k/r in the numerator by 3k/r. The motion entry is the difference from the static clock at that height.</p>
+<p>We use a spherical, nonrotating Earth and ideal clocks. Orbit speeds are √(GM/r). We omit Earth’s rotation, eccentricity, signal delays and real GPS corrections. These are educational estimates. The animation loops a reference interval and shows a schematic scene, independent of orbital period.</p>
+</details>
+<p><a href="https://www.nist.gov/news-events/news/2010/09/nist-pair-aluminum-atomic-clocks-reveal-einsteins-relativity-personal-scale">NIST’s atomic clock experiment</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5253894/">Neil Ashby, Relativity in the Global Positioning System</a> · <a href="https://openstax.org/books/university-physics-volume-3/pages/5-4-length-contraction">OpenStax on length contraction</a></p>
+</>}
+<p>Source · <a href={source}>{tool.ref??('OpenStax, University Physics Vol. 1 §'+tool.source.split('-').slice(0,2).join('.'))}</a></p>
 </div>
-<a class="scene" href={'/articles/'+tool.scene}><img src={tool.art} loading="lazy" alt=""/><small>Try the animated experiment →</small>{tool.question}</a>
+<a class="scene" href={'/articles/'+tool.scene}><img src={tool.slug==='metronome'?'/sound/parade.jpg':tool.slug==='pace'?'/gravity/jump-pair.jpg':tool.slug==='relativity'?'/gravity/scale-pair.jpg':tool.art} loading="lazy" alt=""/><small>Try the animated experiment →</small>{tool.question}</a>
 </section>
 <CalculatorLinks current={tool.slug}/>
 </main></body></html>

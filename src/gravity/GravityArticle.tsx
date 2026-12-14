@@ -456,6 +456,8 @@ const SceneComparison = memo(function SceneComparison({
           {saved ? 'Saved ✓' : 'Save'}
         </button>
       </div>
+      {scene.id === 'scale' && <p><a href="/calculators/relativity/#case=2&value=30&days=1">What does gravity do to a clock upstairs? →</a></p>}
+      {scene.id === 'jump' && <p><a href="/calculators/pace/">Plan your next run →</a></p>}
       {scene.id === 'step' && <p><a href={'/calculators/free-fall/#a=0.24&b='+gravity}>Calculate the fall time at this gravity →</a></p>}
       {practice && (scene.id === 'coffee' || scene.id === 'shot' || scene.id === 'jump') && (
         <Practice initial={scene.id} gravity={gravity} onClose={() => setPractice(false)} />
