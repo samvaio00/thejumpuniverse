@@ -473,6 +473,8 @@ export default function Sound() {
             <div id={'answer-' + s.id} className="answer">
               <h3>{s.question}</h3>
               <p>{s.text}</p>
+              {s.id==='flags' && <a href={'/calculators/wavelength/#a=343&b='+c}>Try another frequency at {c} m/s →</a>}
+              {s.id==='cinema' && <a href="/calculators/speed-of-sound/#a=20&b=68.6">Calculate the delay for a real outdoor screening →</a>}
             </div>
             <details>
               <summary>How the adjustment works</summary>
@@ -509,7 +511,7 @@ export default function Sound() {
               </p>
               <p>
                 <a href="#practice">Try the projection booth</a> · <a href="#daily">Daily puzzle</a> ·{' '}
-                <a href="#sources">Sources</a>
+                <a href="#sources">Sources</a> · <a href="#calculators">Calculators</a>
               </p>
             </div>
           )}

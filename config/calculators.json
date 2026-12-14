@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "wavelength",
+    "name": "Wavelength calculator",
+    "title": "Wavelength & Frequency Calculator | The Jump Universe",
+    "description": "Find wavelength from frequency and wave speed, or reverse the calculation. Compare sound in air and water, see the wave and check the math.",
+    "answer": "Divide wave speed by frequency to find the distance between crests. In air at 343 m/s, a 440 Hz concert A has a wavelength of about 78 cm.",
+    "formula": "λ = v / f",
+    "example": "A 1,000 Hz tone makes 1,000 cycles in a second. Sound travels 343 metres in that time in room-temperature air. Each cycle spans 343 / 1,000 = 0.343 m. Doubling the frequency halves that distance.",
+    "limit": "Use the wave speed in the material at the frequency of interest. The sound presets are approximate. When a tone crosses into water, its frequency stays the same but its wavelength changes. The trace represents pressure, not an up-and-down path through the air.",
+    "source": "16-1-traveling-waves",
+    "question": "What happens if the flags are a metre apart?",
+    "scene": "speed-of-sound/?c=343#flags",
+    "art": "/sound/flags.jpg",
+    "modified": "2026-12-14"
+  },
+  {
+    "slug": "free-fall",
+    "name": "Free fall calculator",
+    "title": "Free Fall Calculator | Fall Time & Impact Speed",
+    "description": "Calculate fall time and final speed from height in feet or metres. Compare Earth, the Moon and Mars, with a position graph and step-by-step math.",
+    "answer": "For a drop from rest, fall time is the square root of twice the height divided by gravity. A 10 m drop on Earth takes about 1.43 s without air resistance.",
+    "formula": "t = √(2h / g)",
+    "example": "A ball falls from a 4.905 m ledge. At 9.81 m/s² the time is √(9.81 / 9.81) = 1 s. Its speed just before landing is 9.81 × 1 = 9.81 m/s. Quadruple the height and the time doubles.",
+    "limit": "This ideal model assumes a stationary release, constant downward gravity and no drag. Air resistance matters especially for light objects and long drops. The result gives speed just before contact. Impact force also depends on how the object stops.",
+    "source": "3-5-free-fall",
+    "question": "How high should Maya’s step be?",
+    "scene": "gravity/?g=9.81#step",
+    "art": "/gravity/step-pair.jpg",
+    "modified": "2026-12-14"
+  },
+  {
+    "slug": "speed-of-sound",
+    "name": "Speed of sound calculator",
+    "title": "Speed of Sound Calculator | Temperature & Sound Delay",
+    "description": "Estimate the speed of sound in air at a given temperature in °C or °F. Find one-way sound delay and round-trip echo time for any room or venue.",
+    "answer": "Sound travels about 343 m/s in dry air at 20 °C (68 °F). Warmer air carries sound faster. A listener 34.3 m from a speaker hears it about 100 ms later.",
+    "formula": "c ≈ 343 √((T + 273.15) / 293.15)",
+    "example": "In a hall at 20 °C the temperature factor is one. Divide a 34.3 m path by 343 m/s to get 0.1 seconds. A reflection from a wall 34.3 m away returns to the source after 0.2 seconds.",
+    "limit": "T is in degrees Celsius. The square root uses absolute temperature and a rounded 20 °C reference. Assume still, dry air at uniform temperature and a direct path. Humidity, wind, equipment latency and additional reflections can shift actual arrival times.",
+    "source": "17-2-speed-of-sound",
+    "question": "Can you get the clap to the back row on cue?",
+    "scene": "speed-of-sound/?c=343#cinema",
+    "art": "/sound/cinema.jpg",
+    "modified": "2026-12-14"
+  }
+]

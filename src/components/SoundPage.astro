@@ -1,4 +1,5 @@
 ---
+import CalculatorLinks from './CalculatorLinks.astro';
 import Newsletter from '../components/Newsletter.astro';
 const { publicRelease = false, story = false } = Astro.props;
 import Masthead from '../components/Masthead.astro';
@@ -20,6 +21,7 @@ import ArticleArchive from '../components/ArticleArchive.astro';
 <p class="dek">At half sound speed, Jo hears the clap 200 ms late. On the right, the projectionist sends sound earlier. <a href="#practice">Take the controls →</a></p>
 </section>
 <Sound client:load />
+<CalculatorLinks />
 <section class="sources" id="sources"><h2>Behind the festival</h2>
 <p>By The Jump Universe · <time datetime={featured.published}>14 December 2026</time>. An imagined neighborhood, with calculations based on OpenStax, <cite>University Physics Volume 1</cite>.</p>
 <p>{[...new Map(scenes.map(s=>[s.source,s.source.split('/').pop()!.replaceAll('-',' ')])).entries()].map(([url,label])=><a href={url}>{label}　</a>)}</p>

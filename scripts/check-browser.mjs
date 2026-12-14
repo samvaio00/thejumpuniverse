@@ -1,3 +1,4 @@
+import { checkCalculators } from './check-calculators.mjs';
 import { checkPassport } from "./check-passport.mjs";
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -29,6 +30,7 @@ const routes = [{ path: '/', article: catalog.articles.find(article => article.s
   ...catalog.articles.map(article => ({ path: `/articles/${article.slug}/`, article }))];
 try {
   browser = await chromium.launch({ headless: true });
+  await checkCalculators(browser,base);
   for (const width of [390, 1280]) {
    for (const { path, article } of routes) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });

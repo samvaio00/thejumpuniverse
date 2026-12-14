@@ -1,0 +1,8 @@
+---
+import tools from '../../../config/calculators.json'
+import ToolPage from '../../components/ToolPage.astro'
+export function getStaticPaths(){
+  return tools.map(tool=>({params:{slug:tool.slug},props:{tool}}))
+}
+---
+<ToolPage tool={Astro.props.tool} publicRelease={false}/>

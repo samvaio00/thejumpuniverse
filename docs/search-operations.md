@@ -85,3 +85,11 @@ send the report to CI logs or commit private metrics. A dedicated Ed25519
 verifier in src/content/report.ts accepts proofs for one minute and allows
 only aggregate reads. If the workspace key is lost, generate a replacement
 in the private shared workspace and deploy only its public verifier.
+
+## Searchable physics tools · 14 December 2026
+
+The calculator catalog in config/calculators.json drives the private and public routes, the tools directory, XML sitemap and source index. Keep CalculatorLinks and the calculators anchor on each future homepage. Link from relevant scenes to a worked calculator state. The wavelength and fall examples pass the local parameter to the tool. The temperature model uses real dry air and keeps the fictional speed dial separate.
+
+The small US English DataForSEO sample through OpenSEO pointed to demand for wavelength, frequency, free-fall and sound-speed calculations. A single reversible tool serves the two inverse wave questions. These are search estimates. The final Search Console query window from 4–10 December supplied no matching evidence for these choices. Review impressions, clicks and canonical states by calculator URL in subsequent weekly reviews. No traffic lift is assumed.
+
+Each page renders a default solution, assumptions and a worked example in HTML. Fragments restore calculator inputs without generating indexable URL variants. Pins last only until navigation or reset. These tools have WebApplication metadata and do not enter the article feed or newsletter queue. The release browser suite checks both widths, arithmetic, input validation, links, comparisons and keyboard access.

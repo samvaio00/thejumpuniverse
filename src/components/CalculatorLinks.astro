@@ -1,0 +1,15 @@
+---
+import tools from '../../config/calculators.json'
+const {current=''}=Astro.props
+---
+<section id="calculators" aria-labelledby="calc-label">
+<h2 id="calc-label">{current?'Try another calculator':'Physics calculators'}</h2>
+<div>{tools.filter(t=>t.slug!==current).map(t=><a href={'/calculators/'+t.slug+'/'}><span>{t.formula}</span>{t.name} ↗</a>)}</div>
+</section>
+<style>
+#calculators{border-block:1px solid #b4b7a6;padding:1.6rem 0;margin:1.5rem 0;scroll-margin-top:165px}
+h2{margin:0 0 1rem;font:400 clamp(1.8rem,4vw,2.7rem)/1.1 Georgia,serif;letter-spacing:-.04em}
+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}
+a{display:block;color:#18483b;font-weight:650;text-underline-offset:.3em}
+span{display:block;font:italic 1.2rem Georgia;color:#933d22;margin-bottom:.35rem}
+</style>

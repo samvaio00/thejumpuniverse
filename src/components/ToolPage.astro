@@ -1,0 +1,75 @@
+---
+import Masthead from './Masthead.astro'
+import Calculator from '../calculators/Calculator'
+import CalculatorLinks from './CalculatorLinks.astro'
+import Seo from './Seo.astro'
+import {site} from '../content/publication'
+const {tool,publicRelease=false}=Astro.props
+const url=site+'/calculators/'+tool.slug+'/'
+const source='https://openstax.org/books/university-physics-volume-1/pages/'+tool.source
+const schema={'@context':'https://schema.org','@type':'WebApplication',name:tool.name,url,description:tool.description,applicationCategory:'EducationalApplication',operatingSystem:'Any',isAccessibleForFree:true,inLanguage:'en',citation:source,dateModified:tool.modified,publisher:{'@type':'Organization',name:'The Jump Universe',url:site+'/'}}
+---
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<Seo publicRelease={publicRelease} title={tool.title} description={tool.description} custom={schema} art={tool.art}/>
+</head><body>
+<Masthead publicRelease={publicRelease}/>
+<main>
+<p class="kicker"><a href="/#calculators">Physics calculators</a>　/　{tool.slug==='free-fall'?'Motion':'Waves'}</p>
+<h1>{tool.name}</h1>
+<p class="intro">{tool.answer}</p>
+<noscript>Enable JavaScript to change the example values.</noscript>
+<Calculator client:load slug={tool.slug}/>
+<section class="explain"><div><h2>How it works</h2>
+<p class="formula">{tool.formula}</p>
+<p>{tool.example}</p><p>{tool.limit}</p>
+<p>Source · <a href={source}>OpenStax, University Physics Vol. 1 §{tool.source.split('-').slice(0,2).join('.')}</a></p>
+</div>
+<a class="scene" href={'/articles/'+tool.scene}><img src={tool.art} loading="lazy" alt=""/><small>Try the animated experiment →</small>{tool.question}</a>
+</section>
+<CalculatorLinks current={tool.slug}/>
+</main></body></html>
+<style is:global>
+*{box-sizing:border-box}
+body{margin:auto;max-width:72rem;padding:0 clamp(16px,4vw,48px) 2rem;background:#faf7ef;color:#19352f;font:1rem/1.52 system-ui,sans-serif}
+a{color:#17483a;text-underline-offset:4px}
+.kicker,.kicker a,small{color:#903719;font-weight:650;font-size:.9rem}
+.kicker{margin:2rem 0 .65rem}
+h1,h2,.formula,.scene,.result strong{font:400 clamp(2.5rem,6vw,4.9rem)/1.04 Georgia,serif;letter-spacing:-.05em;margin:0;text-wrap:balance}
+.intro{max-width:68ch;font-size:clamp(1rem,2vw,1.18rem)}
+.instrument,.explain{display:grid;grid-template-columns:4fr 5fr;gap:clamp(1rem,4vw,3.5rem);padding:1.6rem 0;border-top:1px solid #afb5a5;margin-top:1.8rem}
+.instrument>*{min-width:0}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+button,input{min-height:44px;font:inherit;border:1px solid #788a7f;background:#fffdf6;color:inherit;border-radius:5px;cursor:pointer;padding:.48rem .72rem;font-weight:600}
+button{font-size:.91rem}
+button:hover,button[aria-pressed=true]{background:#16493d;color:#fff}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #bc5421;outline-offset:2px}
+.controls label{display:block;font-weight:600;margin:1.1rem 0}
+.controls input{display:block;width:100%;margin-top:.25rem;font-size:1.4rem;cursor:text}
+[role=alert]{color:#903719}
+.link{background:transparent;text-decoration:underline;border:0;text-underline-offset:4px}
+.result{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.result strong{display:block;font-size:clamp(2.5rem,5.5vw,4rem);color:#903719;margin:.1rem 0 .6rem}
+.row{border-top:1px solid #babdaf;padding:.35rem 0;display:flex;justify-content:space-between;gap:8px}
+.plot{background:#153e38;color:#fffced;padding:10px 14px;border-radius:6px;margin-top:.6rem}
+svg{display:block;width:100%;fill:currentColor;font-size:15px}
+.plot label,.plot p{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;font-size:.86rem;margin:0}
+.plot input{flex:1;min-width:80px;padding:0;accent-color:#ffd581}
+.plot input:focus-visible{outline-color:#ffd581}
+aside{margin-top:.7rem;padding:.7rem;background:#f2ead3}
+.explain{grid-template-columns:1.3fr 1fr}
+h2,.formula,.scene{font-size:clamp(1.65rem,3vw,2.35rem)}
+.formula{margin:1rem 0;color:#933d22;font-style:italic}
+.scene img{width:100%;border-radius:5px;display:block}
+.scene{text-decoration:none;align-self:start}
+.scene:hover{text-decoration:underline}
+.scene small{display:block;font:600 .94rem system-ui;letter-spacing:0;margin:1rem 0 .35rem}
+@media(max-width:740px){
+.instrument,.explain{grid-template-columns:1fr;margin-top:1rem;padding:1rem 0}
+.controls label{margin:.65rem 0}
+.kicker{margin-top:1rem}
+button{font-size:.84rem;padding:.4rem .64rem}
+}
+@media print{.site-head,.choices,button,.scene,#calculators,.plot label{display:none}.instrument{grid-template-columns:1fr 2fr}.plot{print-color-adjust:exact}.explain{display:block}body{font-size:11pt}h1{font-size:30pt}}
+</style>
