@@ -8,7 +8,7 @@ Read AGENTS.md, PROJECT_HANDOVER.md, this file and the design guide before work.
 The hosted task **Publish Jump Universe experiment** is active on Monday
 mornings around 8 a.m. America/Chicago, first scheduled December 14, 2026.
 Its inherited environment is the saved **The jump universe** Cloud environment
-at /workspace. The task has not yet executed; schedule creation is not proof of
+at /workspace. The first run began on December 14. Schedule creation alone is not proof of
 a generated article. Use its actual run history and publication evidence.
 
 ## One publication iteration

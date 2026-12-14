@@ -222,7 +222,7 @@ export function createNewsletter(env: NewsletterEnv, options: { enabled?: boolea
         const campaign = (await query('SELECT created_at FROM newsletter_campaigns WHERE slug=?', article.slug).first<{ created_at: number }>())!;
         // Re-enter incomplete campaigns safely; dedupe keys survive retries and releases.
         for (const member of members) {
-          if (member.confirmed_at! > campaign.created_at) continue;
+          if (member.confirmed_at! >= campaign.created_at) continue;
           await enqueue(member, 'article', article.slug); queued++;
         }
       }

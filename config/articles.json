@@ -1,5 +1,5 @@
 {
-  "featured": "gravity",
+  "featured": "speed-of-sound",
   "articles": [
     {
       "slug": "gravity",
@@ -9,10 +9,89 @@
       "modified": "2026-12-12",
       "image": "/gravity/gravity-share.png",
       "leadImage": "/gravity/coffee.webp",
-      "parameter": { "label": "Local gravity", "unit": "m/s²", "min": 4.9, "max": 14.71, "normal": 9.81 },
-      "sceneIds": ["coffee", "shot", "swing", "step", "bike", "scale", "spring", "jump", "tap", "door"],
-      "assets": ["gravity/gravity-share.png", "gravity/shot.webp", "gravity/coffee.webp", "gravity/swing.webp", "gravity/step.webp", "gravity/bike.webp", "gravity/scale.webp", "gravity/spring.webp", "gravity/jump.webp", "gravity/tap.webp", "gravity/door.webp",
-        "gravity/bike-pair.jpg", "gravity/coffee-pair.jpg", "gravity/door-pair.jpg", "gravity/jump-pair.jpg", "gravity/scale-pair.jpg", "gravity/shot-pair.jpg", "gravity/spring-pair.jpg", "gravity/step-pair.jpg", "gravity/swing-pair.jpg", "gravity/tap-pair.jpg"]
+      "parameter": {
+        "label": "Local gravity",
+        "unit": "m/s²",
+        "min": 4.9,
+        "max": 14.71,
+        "normal": 9.81
+      },
+      "sceneIds": [
+        "coffee",
+        "shot",
+        "swing",
+        "step",
+        "bike",
+        "scale",
+        "spring",
+        "jump",
+        "tap",
+        "door"
+      ],
+      "assets": [
+        "gravity/gravity-share.png",
+        "gravity/shot.webp",
+        "gravity/coffee.webp",
+        "gravity/swing.webp",
+        "gravity/step.webp",
+        "gravity/bike.webp",
+        "gravity/scale.webp",
+        "gravity/spring.webp",
+        "gravity/jump.webp",
+        "gravity/tap.webp",
+        "gravity/door.webp",
+        "gravity/bike-pair.jpg",
+        "gravity/coffee-pair.jpg",
+        "gravity/door-pair.jpg",
+        "gravity/jump-pair.jpg",
+        "gravity/scale-pair.jpg",
+        "gravity/shot-pair.jpg",
+        "gravity/spring-pair.jpg",
+        "gravity/step-pair.jpg",
+        "gravity/swing-pair.jpg",
+        "gravity/tap-pair.jpg"
+      ]
+    },
+    {
+      "slug": "speed-of-sound",
+      "title": "The day the punch line arrived late",
+      "description": "How fast does sound travel? Change the speed of sound in air and try ten animated experiments with echoes, Doppler shifts, musical pitch and a very late punch line.",
+      "published": "2026-12-14",
+      "modified": "2026-12-14",
+      "image": "/sound/festival.png",
+      "leadImage": "/sound/cinema.jpg",
+      "parameter": {
+        "label": "Speed of sound",
+        "unit": "m/s",
+        "min": 171.5,
+        "max": 514.5,
+        "normal": 343
+      },
+      "sceneIds": [
+        "cinema",
+        "alley",
+        "parade",
+        "tram",
+        "flags",
+        "organ",
+        "studio",
+        "booth",
+        "boat",
+        "ferry"
+      ],
+      "assets": [
+        "sound/festival.png",
+        "sound/cinema.jpg",
+        "sound/alley.jpg",
+        "sound/parade.jpg",
+        "sound/tram.jpg",
+        "sound/flags.jpg",
+        "sound/organ.jpg",
+        "sound/studio.jpg",
+        "sound/booth.jpg",
+        "sound/boat.jpg",
+        "sound/ferry.jpg"
+      ]
     }
   ]
 }

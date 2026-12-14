@@ -1,0 +1,412 @@
+.sound {
+  --forest: #16493d;
+  --rust: #943718;
+  color: #1c332e;
+  overflow-wrap: anywhere;
+}
+.sound :is(section, [id]) {
+  scroll-margin-top: 140px;
+}
+.sound button,
+.sound input {
+  font: inherit;
+  color: inherit;
+}
+.sound button,
+.sound input[type='number'] {
+  padding: 0.5rem 0.8rem;
+  border-radius: 5px;
+  border: 1px solid #8a9586;
+  min-height: 44px;
+  font-weight: 600;
+  background: #fffaf0;
+  cursor: pointer;
+}
+.sound button:is(:hover, [aria-pressed='true']),
+.sound .go {
+  background: var(--forest);
+  color: white;
+}
+.sound a,
+.sources a {
+  color: var(--forest, #16493d);
+  text-underline-offset: 4px;
+}
+.sound .dial,
+.viewer header,
+.viewer footer,
+.sound .switches,
+.sound .tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sound .dial {
+  position: sticky;
+  top: 0;
+  background: var(--forest);
+  color: #fffaea;
+  z-index: 4;
+  padding: 0.6rem 1rem;
+  border-radius: 5px;
+}
+.sound .dial button,
+.viewer button {
+  background: #fff9e9;
+  color: #183d35;
+  font-size: 0.91rem;
+}
+.sound .dial label,
+.viewer label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sound input[type='range'] {
+  accent-color: #fcc364;
+  flex: 1;
+  min-width: 90px;
+  height: 44px;
+  cursor: pointer;
+  margin: 0;
+}
+.sound :is(.dial, dialog) :focus-visible {
+  outline: 3px solid #ffd488;
+  outline-offset: 1px;
+}
+.sound h2,
+.sources h2 {
+  font:
+    400 clamp(1.7rem, 4vw, 3rem)/1.07 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 0.5rem 0;
+}
+.sound small {
+  font: 600 1rem system-ui;
+  color: var(--rust);
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.sound .heading {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 0;
+}
+.sound .heading p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.sound .paired {
+  display: flex;
+  gap: clamp(6px, 1.3vw, 18px);
+}
+.sound figure {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.sound figcaption,
+.sound .reading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: clamp(0.85rem, 1.4vw, 1rem);
+  font-variant-numeric: tabular-nums;
+  padding: 6px 0;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.4rem;
+}
+.sound figcaption b {
+  color: var(--rust);
+}
+.sound .reading strong {
+  font:
+    400 clamp(1.5rem, 3vw, 2.55rem)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.sound .art,
+.sound .expand-animation {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  border: 0;
+  padding: 0;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+.sound .expand-animation > span + span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: #102e30da;
+  color: white;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+}
+.sound .art {
+  aspect-ratio: 600/340;
+  cursor: inherit;
+}
+.sound .art img,
+.sound canvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.sound .art img {
+  width: 200%;
+  max-width: none;
+}
+.sound .measure {
+  color: #535f57;
+  font-size: 0.92rem;
+  margin: 0.4rem 0 0.8rem;
+}
+.sound .story-scene,
+.sound .scene-directory,
+.sound .games {
+  padding: 1rem 0 2rem;
+  border-bottom: 1px solid #a6a392;
+}
+.sound .story-scene:first-child {
+  padding-top: 0;
+}
+.sound .tools,
+.sound .challenge button {
+  font-size: 0.91rem;
+}
+.sound .answer,
+.sound details,
+.sound .scene-directory p {
+  max-width: 68ch;
+}
+.sound h3 {
+  font: 600 1.12rem/1.35 system-ui;
+  margin: 1.4rem 0 0.4rem;
+}
+.sound .answer p {
+  margin: 0;
+}
+.sound summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--forest);
+  padding: 0.7rem 0;
+  min-height: 44px;
+}
+.sound .scene-nav,
+.sound .games {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+  margin: 1.4rem 0;
+}
+.sound .scene-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-top: 1px solid #bfb9aa;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sound .scene-nav a:hover {
+  text-decoration: underline;
+}
+.sound .games {
+  background: #f3ecda;
+  padding: 1.5rem;
+  row-gap: 2rem;
+}
+.sound .games h2 {
+  font-size: 2rem;
+}
+.sound .games button {
+  margin: 2px;
+}
+.sound dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  margin: 0;
+  background: #102c2d;
+  color: ivory;
+  padding: 0;
+}
+body:has(.sound dialog[open]) {
+  overflow: hidden;
+}
+.sound .viewer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 100%;
+  padding: 1rem;
+}
+.viewer header,
+.viewer footer {
+  justify-content: space-between;
+}
+.viewer .paired {
+  align-items: center;
+  justify-content: center;
+}
+.viewer figure {
+  max-width: calc((100dvh - 250px) * 1.76);
+}
+.sound .viewer figcaption b {
+  color: #fac870;
+}
+.sound .viewer .art {
+  cursor: default;
+}
+@media (max-width: 780px) {
+  .sound .dial {
+    padding: 0.35rem 0.5rem;
+    gap: 0.35rem;
+  }
+  .sound .dial label,
+  .viewer label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 0.4rem;
+    font-size: 0.83rem;
+  }
+  .sound .dial label b,
+  .viewer label b {
+    text-align: right;
+  }
+  .sound input[type='range'] {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .sound .dial button {
+    padding: 0.4rem;
+    font-size: 0.8rem;
+  }
+  .sound .heading,
+  .sound .scene-nav,
+  .sound .games {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .sound .heading {
+    padding: 0.6rem 0;
+  }
+  .sound .heading p {
+    font-size: 0.94rem;
+  }
+  .sound .games {
+    gap: 1.8rem;
+    padding: 1rem;
+  }
+  .sound figcaption,
+  .sound .reading {
+    display: block;
+  }
+  .sound figcaption span,
+  .sound .reading span {
+    display: block;
+    font-size: 0.8rem;
+  }
+  .sound .viewer {
+    padding: 0.65rem;
+  }
+  .sound .switches {
+    gap: 4px;
+  }
+  .sound .switches button {
+    padding: 0.35rem 0.55rem;
+  }
+  .sound .viewer figure {
+    max-width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .sound .dial label {
+    flex-basis: 100%;
+  }
+  .sound .dial button {
+    flex: 1;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .sound .viewer {
+    padding: 4px 10px;
+    gap: 2px;
+  }
+  .sound .viewer header,
+  .sound .viewer footer,
+  .sound .viewer label {
+    display: flex;
+    gap: 4px;
+    font-size: 0.8rem;
+  }
+  .sound .viewer label {
+    flex-wrap: wrap;
+  }
+  .viewer figure,
+  .sound .viewer figure {
+    max-width: max(200px, calc((100dvh - 165px) * 1.76));
+  }
+  .sound .viewer figcaption,
+  .sound .viewer .reading {
+    display: flex;
+    gap: 4px;
+    padding: 2px 0;
+  }
+  .sound .viewer .reading strong {
+    font-size: 1rem;
+  }
+  .sound .viewer button {
+    padding: 3px 7px;
+    font-size: 0.8rem;
+  }
+  .sound .viewer .switches {
+    gap: 4px;
+  }
+}
+@media print {
+  body:has(.sound) * {
+    visibility: hidden;
+  }
+  body:has(.sound) .sheet,
+  .sheet * {
+    visibility: visible !important;
+  }
+  .sound .sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 16pt;
+  }
+  .sound .sheet button,
+  .sound .dial,
+  .sound .story-scene,
+  .sound .scene-directory,
+  .sound .games > div:not(.sheet),
+  .page:has(.sound) main > :not(astro-island),
+  .page:has(.sound) .site-head {
+    display: none;
+  }
+  .sound .sheet:after {
+    content: 'Name ____________________________   Draw both paths below.';
+    display: block;
+    border-bottom: 1px solid;
+    height: 4in;
+  }
+}

@@ -57,6 +57,10 @@ try {
       assert.equal(await page.locator('.story-scene').first().getAttribute('id'), 'coffee');
     }
     await expect(slider).toBeEnabled();
+    if (article.slug === 'speed-of-sound') {
+      const box=await page.locator('#cinema canvas').first().boundingBox();
+      assert.ok(box && box.y+box.height<=844);
+    }
     await slider.focus();
     await page.keyboard.press('End');
     await expect(slider).toHaveValue(String(article.parameter.max));
@@ -75,7 +79,7 @@ try {
     await enlargedSlider.focus();
     await page.keyboard.press('End');
     await expect(slider).toHaveValue(String(article.parameter.max));
-    if (article.slug === 'gravity') {
+    if (article.slug === 'gravity' || article.slug === 'speed-of-sound') {
       await expect(dialog.locator('canvas:visible')).toHaveCount(2);
       await dialog.getByRole('button', {name:'Adjusted',exact:true}).click();
       await expect(dialog.locator('canvas:visible')).toHaveCount(1);
@@ -85,7 +89,49 @@ try {
     }
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    if (article.slug === 'gravity' && path === '/') {
+    if (article.slug === 'speed-of-sound' && path !== '/' && !process.argv.includes('--live')) {
+      // Inspect the actual motion, including both individually zoomed views.
+      const sample = page.locator('#cinema canvas').first();
+      const pixels=()=>sample.evaluate(canvas=>canvas.toDataURL('image/jpeg',.35));
+      const frozen=await pixels();
+      await page.waitForTimeout(100);
+      assert.equal(frozen===await pixels(),true);
+      await page.getByRole('button',{name:'Play',exact:true}).click();
+      await expect.poll(async()=>frozen!==await pixels()).toBe(true);
+      await page.getByRole('button',{name:'Pause',exact:true}).click();
+      if(width===390) {
+        await page.setViewportSize({width:844,height:390});
+        await firstViewer.click();
+        await dialog.getByRole('button',{name:'Usual',exact:true}).click();
+        await expect(dialog.locator('canvas:visible')).toHaveCount(1);
+        await dialog.getByRole('button',{name:'Replay'}).click();
+        await dialog.getByRole('button',{name:'Next frame'}).click();
+        await dialog.getByRole('button',{name:'Compare',exact:true}).click();
+        assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight+1));
+        await page.keyboard.press('Escape');
+        await page.setViewportSize({width,height:844});
+      }
+      await page.goto(base + path + '?c=257.5&notes=1#alley');
+      await expect(slider).toHaveValue('257.5');
+      await expect(page.locator('#alley details')).toHaveAttribute('open','');
+      await page.locator('#alley .tools button').last().click();
+      await page.reload();
+      await expect(page.locator('#alley .tools button').last()).toHaveText('Unsave');
+      await page.locator('[data-reset-parameter]').click();
+      await page.locator('#practice input').fill('200');
+      await page.locator('#practice button').click();
+      await expect(page.locator('#practice [role=status]')).toContainText('In sync');
+      const daily=page.locator('#daily p').first();
+      const [,d,t]=(await daily.innerText()).match(/cross (\d+) m in (\d+) ms/);
+      await slider.fill(String(Math.round(2000*d/t)/2));
+      await page.locator('#daily button').first().click();
+      await expect(page.locator('#daily [role=status]')).toContainText('Solved today');
+      await page.locator('#daily button').last().click();
+      const articleData=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      assert.equal(articleData.hasPart.length,10);
+      for(const part of articleData.hasPart) await expect(page.locator(new URL(part.url).hash+' p')).toHaveText(part.text);
+    }
+    if (article.slug === 'gravity' && path !== '/') {
       await page.goto(base + '/articles/gravity/?g=14.71&notes=1#coffee');
       await expect(slider).toHaveValue('14.71');
       await expect(page.locator('#coffee details')).toHaveAttribute('open','');

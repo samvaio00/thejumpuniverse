@@ -39,7 +39,7 @@ export function observeReading(slug: string) {
     if (el.closest('.expand-animation,.story-scene .tools button:first-child')) count('expanded');
   };
   const onInput = (e: Event) => {
-    if ((e.target as Element).matches('.gravity-experience input[type=range]')) {
+    if ((e.target as Element).matches('.gravity-experience input[type=range], [data-master-parameter]')) {
       changed = true;
       count('dial');
     }

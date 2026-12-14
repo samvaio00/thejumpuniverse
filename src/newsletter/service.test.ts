@@ -61,6 +61,22 @@ describe('newsletter consent and durable delivery', () => {
     expect(f.sql.prepare("SELECT COUNT(*) AS total FROM newsletter_outbox WHERE state='sent'").get()!.total).toBe(2);
     expect(f.sql.prepare('SELECT payload FROM newsletter_outbox').all().every(row => row.payload === null)).toBe(true);
   });
+  it('queues a newly added issue exactly once for existing confirmed subscribers',async()=>{
+    const f=fixture();
+    const publish=()=>f.api('publish',{source:'a'.repeat(40)},{Authorization:'Bearer test-publish'});
+    await publish();
+    f.sql.exec("DELETE FROM newsletter_campaigns WHERE slug='speed-of-sound'");
+    f.advance(1000);
+    await f.subscribe();
+    await f.api('confirm',{token:f.token('confirm')});
+    // The prior release welcomed this reader with the gravity edition.
+    f.sql.exec("UPDATE newsletter_outbox SET article_slug='gravity',dedupe_key='article:gravity:' || member_id WHERE kind='welcome'");
+    f.advance(1000);
+    await publish(); await publish(); await f.service.scheduled(); await f.service.scheduled();
+    expect(f.calls).toHaveLength(3);
+    expect(f.calls[2].body.text).toContain('/articles/speed-of-sound/');
+    expect(f.sql.prepare("SELECT state FROM newsletter_outbox WHERE kind='article'").all()).toEqual([{state:'sent'}]);
+  });
   it('suppresses immediately, rejects old confirmation, and deletes all member delivery data', async () => {
     const f = fixture(); await f.subscribe();
     const confirm = f.token('confirm'), unsubscribe = f.token('unsubscribe');
@@ -155,8 +171,9 @@ it('accepts only defined topic choices and respects privacy signals',async()=>{
   const vote=(topic:string,extra={})=>recordReading(new Request('https://thejumpuniverse.com/api/reading/gravity/vote-'+topic,{method:'POST',headers:{Origin:'https://thejumpuniverse.com',...extra}}),env.NEWSLETTER_DB);
   expect((await vote('air',{'Sec-GPC':'1'})).status).toBe(404);
   expect((await vote('unknown')).status).toBe(404);
-  expect((await vote('sound')).status).toBe(204);
-  expect(sql.prepare('SELECT action,total FROM reading_totals').all()).toEqual([{action:'vote-sound',total:1}]);
+  expect((await vote('sound')).status).toBe(404);
+  expect((await vote('friction')).status).toBe(204);
+  expect(sql.prepare('SELECT action,total FROM reading_totals').all()).toEqual([{action:'vote-friction',total:1}]);
 });
 
 import {accountApi} from '../account/service';

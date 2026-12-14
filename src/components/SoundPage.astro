@@ -1,0 +1,38 @@
+---
+import Newsletter from '../components/Newsletter.astro';
+const { publicRelease = false, story = false } = Astro.props;
+import Masthead from '../components/Masthead.astro';
+import Sound from '../sound/Sound';
+import {scenes} from '../sound/model';
+import Seo from '../components/Seo.astro';
+import { articles } from '../content/publication';
+const featured = articles.find(a=>a.slug==='speed-of-sound')!;
+import ArticleArchive from '../components/ArticleArchive.astro';
+---
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<Seo publicRelease={publicRelease} title={story?'Speed of sound in air | Ten interactive experiments | The Jump Universe':'The Jump Universe | Interactive science experiments'} preloadImage={featured.leadImage} description={featured.description} article={story?featured:undefined} answers={story?scenes:[]}/></head><body><div class="page"><Masthead publicRelease={publicRelease}/>
+<main id="experiments">
+<section class="lead" aria-labelledby="headline">
+<p class="kicker">{featured.parameter.label}　·　Ten everyday experiments</p>
+<h1 id="headline">{story?<>The day the punch line <em>arrived late</em></>:<>Can you hear <em>the delay?</em></>}</h1>
+<p class="dek">At half sound speed, Jo hears the clap 200 ms late. On the right, the projectionist sends sound earlier. <a href="#practice">Take the controls →</a></p>
+</section>
+<Sound client:load />
+<section class="sources" id="sources"><h2>Behind the festival</h2>
+<p>By The Jump Universe · <time datetime={featured.published}>14 December 2026</time>. An imagined neighborhood, with calculations based on OpenStax, <cite>University Physics Volume 1</cite>.</p>
+<p>{[...new Map(scenes.map(s=>[s.source,s.source.split('/').pop()!.replaceAll('-',' ')])).entries()].map(([url,label])=><a href={url}>{label}　</a>)}</p>
+<p>Wondering what changes the time a ball spends in the air? <a href="/articles/gravity/#shot">Try the basketball experiment.</a></p></section>
+{!story&&<p class="article-permalink"><a href="/articles/speed-of-sound/">Read the permanent festival edition →</a></p>}
+<ArticleArchive />
+<Newsletter />
+</main></div></body></html>
+<style is:global>
+*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#202d29;font:1rem/1.5 system-ui,sans-serif}.page{max-width:76rem;margin:auto;padding:0 clamp(1rem,4vw,3rem) 4rem}
+:focus-visible{outline:3px solid #a74422;outline-offset:4px}.lead{padding:clamp(1.5rem,4vw,3rem) 0 1.5rem;max-width:66rem}.kicker{color:#8c391f;font-size:.88rem;font-weight:700;margin:0 0 .8rem}
+h1{font-family:Georgia,serif;font-size:clamp(3rem,7vw,6.5rem);letter-spacing:-.065em;font-weight:normal;line-height:.97;margin:0;text-wrap:balance}h1 em{color:#994025}.dek{max-width:60ch;font-size:clamp(1.05rem,1.6vw,1.3rem);margin:1rem 0 .6rem;text-wrap:pretty}.intro-note{margin:0;max-width:65ch}.article-permalink{padding:1.5rem 0;border-top:1px solid #a2a699}.article-permalink a{color:#244c40}
+.lead{padding:clamp(16px,2.3vw,32px) 0;max-width:none}.dek{margin:.65rem 0 0;line-height:1.35}.kicker{margin-bottom:.6rem}
+@media(min-width:880px){.lead{display:grid;grid-template-columns:1.9fr 1fr;align-items:center;gap:0 2rem}.kicker{grid-column:1/-1}h1{font-size:clamp(3rem,5.55vw,4.6rem)}.dek{font-size:1.06rem;margin:0}}
+.dek a{color:#873819}.sources{padding:2rem 0}.sources a{display:inline-block;padding:.65rem 0}.play-lead{background:none;border:none;padding:0;min-height:44px;font:650 1rem system-ui;text-decoration:underline;text-underline-offset:4px;color:#943d1e;cursor:pointer}
+</style>
