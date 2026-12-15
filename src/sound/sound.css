@@ -410,3 +410,16 @@ body:has(.sound dialog[open]) {
     height: 4in;
   }
 }
+.sound #sync-cue {
+  min-height: max(44px, 3em);
+}
+.sound #sync-cue strong {
+  color: var(--rust);
+  font-variant-numeric: tabular-nums;
+}
+.sound #sync-cue a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}

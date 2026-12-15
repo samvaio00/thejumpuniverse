@@ -6,6 +6,26 @@ import './sound.css';
 const path = '/articles/speed-of-sound/';
 const limit = (c: number) => Math.max(171.5, Math.min(514.5, Math.round(c * 2) / 2));
 const still = [0.45, 0.43, 0.37, 0.48, 0.42, 0.32, 0.41, 0.76, 0.35, 0.35];
+function SyncCue({ offset }: { offset: number }) {
+  const late = offset > 0;
+  const matched = Math.abs(offset) <= 1;
+  return (
+    <p id="sync-cue">
+      <span role="status">
+        <strong>
+          {Math.abs(offset) < 1e-7
+            ? 'Right on cue!'
+            : 'Jo hears the clap ' + round(Math.abs(offset)) + ' ms ' + (late ? 'late.' : 'early.')}
+        </strong>{' '}
+        {matched
+          ? 'Within 1 ms.'
+          : late ? 'Try a higher speed.' : 'Try a lower speed.'}
+      </span>{' '}
+      {matched && <a href="#alley">Follow the echo →</a>}
+    </p>
+  );
+}
+
 function Pair({
   s,
   c,
@@ -134,6 +154,7 @@ function Dial({
         aria-label="Speed of sound in metres per second"
         aria-valuetext={c + ' metres per second'}
         disabled={!ready}
+        aria-describedby={large ? undefined : 'sync-cue'}
         data-master-parameter={large ? undefined : ''}
         min="171.5"
         max="514.5"
@@ -462,7 +483,7 @@ export default function Sound() {
               <h2>
                 <small>{String(i + 1).padStart(2, '0')}</small> {s.title}
               </h2>
-              <p>{s.joke}</p>
+              {s.id === 'cinema' ? <SyncCue offset={s.run(c).y} /> : <p>{s.joke}</p>}
             </div>
             <Pair s={s} c={c} playing={playing && !selected} open={() => view(s)} />
             <p className="measure">

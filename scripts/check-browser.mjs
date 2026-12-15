@@ -60,6 +60,16 @@ try {
     }
     await expect(slider).toBeEnabled();
     if (article.slug === 'speed-of-sound') {
+      const cue = page.locator('#sync-cue');
+      await expect(cue).toContainText('200 ms late');
+      await slider.fill('343.5');
+      await expect(cue).toContainText('Within 1 ms');
+      await slider.fill('345');
+      await expect(cue).toContainText('Try a lower speed');
+      await slider.fill('342');
+      await expect(cue).toContainText('Within 1 ms');
+      await slider.fill('341');
+      await expect(cue).toContainText('Try a higher speed');
       const box=await page.locator('#cinema canvas').first().boundingBox();
       assert.ok(box && box.y+box.height<=844);
     }
@@ -70,6 +80,11 @@ try {
     await expect(slider).toHaveValue(String(article.parameter.min));
     await page.locator('[data-reset-parameter]').click();
     await expect(slider).toHaveValue(String(article.parameter.normal));
+    if (article.slug === 'speed-of-sound') {
+      await expect(page.locator('#sync-cue')).toContainText('Right on cue!');
+      await page.locator('#sync-cue a').click();
+      assert.equal(new URL(page.url()).hash, '#alley');
+    }
     // A person can read and operate the full-screen view on both viewports.
     const firstViewer = page.locator('.expand-animation').first();
     await firstViewer.scrollIntoViewIfNeeded();
