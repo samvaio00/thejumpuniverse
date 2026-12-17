@@ -20,10 +20,10 @@
     "slug": "pace",
     "name": "Running pace calculator",
     "title": "Running Pace Calculator & Split Planner | The Jump Universe",
-    "description": "Plan a run or walk by finish time or pace. Get kilometre or mile splits, compare speeds and keep your next workout handy on this device.",
+    "description": "Plan running splits in kilometres or miles. Enter a checkpoint time to find the pace you need for the remaining distance and save your goal on this device.",
     "answer": "Set a finish time to find your pace, or enter your usual pace to predict your finish. Switch between miles and kilometres for the same route.",
     "formula": "Pace = time / distance",
-    "example": "A 25-minute 5K means 5 minutes per kilometre. At that pace you cover 12 kilometres in an hour. Over a mile you need about 8 minutes and 3 seconds.",
+    "example": "A 25-minute 5K means 5 minutes per kilometre. Reach 2 km in 10:30 and you have 14:30 for the last 3 km. Divide time left by distance left to get 4:50 per kilometre.",
     "limit": "This plan assumes an even speed. Hills, wind and stops can change a real finish time. Times are rounded to seconds at each marker. A short final leg gets its own split.",
     "source": "https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed",
     "ref": "OpenStax · Speed and velocity",
@@ -31,7 +31,7 @@
     "scene": "gravity/#jump",
     "art": "/tools/pace.png",
     "category": "Motion",
-    "modified": "2026-12-14"
+    "modified": "2026-12-17"
   },
   {
     "slug": "metronome",

@@ -136,6 +136,14 @@ export function paceSplits(distance: number, seconds: number) {
     return { mark, time: Math.round((seconds * mark) / distance) };
   });
 }
+export function checkpoint(distance: number, target: number, covered: number, elapsed: number) {
+  if (![distance, target, covered, elapsed].every(Number.isFinite) ||
+      distance < 0.01 || distance > 200 || target < 1 || target > 604800 ||
+      covered <= 0 || covered >= distance || elapsed <= 0 || elapsed >= target) return null;
+  const remaining = distance - covered;
+  const budget = target - elapsed;
+  return { remaining, budget, pace: budget / remaining, gap: elapsed - target * (covered / distance) };
+}
 export function duration(n: number) {
   const t = Math.round(n);
   return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60]

@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { clocks, tempo, paceSplits, duration, interval } from './time';
+import { clocks, tempo, paceSplits, duration, interval, checkpoint } from './time';
+test('checkpoint uses the remaining distance and the actual elapsed time', () => {
+  expect(checkpoint(5, 1500, 2, 630)).toEqual({ remaining: 3, budget: 870, pace: 290, gap: 30 });
+  expect(checkpoint(5, 1500, 2, 570)?.pace).toBe(310);
+  expect(checkpoint(5, 1500, 2.5, 750)?.gap).toBe(0);
+  expect(checkpoint(5 / 1.609344, 1500, 2 / 1.609344, 630)?.pace).toBeCloseTo(290 * 1.609344, 8);
+  for (const [mark, time] of [[0, 30], [5, 300], [6, 30], [1, 0], [1, 1500], [2, 1600], [NaN, 60]])
+    expect(checkpoint(5, 1500, mark, time)).toBeNull();
+});
 test('motion and length ratios, including train precision', () => {
   expect(clocks(0, 0, 1).delta).toBe(0);
   expect(clocks(0, 80, 10).rate).toBeCloseTo(0.6, 10);

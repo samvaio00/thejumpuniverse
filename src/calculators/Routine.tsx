@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { paceSplits, tempo, duration, neat } from './time';
+import { checkpoint, paceSplits, tempo, duration, neat } from './time';
 const prefix = 'jump:daily-tools:';
 function usePreference(key: string, defaults: string[], check: (v: string[]) => boolean) {
   const [v, set] = useState(defaults),
@@ -68,6 +68,49 @@ function plan([distance, time, unit, mode]: string[]) {
   ))
     return null;
   return { n, total, split: total / n, km: n * (unit === 'mi' ? 1.609344 : 1) };
+}
+function Checkpoint({ distance, target, unit }: { distance: number; target: number; unit: string }) {
+  const [mark, setMark] = useState('');
+  const [clock, setClock] = useState('');
+  const elapsed = seconds(clock);
+  const result = checkpoint(distance, target, +mark, elapsed);
+  const message = !mark && !clock ? '' :
+    !(+mark > 0 && +mark < distance) ? 'Use a distance between the start and finish.' :
+    !(elapsed > 0) ? 'Enter elapsed time like 10:30.' :
+    elapsed >= target ? 'The goal time has passed. Choose a later finish time.' :
+    !result || result.pace < 1 || result.pace > 604800 || result.budget < 1 || result.remaining < 0.001
+      ? 'Choose an earlier checkpoint for a usable split.' : '';
+  const gap = Math.round(Math.abs(result?.gap ?? 0));
+  return (
+    <details>
+      <summary>What pace do I need from here?</summary>
+      <p>Enter your watch reading. The checkpoint stays on this page. Save and copy keep the original plan.</p>
+      <div className="controls">
+        <label>Distance covered ({unit})
+          <input type="number" min="0" max={distance} step="any" value={mark}
+            onChange={e => setMark(e.target.value)} />
+        </label>
+        <label>Elapsed time (h:mm:ss or m:ss)
+          <input value={clock} onChange={e => setClock(e.target.value)} />
+        </label>
+      </div>
+      <div role="status" aria-atomic="true">
+        {message || (result && <>
+          <p>{gap ? duration(gap) + (result.gap > 0 ? ' behind' : ' ahead of') + ' the even split.' : 'On pace to the nearest second.'}</p>
+          <svg viewBox="0 0 300 24" width="100%" aria-hidden="true">
+            <path d="M8 12H292" stroke="#bcb6a8" strokeWidth="4" />
+            <path d={`M8 12H${8 + 284 * (+mark / distance)}`} stroke="#12665f" strokeWidth="5" />
+            <path d={`M${8 + 284 * (elapsed / target)} 2v20`} stroke="#98391d" strokeWidth="3" />
+            <circle cx={8 + 284 * (+mark / distance)} cy="12" r="6" fill="#12665f" />
+          </svg>
+          <small>Dot = your position · Line = even pace at this time</small>
+          <p><strong>{duration(result.pace)} / {unit}</strong> for the remaining {+result.remaining.toFixed(6)} {unit}.
+            {' '}Time left {duration(result.budget)}. Times rounded to the nearest second.</p>
+        </>)}
+      </div>
+      <button type="button" onClick={() => { setMark(''); setClock(''); }}>Clear checkpoint</button>
+    </details>
+  );
 }
 export function Pace() {
   const { v, update, buttons } = usePreference('pace', ['5', '25:00', 'km', 'finish'], (x) => !!plan(x));
@@ -205,6 +248,7 @@ export function Pace() {
                   <path d="M462 68V17h-34l6 9-6 9h34" fill="#ef7336" stroke="#fff7d8" strokeWidth="2" />
                 </svg>
               </div>
+              <Checkpoint key={unit} unit={unit} distance={data.n} target={data.total} />
               <table>
                 <caption>Cumulative split times</caption>
                 <thead>

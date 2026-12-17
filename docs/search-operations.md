@@ -104,6 +104,20 @@ Reference checks include OpenStax University Physics Volume 3 sections 5.3 and 5
 
 Save on device is voluntary for pace and rhythm. Neither is uploaded or synced through Passport. The metronome uses the audio clock with short lookahead, stops on document hiding and never starts automatically. The plan shows cumulative times and rounds at each marker. The browser gate tests all six clock choices, shared links, a partial-distance split, saved preferences and playback. To refresh social art, serve dist-public on Cloud loopback port 3188, run node scripts/capture-tools.mjs and rebuild.
 
+## Pace checkpoints
+
+A watch split gives the runner a new target for the rest of a route. Divide
+remaining seconds by remaining distance in the selected unit. The signed gap
+compares elapsed time to the original constant-speed plan. This assumes a
+constant average over the remainder and makes no claim about feasibility.
+See the OpenStax speed reference on the pace page. Checkpoint entries stay
+in component memory. Changing units clears them to avoid relabelling numbers.
+
+Test whether runners can find the required pace for a 25-minute 5K after
+2 km in 10:30 without help in under 30 seconds. Review Search Console
+impressions for the existing pace URL separately. Neither measure establishes
+repeat visits. Keep the existing canonical and exclude the tool from RSS.
+
 ## Sound opening experiment · 15 December 2026
 
 The original lead described the half-speed result even after a change of speed. The new prompt asks the reader to sync the clap. The usual trial supplies a signed offset that guides the next adjustment. Within one millisecond the prompt offers the echo scene. Check the opening at both endpoints, near the target and after reset.
